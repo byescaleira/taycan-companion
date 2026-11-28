@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+
+project_root="$(cd "$(dirname "$0")/.." && pwd)"
+formatter="$(xcrun --find swift-format)"
+
+case "${1:-}" in
+  "")
+    arguments=(format --in-place)
+    ;;
+  --check)
+    arguments=(lint --strict)
+    ;;
+  *)
+    echo "Usage: scripts/format.sh [--check]" >&2
+    exit 2
+    ;;
+esac
+
+paths=()
+for path in \
+  "$project_root/TaycanCompanion/TaycanCompanion" \
+  "$project_root/TaycanCompanion/Shared" \
+  "$project_root/TaycanCompanion/TaycanCompanionWidgets" \
+  "$project_root/TaycanCompanion/TaycanCompanionUITests" \
+  "$project_root/TaycanCompanion/TaycanCompanionStoreTests" \
+  "$project_root/TaycanCompanionKit/Sources" \
+  "$project_root/TaycanCompanionKit/Tests" \
+  "$project_root/TaycanCompanionKit/Package.swift"; do
+  [[ -e "$path" ]] && paths+=("$path")
+done
+
+"$formatter" "${arguments[@]}" \
+  --configuration "$project_root/.swift-format" --recursive --parallel "${paths[@]}"

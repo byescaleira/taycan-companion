@@ -1,0 +1,31 @@
+{
+  "app": "TaycanCompanion",
+  "include": [
+    "^TaycanCompanionKit/Sources/",
+    "^TaycanCompanionKit/Tests/",
+    "^TaycanCompanion/"
+  ],
+  "exclude": [
+    "/TaycanCompanionResource/TaycanCompanionResourceAnimation\\.swift$",
+    "Package\\.swift$",
+    "/TaycanCompanionMock/",
+    "/TaycanCompanionPreview/"
+  ],
+  "catalogs": [
+    "TaycanCompanion/TaycanCompanion/Localizable.xcstrings",
+    "TaycanCompanion/TaycanCompanion/InfoPlist.xcstrings",
+    "TaycanCompanion/TaycanCompanion/AppShortcuts.xcstrings",
+    "TaycanCompanion/TaycanCompanionWidgets/Localizable.xcstrings"
+  ],
+  "swiftlintConfig": ".swiftlint.yml",
+  "swiftlintResolver": "scripts/install-swiftlint.sh",
+  "allow": {
+    "literal-color": [
+      "/TaycanCompanionDesignSystem/",
+      "/TaycanCompanionDesignSystemTests/"
+    ],
+    "foreign-localization": [
+      "/TaycanCompanionDomain/Localization/"
+    ]
+  }
+}

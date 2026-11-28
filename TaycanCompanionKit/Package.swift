@@ -1,0 +1,88 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "TaycanCompanionKit",
+    defaultLocalization: "en",
+    platforms: [.iOS("26.0"), .macOS("26.0"), .visionOS("26.0")],
+    products: [
+        .library(
+            name: "TaycanCompanionWidgetKit",
+            targets: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem"]),
+        .library(
+            name: "TaycanCompanionKit",
+            targets: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
+                "AppShell",
+            ]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.0")
+    ],
+    targets: [
+        .target(name: "TaycanCompanionDomain"),
+        .target(name: "TaycanCompanionData", dependencies: ["TaycanCompanionDomain"]),
+        .target(name: "TaycanCompanionDesignSystem", resources: [.copy("Fonts")]),
+        .target(name: "TaycanCompanionResource", resources: [.process("Assets")]),
+        .target(
+            name: "FeatureCore",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionDesignSystem", "TaycanCompanionResource",
+                .product(name: "Lottie", package: "lottie-spm"),
+            ]),
+        .target(
+            name: "FeatureGuides",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureHome",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureSettings",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionDesignSystem", "TaycanCompanionResource",
+                "FeatureCore",
+            ]),
+        .target(
+            name: "AppShell",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionDesignSystem",
+                "FeatureCore",
+                "FeatureGuides", "FeatureHome", "FeatureSettings",
+            ]),
+        .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
+        .testTarget(
+            name: "TaycanCompanionDataTests",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionData"]),
+        .testTarget(
+            name: "TaycanCompanionDesignSystemTests", dependencies: ["TaycanCompanionDesignSystem"]),
+        .testTarget(
+            name: "TaycanCompanionResourceTests", dependencies: ["TaycanCompanionResource"]),
+        .testTarget(
+            name: "FeatureCoreTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionDesignSystem",
+                "TaycanCompanionResource",
+                "FeatureCore", .product(name: "Lottie", package: "lottie-spm"),
+            ]),
+        .testTarget(
+            name: "FeatureGuidesTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureGuides",
+            ]),
+        .testTarget(
+            name: "FeatureHomeTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureHome",
+            ]),
+        .testTarget(
+            name: "FeatureSettingsTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
+            ]),
+        .testTarget(
+            name: "AppShellTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "AppShell",
+            ]),
+    ]
+)
