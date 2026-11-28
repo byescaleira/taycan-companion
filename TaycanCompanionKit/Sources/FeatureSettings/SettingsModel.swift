@@ -19,6 +19,10 @@ public final class SettingsModel {
             languageSetting.language = language
         }
     }
+    public var network: DemoNetwork = .normal {
+        didSet { onNetworkChange(network) }
+    }
+    @ObservationIgnored public var onNetworkChange: (DemoNetwork) -> Void = { _ in }
     public let appIcon = AppIcon.standard
     public let info: AppInfo
     @ObservationIgnored private let defaults: UserDefaults

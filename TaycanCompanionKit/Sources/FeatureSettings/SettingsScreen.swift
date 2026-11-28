@@ -51,6 +51,7 @@ private struct SettingsSections<Extra: View>: View {
         } header: {
             Text("General")
         }
+        DemoSection()
         extra
         Section {
             if showGuide != nil, flags?.isOn(.guides) != false {
@@ -59,7 +60,7 @@ private struct SettingsSections<Extra: View>: View {
                 }
             }
             SettingsRow(
-                "About TaycanCompanion", symbol: "info.circle", color: .conceptPrimary,
+                "About Taycan Companion Concept", symbol: "info.circle", color: .conceptPrimary,
                 value: settings.info.version
             ) {
                 AboutScreen()

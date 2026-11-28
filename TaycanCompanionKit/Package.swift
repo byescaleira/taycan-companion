@@ -12,8 +12,9 @@ let package = Package(
         .library(
             name: "TaycanCompanionKit",
             targets: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
-                "AppShell",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "FeatureCore",
+                "FeatureSettings", "AppShell",
             ]),
     ],
     dependencies: [
@@ -37,7 +38,7 @@ let package = Package(
             name: "FeatureGuides",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
-            name: "FeatureHome",
+            name: "FeatureVehicle",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
             name: "FeatureSettings",
@@ -48,9 +49,9 @@ let package = Package(
         .target(
             name: "AppShell",
             dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionDesignSystem",
-                "FeatureCore",
-                "FeatureGuides", "FeatureHome", "FeatureSettings",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "TaycanCompanionDesignSystem", "FeatureCore", "FeatureGuides", "FeatureSettings",
+                "FeatureVehicle",
             ]),
         .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
         .testTarget(
@@ -74,10 +75,8 @@ let package = Package(
                 "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureGuides",
             ]),
         .testTarget(
-            name: "FeatureHomeTests",
-            dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureHome",
-            ]),
+            name: "FeatureVehicleTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureVehicle"]),
         .testTarget(
             name: "FeatureSettingsTests",
             dependencies: [

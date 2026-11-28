@@ -3,21 +3,15 @@ import Foundation
 
 enum DeepLink: Equatable {
     case section(AppSection)
-    case route(Route, in: AppSection)
 
     init(url: URL) {
         guard url.scheme == "taycancompanion" else {
-            self = .section(.home)
+            self = .section(.vehicle)
             return
         }
-        let path = url.pathComponents.dropFirst().first
         switch url.host() {
-        case "items":
-            self = .route(.item(id: path == "new" ? nil : path), in: .home)
-        case "settings":
-            self = .section(.settings)
-        default:
-            self = .section(.home)
+        case "settings": self = .section(.settings)
+        default: self = .section(.vehicle)
         }
     }
 

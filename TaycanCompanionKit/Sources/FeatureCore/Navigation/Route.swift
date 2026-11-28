@@ -1,5 +1,5 @@
 import Foundation
 
-public enum Route: Hashable, Sendable {
-    case item(id: String?)
+public struct Route: Hashable, Sendable {
+    public init() {}
 }

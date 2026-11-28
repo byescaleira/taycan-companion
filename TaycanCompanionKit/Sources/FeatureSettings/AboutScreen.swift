@@ -10,7 +10,7 @@ struct AboutScreen: View {
 
 private struct AboutPage: View {
     var body: some View {
-        SettingsPage("About TaycanCompanion") {
+        SettingsPage("About Taycan Companion Concept") {
             AboutHeroSection()
             AboutValuesSection()
             #if !os(tvOS)
@@ -35,7 +35,7 @@ private struct AboutHeroSection: View {
                     .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
                     .opacity(isShown || reduceMotion ? 1 : 0)
                 VStack(spacing: .space2XS) {
-                    Text(verbatim: "TaycanCompanion").font(.titleLarge)
+                    Text(verbatim: "Taycan Companion Concept").font(.titleLarge)
                     Text("Version \(settings.info.version)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)

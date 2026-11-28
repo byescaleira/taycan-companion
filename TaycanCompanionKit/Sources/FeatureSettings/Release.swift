@@ -16,7 +16,8 @@ struct Release: Identifiable, Equatable {
         [
             Release(
                 version: "1.0.0",
-                headline: String(appLocalized: "The first version of TaycanCompanion."),
+                headline: String(
+                    appLocalized: "The first version of the Taycan Companion Concept."),
                 notes: ReleaseNote.firstVersion)
         ]
     }

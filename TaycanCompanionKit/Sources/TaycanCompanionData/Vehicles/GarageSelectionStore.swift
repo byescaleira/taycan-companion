@@ -14,10 +14,6 @@ public struct GarageSelectionStore: Sendable {
         nonmutating set { defaults.set(newValue?.rawValue, forKey: Self.key) }
     }
 
-    public func resolve(in vehicles: [Vehicle]) -> Vehicle? {
-        vehicles.first { $0.id == selectedID } ?? vehicles.first
-    }
-
     private var defaults: UserDefaults {
         suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }

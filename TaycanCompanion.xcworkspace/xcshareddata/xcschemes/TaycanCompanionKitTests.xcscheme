@@ -86,9 +86,9 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FeatureHomeTests"
-               BuildableName = "FeatureHomeTests"
-               BlueprintName = "FeatureHomeTests"
+               BlueprintIdentifier = "FeatureVehicleTests"
+               BuildableName = "FeatureVehicleTests"
+               BlueprintName = "FeatureVehicleTests"
                ReferencedContainer = "container:TaycanCompanionKit">
             </BuildableReference>
          </TestableReference>

@@ -16,9 +16,11 @@ extension ReleaseNote {
     static var firstVersion: [ReleaseNote] {
         [
             ReleaseNote(
-                symbol: "icloud", color: .conceptInfo, title: String(appLocalized: "Your iCloud"),
+                symbol: "car.side", color: .conceptInfo,
+                title: String(appLocalized: "Vehicle Status"),
                 detail: String(
-                    appLocalized: "Everything syncs through your own iCloud account, nowhere else."
+                    appLocalized:
+                        "Battery, range and the state of a Taycan 4S or a Macan 4 Electric."
                 )),
             ReleaseNote(
                 symbol: "book", color: .conceptSuccess, title: String(appLocalized: "Guides"),

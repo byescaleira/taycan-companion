@@ -1,100 +1,54 @@
 # Validação
 
-Como verificar o TaycanCompanion antes de uma versão, do automático ao que depende de aparelhos e dados reais. O caminho até a loja está em [app-store/README.md](app-store/README.md); as compras no sandbox, em [subscription-sandbox.md](subscription-sandbox.md); a atualização obrigatória, em [force-update.md](force-update.md).
+Como verificar o Taycan Companion Concept, do automático ao que depende do simulador e do iPhone. O app não vai para a App Store nem para o TestFlight ([ADR 0004](adr/0004-trim-template-to-demo-scope.md)); a validação serve à demo e aos PRs de cada fase. As evidências de cada fase ficam em `docs/evidence/<ID>/`.
 
 ## Automático
 
-Rode antes de cada commit; o Xcode Cloud repete os mesmos passos.
+Rode antes de cada commit; o GitHub Actions repete os mesmos passos em cada PR ([ADR 0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)).
 
 ```sh
 scripts/format.sh
 scripts/lint.sh
-scripts/build.sh Debug
+scripts/generate.sh
+scripts/build.sh Debug ios
 scripts/test.sh
 scripts/audit.sh
 ```
 
-- Zero warnings em iOS, macOS, visionOS e nos testes do pacote.
+- Zero warnings do compilador no app e nos testes do pacote, no Xcode do Mac e no do runner do GitHub.
 - `scripts/test.sh` usa o simulador só pelo sim-monitor (`scripts/simulator.sh acquire`, `TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=<udid>"`, `release`).
-- `scripts/ui-test.sh` confere o layout em telas grandes (iPad).
-- `scripts/store-test.sh` roda o `TaycanCompanionStoreTests` com o test plan `StoreKit` (ver [subscription-sandbox.md](subscription-sandbox.md#storekit-local)).
-- `scripts/audit.sh` só roda quando o pacote tiver o target `TaycanCompanionAudit` (migração, preview e volume).
-- Testes que dependem do modelo de linguagem do sistema falham no simulador; rode-os no aparelho e não conte como regressão.
+- `scripts/ui-test.sh` confere o layout em telas grandes (iPad); os testes de interface entram na fase 4.
+- `scripts/audit.sh` só roda quando o pacote tiver o target `TaycanCompanionAudit`.
 
-## Antes de distribuir
+## Roteiro manual da fase
 
-Roteiro manual a cada build candidata. Marque cada item na build que vai para a revisão e anote o número da build.
-
-Build: `____` · Data: `__/__/____`
+Marque na build da fase e registre o resultado em `docs/evidence/<ID>/qa.md`.
 
 ### Aparelhos
 
-- [ ] iPhone físico com a build do TestFlight (Release, ambiente de produção do CloudKit).
-- [ ] Segundo aparelho assinado com a mesma conta do iCloud (iPad ou outro iPhone).
-- [ ] Mac com o app de macOS, se a versão for para o Mac.
-- [ ] Apple Vision Pro ou simulador de visionOS, se a versão for para o visionOS.
-- [ ] Cada plataforma do envio tem capturas reais dela (ver [app-store/media/README.md](app-store/media/README.md)).
+- [ ] Simulador de iPhone e de iPad pelo sim-monitor.
+- [ ] iPhone físico do Rafael, quando estiver disponível.
 
-### CloudKit em dois aparelhos
+### Vehicle
 
-- [ ] Schema publicado em Production pelo usuário no CloudKit Console.
-- [ ] Criar no aparelho A e ver chegar no B; editar no B e ver voltar no A.
-- [ ] Excluir num aparelho e conferir que some no outro.
-- [ ] Offline num aparelho: criar e editar, reconectar e conferir que nada se perde nem duplica.
-- [ ] Conflito: editar o mesmo item nos dois aparelhos sem rede e reconectar; o resultado é previsível.
-- [ ] Duas janelas no iPad (e no Mac) mostram a mesma mudança.
-- [ ] Conta do iCloud desligada ou cheia: o app continua funcionando com o banco local.
+- [ ] Taycan 4S e Macan 4 Electric: herói, chips, detalhes e pneus com os valores de exemplo.
+- [ ] Trocar de carro pelo menu do título; o carro escolhido volta depois de fechar e abrir o app.
+- [ ] Ajustes › Demo › Network em "Slow", "Offline" e "Server error": placeholder, offline com o cache, erro na tela com "Try Again", e o rodapé "Couldn't refresh. Showing the last reading." quando havia leitura.
+- [ ] Localidade en-US (mi, °F, psi) e de-DE (km, °C, bar).
 
-### Backup e exportação
+### Interface
 
-- [ ] Exportar os dados (JSON) e abrir o arquivo: tudo presente e legível.
-- [ ] Apagar tudo, importar o backup e conferir contagens e totais.
-- [ ] Importar num segundo aparelho com iCloud e ver os registros chegarem ao primeiro.
-- [ ] Exportar continua livre sem assinatura e na tela de atualização obrigatória.
-
-### Interface por plataforma
-
-- [ ] iPhone retrato e paisagem: criar, editar e excluir em cada editor.
-- [ ] iPad: barra lateral, inspetor, Split View e Stage Manager; rotação com editor aberto.
-- [ ] Mac: janela redimensionada, Ajustes em janela própria, atalhos de teclado e menus.
-- [ ] visionOS: ornamentos, profundidade e alvos de toque.
-- [ ] Tema claro e escuro, cada cor de destaque e os 10 idiomas (textos longos em alemão e russo, sem corte).
-- [ ] Estados vazios com exemplo e guia; erros com mensagem e saída.
+- [ ] iPhone retrato e paisagem, iPhone dobrável aberto e fechado, iPad em Split View e Slide Over.
+- [ ] Tema claro e escuro e os 10 idiomas (textos longos em alemão e russo, sem corte).
 
 ### Acessibilidade
 
-- [ ] VoiceOver: cada controle tem rótulo, valor e dica; ordem de leitura faz sentido; gráficos e barras têm resumo.
-- [ ] Dynamic Type até o maior tamanho de acessibilidade, sem texto cortado nem sobreposto.
-- [ ] Reduzir movimento e o Modo Pouca Energia deixam as animações Lottie no pôster; sem eles, a entrada toca uma vez e o ciclo repete sem salto.
-- [ ] Contraste aumentado e Diferenciar sem cor: o estado não depende só da cor.
+- [ ] VoiceOver: o herói é um elemento só ("Taycan 4S. Battery, 78 percent. Estimated range, …"); chips lidos pelo texto; ordem de leitura faz sentido.
+- [ ] Dynamic Type até AX5, sem texto cortado nem sobreposto.
+- [ ] Reduzir movimento: a barra de carga aparece já no valor; as animações Lottie ficam no pôster.
+- [ ] Contraste aumentado e Diferenciar sem cor: o estado não depende só da cor (chips com símbolo e texto).
 
-### Integrações no aparelho
+### Marca e licença
 
-- [ ] App Intents e App Shortcuts: frases da Siri em pt-BR e em inglês, e no app Atalhos.
-- [ ] Widgets em cada tamanho, com dados reais, e tocando para abrir a tela certa.
-- [ ] Controles da Central de Controle e do botão de Ação, se houver.
-- [ ] Notificações com ação, deep links (`taycancompanion://...`) e links universais.
-- [ ] Face ID, câmera e outras permissões: pedido, recusa e caminho para os Ajustes.
-
-### Compras no sandbox
-
-Roteiro completo em [subscription-sandbox.md](subscription-sandbox.md).
-
-- [ ] Assinar com o teste grátis e ver o estado "Free Trial" com a data de término.
-- [ ] Renovação acelerada vira assinatura paga sem ação da pessoa.
-- [ ] Desligar a renovação mantém o TaycanCompanion Pro até a data e depois volta o paywall.
-- [ ] Restaurar compras num segundo aparelho com o app recém-instalado.
-- [ ] Pedir para Comprar (Ask to Buy) fica pendente e libera quando aprovado.
-
-### Atualização obrigatória
-
-Detalhes em [force-update.md](force-update.md#como-testar).
-
-- [ ] Política `AppRelease` com a mínima acima da build instalada bloqueia o app ao abrir.
-- [ ] Modo avião e reabrir: continua bloqueado (vale o cache).
-- [ ] **Export Data** funciona na tela de bloqueio; **Update** abre a página do app na App Store.
-- [ ] Baixar a mínima no admin e voltar ao primeiro plano depois de 1 minuto: o bloqueio sai.
-- [ ] Só a recomendada acima: o aviso aparece uma única vez para aquela versão.
-- [ ] Política final em Production deixa a build da revisão em `current`.
-
-No simulador o app usa o banco local com CloudKit desligado; nos aparelhos, o container `iCloud.taycancompanion` precisa das capabilities e da assinatura.
+- [ ] `git ls-files | grep -i -E '\.(otf|ttf|woff2?)$|porsche.*\.(svg|png|pdf)$'` não lista nenhum arquivo de fonte, ícone ou brasão.
+- [ ] O Sobre e o README trazem "Unofficial concept made for a job interview, not affiliated with Porsche."

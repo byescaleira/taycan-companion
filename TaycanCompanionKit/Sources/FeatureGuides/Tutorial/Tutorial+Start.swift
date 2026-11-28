@@ -5,20 +5,20 @@ extension Guide {
     static var tourPages: [TutorialPage] {
         [
             TutorialPage(
-                animation: .launch, title: "Welcome to TaycanCompanion",
+                animation: .launch, title: "Welcome to the Concept",
                 message:
-                    "Everything starts on the Home tab. Settings keeps the choices that are yours."
+                    "The Vehicle tab shows the battery, the range and the state of your car. Tap the car's name to switch cars."
             ),
             TutorialPage(
                 animation: .done, title: "Two Tabs",
                 message: "Each tab keeps its own place, so you can switch without losing your way.",
                 steps: [
                     GuideStep(
-                        "house", color: .conceptPrimary, title: "Home",
-                        detail: "What matters right now, at a glance."),
+                        "car.side", color: .conceptPrimary, title: "Vehicle",
+                        detail: "Battery, range and status, at a glance."),
                     GuideStep(
                         "gearshape", color: .conceptInfo, title: "Settings",
-                        detail: "Appearance, language, guides and more."),
+                        detail: "Appearance, language, the demo network and guides."),
                 ]),
         ]
     }
@@ -28,7 +28,7 @@ extension Guide {
             TutorialPage(
                 animation: .editor, title: "Make It Yours",
                 message:
-                    "In Settings › Appearance, pick the theme and the accent color. The language is in Settings › Language."
+                    "In Settings › Appearance, pick the light or dark theme. The language is in Settings › Language."
             )
         ]
     }
@@ -38,11 +38,13 @@ extension Guide {
             TutorialPage(
                 animation: .privacy, title: "Your Data Stays Yours",
                 message:
-                    "Everything lives on your device and in your iCloud. No account, no servers, no third parties."
+                    "The car data is sample data from a simulated API inside the app. No account, no servers, no third parties."
             ),
             TutorialPage(
-                animation: .backup, title: "Sync with iCloud",
-                message: "Every device signed in to your Apple Account shows the same data."),
+                animation: .backup, title: "Try the Network States",
+                message:
+                    "In Settings › Demo, switch the network to Slow, Offline or Server error to see how the app handles it."
+            ),
         ]
     }
 }

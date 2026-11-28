@@ -5,10 +5,10 @@ import Testing
 
 struct DeepLinkTests {
     @Test(arguments: [
-        ("taycancompanion://items/new", DeepLink.route(.item(id: nil), in: .home)),
-        ("taycancompanion://items/abc", DeepLink.route(.item(id: "abc"), in: .home)),
+        ("taycancompanion://vehicle", DeepLink.section(.vehicle)),
         ("taycancompanion://settings", DeepLink.section(.settings)),
-        ("taycancompanion://unknown", DeepLink.section(.home)),
+        ("taycancompanion://items/new", DeepLink.section(.vehicle)),
+        ("taycancompanion://unknown", DeepLink.section(.vehicle)),
     ])
     func opensTheRightPlace(link: String, expected: DeepLink) throws {
         let url = try #require(URL(string: link))
