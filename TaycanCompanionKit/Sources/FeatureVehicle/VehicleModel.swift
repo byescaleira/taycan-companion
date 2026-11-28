@@ -86,6 +86,6 @@ public final class VehicleModel {
     }
 
     static func typed(_ error: any Error) -> TaycanCompanionError {
-        error as? TaycanCompanionError ?? .server(statusCode: 0)
+        error as? TaycanCompanionError ?? .unexpected
     }
 }

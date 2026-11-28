@@ -5,7 +5,7 @@ public enum TaycanCompanionError: Error, LocalizedError, Equatable, Sendable {
     case invalidInput(String)
     case missingRecord
     case persistence(String)
-    case offline, timeout, decoding
+    case offline, timeout, decoding, unexpected
     case server(statusCode: Int)
 
     public var errorDescription: String? {
@@ -15,7 +15,8 @@ public enum TaycanCompanionError: Error, LocalizedError, Equatable, Sendable {
         case .onRemove: String(appLocalized: "Couldn't delete. Check the linked records.")
         case .invalidInput(let message), .persistence(let message): message
         case .missingRecord: String(appLocalized: "This record no longer exists. Refresh the list.")
-        case .offline, .server, .decoding: String(appLocalized: "Couldn't reach your car")
+        case .offline, .server, .decoding, .unexpected:
+            String(appLocalized: "Couldn't reach your car")
         case .timeout: String(appLocalized: "This is taking too long. Try again.")
         }
     }

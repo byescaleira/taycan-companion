@@ -8,16 +8,8 @@ struct VehicleChips: View {
         if !chips.isEmpty {
             FlowLayout(spacing: .spaceS) {
                 ForEach(chips) { chip in
-                    HStack(spacing: .space2XS) {
-                        Image(systemName: chip.symbol).accessibilityHidden(true)
-                        Text(chip.title)
-                    }
-                    .font(.chipLabel)
-                    .foregroundStyle(chip.tone.color)
-                    .padding(.horizontal, .spaceM)
-                    .padding(.vertical, .spaceXS)
-                    .background(chip.tone.color.opacity(.opacityTint), in: .capsule)
-                    .fixedSize()
+                    Chip(chip.title, color: chip.tone.color, shape: .capsule, symbol: chip.symbol)
+                        .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity)

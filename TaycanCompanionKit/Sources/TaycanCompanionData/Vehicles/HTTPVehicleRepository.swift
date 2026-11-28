@@ -13,8 +13,15 @@ public struct HTTPVehicleRepository: VehicleRepository {
     }
 
     public func vehicles() async throws -> [Vehicle] {
-        let list: VehicleListDTO = try await get("vehicles")
-        return list.vehicles.map(\.vehicle)
+        do {
+            let list: VehicleListDTO = try await get("vehicles")
+            let vehicles = list.vehicles.map(\.vehicle)
+            try? await cache.save(vehicles)
+            return vehicles
+        } catch TaycanCompanionError.offline {
+            guard let cached = await cache.vehicles() else { throw TaycanCompanionError.offline }
+            return cached
+        }
     }
 
     public func status(for id: VehicleID) async throws -> VehicleReading {
@@ -57,7 +64,7 @@ public struct HTTPVehicleRepository: VehicleRepository {
         case .notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost,
             .cannotFindHost, .dataNotAllowed:
             TaycanCompanionError.offline
-        default: TaycanCompanionError.server(statusCode: error.errorCode)
+        default: TaycanCompanionError.unexpected
         }
     }
 }

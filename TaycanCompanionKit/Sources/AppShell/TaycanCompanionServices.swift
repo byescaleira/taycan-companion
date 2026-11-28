@@ -8,12 +8,13 @@ import TaycanCompanionMock
 public final class TaycanCompanionServices {
     public static let shared = TaycanCompanionServices()
     public var pendingURL: URL?
-    @ObservationIgnored public let bff = MockBFF()
+    @ObservationIgnored public let bff: MockBFF
+    @ObservationIgnored public let vehicles: any VehicleRepository
 
-    private init() {}
-
-    public var vehicles: any VehicleRepository {
-        HTTPVehicleRepository(
+    private init() {
+        let bff = MockBFF()
+        self.bff = bff
+        vehicles = HTTPVehicleRepository(
             baseURL: bff.baseURL, session: bff.session(), cache: .applicationSupport())
     }
 

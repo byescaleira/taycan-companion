@@ -76,3 +76,5 @@ TaycanCompanion/TaycanCompanion.xcodeproj/
 
 # Porsche Design System Assets: licensed only for projects made for Porsche, never committed (ADR 0002)
 Assets/Porsche/
+**/PorscheNext*
+**/Porsche*/Fonts/

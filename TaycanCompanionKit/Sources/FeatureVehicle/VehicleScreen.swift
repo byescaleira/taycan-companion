@@ -42,7 +42,8 @@ private struct VehicleContent: View {
                     VehicleDetailsSection(rows: VehicleModel.placeholder.details)
                 }
                 .redacted(reason: .placeholder)
-                .accessibilityHidden(true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Loading the car's status"))
             }
         }
     }
@@ -75,7 +76,7 @@ private struct VehicleToolbar: ToolbarContent {
                 Task { await model.refresh() }
             }
             .disabled(model.isRefreshing || model.selectedID == nil)
-            .tint(Color.primary)
+            .tint(Color.conceptPrimary)
         }
     }
 }

@@ -109,7 +109,7 @@ struct VehicleModelTests {
         ])
         let model = model(repository)
         let first = Task { await model.load() }
-        try? await Task.sleep(for: .milliseconds(50))
+        while await repository.statusCalls == 0 { await Task.yield() }
         model.select(VehicleFixtures.macanID)
         await model.load()
         await first.value

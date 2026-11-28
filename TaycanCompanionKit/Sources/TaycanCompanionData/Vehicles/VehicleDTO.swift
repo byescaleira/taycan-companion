@@ -19,6 +19,18 @@ struct VehicleDTO: Codable, Sendable {
     let modelYear: Int
     let spec: Spec
 
+    init(_ vehicle: Vehicle) {
+        id = vehicle.id.rawValue
+        displayName = vehicle.displayName
+        modelLine = vehicle.modelLine
+        modelYear = vehicle.modelYear
+        spec = Spec(
+            grossBatteryKwh: vehicle.spec.grossBatteryKWh,
+            usableBatteryKwh: vehicle.spec.usableBatteryKWh,
+            maxDcChargingKw: vehicle.spec.maxDCChargingKW,
+            maxAcChargingKw: vehicle.spec.maxACChargingKW)
+    }
+
     var vehicle: Vehicle {
         Vehicle(
             id: VehicleID(id), displayName: displayName, modelLine: modelLine,

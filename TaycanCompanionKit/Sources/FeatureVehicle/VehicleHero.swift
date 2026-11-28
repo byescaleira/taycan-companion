@@ -12,25 +12,26 @@ struct VehicleHero: View {
     var body: some View {
         Section {
             VStack(spacing: .spaceM) {
-                VStack(spacing: .space2XS) {
-                    Text(display.percent)
-                        .font(.amountHero)
-                        .contentTransition(
-                            reduceMotion ? .identity : .numericText(value: display.fraction))
-                    Text("Estimated range \(display.range)")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                VStack(spacing: .spaceM) {
+                    VStack(spacing: .space2XS) {
+                        Text(display.percent)
+                            .font(.amountHero)
+                            .contentTransition(
+                                reduceMotion ? .identity : .numericText(value: display.fraction))
+                        Text("Estimated range \(display.range)")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                    }
+                    ProgressBar(value: shownFraction, color: appTint)
+                    VehicleChips(chips: display.chips)
                 }
-                ProgressBar(value: shownFraction, color: appTint)
-                VehicleChips(chips: display.chips)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(display.accessibilityLabel)
                 VehicleFreshness(date: date)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.vertical, .spaceL)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(display.accessibilityLabel)
-            .accessibilityAddTraits(.isHeader)
         } footer: {
             if let footer = model.refreshFooter {
                 Text(footer)
@@ -56,7 +57,7 @@ private struct VehicleFreshness: View {
     var body: some View {
         AdaptiveRow(spacing: .spaceS) {
             if let text = model.freshnessText(at: date) {
-                Text(text).font(.footnote).foregroundStyle(.secondary)
+                Text(text).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             if model.showsRefreshInHero(at: date) {
                 Button("Refresh") { Task { await model.refresh() } }

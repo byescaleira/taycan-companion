@@ -77,6 +77,26 @@ struct HTTPVehicleRepositoryTests {
         #expect(offline.status == fresh.status)
     }
 
+    @Test func offlineColdStartUsesTheCachedVehiclesAndReading() async throws {
+        let (bff, repository, cache) = make()
+        _ = try await repository.vehicles()
+        let fresh = try await repository.status(for: VehicleID("taycan-4s"))
+        bff.scenario = .offline
+        let reopened = HTTPVehicleRepository(
+            baseURL: bff.baseURL, session: bff.session(), cache: cache)
+        let vehicles = try await reopened.vehicles()
+        let reading = try await reopened.status(for: VehicleID("taycan-4s"))
+        #expect(vehicles.map(\.displayName) == ["Taycan 4S", "Macan 4 Electric"])
+        #expect(reading.isFromCache)
+        #expect(reading.status == fresh.status)
+    }
+
+    @Test func offlineColdStartWithoutCacheThrowsOffline() async {
+        await #expect(throws: TaycanCompanionError.offline) {
+            try await make(.offline).1.vehicles()
+        }
+    }
+
     @Test func slowAnswerBeyondTheTimeoutThrowsTimeout() async {
         let latencies = NetworkScenario.Latencies(normal: .zero, slow: .seconds(5))
         await #expect(throws: TaycanCompanionError.timeout) {
