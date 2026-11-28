@@ -15,4 +15,5 @@ O que falta, por prioridade. Itens concluídos saem daqui; o motivo das decisõe
 
 ## Verificação visual pendente
 
-- **[P1] iPhone físico.** A fase 1 foi vista no simulador (iPhone Duo); falta instalar no iPhone do Rafael.
+- **[P1] iPhone físico.** A fase 1 foi vista no simulador (iPhone Duo); falta instalar no iPhone do Rafael e conferir a seta do menu do título, que não apareceu no título grande do iPhone Duo.
+- **[P1] Roteiros com toque.** Sem acesso de toque ao simulador na fase 1: placeholder com "Slow", troca pelo menu do título, tela de erro, Reduzir movimento, Sobre, VoiceOver ligado, iPad e paisagem (`docs/evidence/TCC-001/qa.md`).

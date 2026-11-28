@@ -62,7 +62,7 @@ The process rules live in [`AGENTS.md`](AGENTS.md), and the plugin that drives t
 
 | Phase | Delivers | State |
 | --- | --- | --- |
-| 1 | Foundation and vehicle status: XcodeGen, GitHub Actions, design system, simulated BFF with cache, Vehicle tab | In progress |
+| 1 | Foundation and vehicle status: XcodeGen, GitHub Actions, design system, simulated BFF with cache, Vehicle tab | Done |
 | 2 | Charging: start and stop, schedule, time to full, Live Activity | Planned |
 | 3 | Trips and nearby chargers | Planned |
 | 4 | Snapshot and UI tests, accessibility audit, screenshots, 1.0.0 | Planned |

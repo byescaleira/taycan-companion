@@ -21,7 +21,7 @@ O que o Taycan Companion Concept entrega até a 1.0 da demo, em quatro fases. O 
 | Fase | Entrega | Tecnologia | Tamanho | Mudança | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Base do template: estrutura por feature, design system, Ajustes, guias, flags, deep links, dez idiomas, lint, scripts | Template `byescaleira-workspace` | S | nenhuma | pronta |
-| 1 | Fundação e estado do carro: XcodeGen, GitHub Actions, template aparado, design system inspirado no PDS, BFF simulado com cache, tela Vehicle e troca de carro, README | XcodeGen, GitHub Actions, Swift 6 estrito, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (fase de fundação) | `TCC-001` | em andamento |
+| 1 | Fundação e estado do carro: XcodeGen, GitHub Actions, template aparado, design system inspirado no PDS, BFF simulado com cache, tela Vehicle e troca de carro, README | XcodeGen, GitHub Actions, Swift 6 estrito, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (fase de fundação) | `TCC-001` | entregue ([PR #1](https://github.com/byescaleira/taycan-companion/pull/1)) |
 | 2 | Carga: iniciar e parar, programar, tempo até cheio, Live Activity e Dynamic Island | ActivityKit, WidgetKit (extensão no `project.yml`), App Intents | M | `TCC-002` | a fazer |
 | 3 | Viagens e carregadores: viagens recentes, mapa de carregadores, alcance até o destino | MapKit, Core Location (só com permissão), API pública ou fixtures | M | `TCC-003` | a fazer |
 | 4 | Qualidade e vitrine: snapshot e UI tests no CI, acessibilidade, capturas, `1.0.0` | Swift Testing, XCUITest, snapshot (dependência por ADR), Fastlane (a decidir) | M | `TCC-004` | a fazer |
@@ -31,7 +31,6 @@ Cada fase começa por uma análise nova, só depois da anterior mergeada na `dev
 ## O que fica com o Rafael
 
 - O ok de cada canvas antes do código.
-- Criar o repositório no GitHub (público ou privado) e liberar o primeiro push; sem remoto, o PR da fase vira `docs/evidence/<ID>/pr.md` e o merge é local.
 - Instalar no iPhone dele para a verificação visual e para a entrevista.
 - Se tiver a licença, pôr a Porsche Next em `Assets/Porsche/Fonts/` na máquina dele; nunca no git.
 - O merge na `main` e a tag `v1.0.0` no fim da fase 4.

@@ -1,6 +1,6 @@
 # 0007. Uma captura `nonisolated(unsafe)` no `MockBFFProtocol`
 
-- **Estado:** Proposto
+- **Estado:** Aceito
 - **Data:** 2026-11-28
 - **Mudança:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
 

@@ -67,7 +67,7 @@ Painel da mesma rodada: interface **Aprovado** (3 deveria, 2 detalhes), código 
 | Código: registro do BFF com referência forte | Descartado: a `URLSession` precisa do BFF vivo enquanto existir; com referência fraca, os pedidos de uma sessão cujo BFF saiu de escopo caíam nos protocolos do sistema (testado e revertido). O custo é uma instância por sessão, no app só uma |
 | Segurança: actions fixadas por tag | Corrigido: `checkout`, `cache` e `upload-artifact` fixadas pelo SHA do commit |
 | Segurança: `.gitignore` só na raiz | Corrigido: `**/PorscheNext*` e `**/Porsche*/Fonts/` |
-| Sincronia (ADR 0007, `PrivacyInfo`, `MockBFF`, `DemoNetwork`, `Route`, "N d ago", 405, valores exatos de formato "70°F" e a frase do VoiceOver em en-US) | Plano de `spdd-sync` e `spdd-prompt-update` aguardando o ok do Rafael (parada 3), antes do merge |
+| Sincronia (ADR 0007, `PrivacyInfo`, `MockBFF`, `DemoNetwork`, `Route`, "N d ago", 405, valores exatos de formato "70°F" e a frase do VoiceOver em en-US) | Plano aprovado pelo Rafael: `spdd-prompt-update` em Requirements ("70°F", psi e bar, a frase do VoiceOver em en-US, a abertura a frio offline) e `spdd-sync` em Entities, Approach (ADR 0007, `.unexpected`), Structure, Operations, Norms e Safeguards; ADR 0007 aceito |
 | Detalhes restantes (texto de erro cita Settings › Demo, cabeçalho "Demo" sem `sectionTitle`, `try?` no cache, checksum só no download, Porsche Next num build Release, URL fora do host do mock) | Mantidos; registrados aqui |
 
 Re-revisão: só a dimensão `spec` teve achado crítico; volta depois da sincronia do canvas, sobre o delta `91c59b0..HEAD`.
