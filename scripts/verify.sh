@@ -10,39 +10,19 @@ step() {
   "$@"
 }
 
-web() {
-  if ! command -v node > /dev/null; then
-    echo "==> node not found; skipping the web checks"
-    return
-  fi
-  step node --test bridge/server.test.mjs site/web-crypto.test.mjs
-  step python3 scripts/site-i18n.py check
-}
-
-admin() {
-  if [[ -d admin/node_modules ]]; then
-    (cd admin && step node --test test/*.test.mjs)
-  else
-    echo "==> admin/node_modules missing; run (cd admin && npm ci --ignore-scripts) to include the admin tests"
-  fi
-}
-
 case "$mode" in
   --quick)
     step scripts/build.sh Debug "$platform"
     step scripts/test.sh --affected
-    web
     ;;
   --full)
     step scripts/lint.sh
-    step scripts/build.sh Debug
+    step scripts/build.sh Debug ios
     step scripts/test.sh
-    web
-    admin
     step scripts/audit.sh
     ;;
   *)
-    echo "usage: $0 --quick [ios|macos|visionos] | --full" >&2
+    echo "usage: $0 --quick [ios] | --full" >&2
     exit 2
     ;;
 esac

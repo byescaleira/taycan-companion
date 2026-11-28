@@ -83,9 +83,19 @@ public struct GuideSheet<Page: View>: View {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
 
         func body(content: Content) -> some View {
-            if #available(iOS 27, *) {
-                placed(content)
-            } else if UIDevice.current.userInterfaceIdiom == .pad {
+            #if compiler(>=6.4)
+                if #available(iOS 27, *) {
+                    placed(content)
+                } else {
+                    fallback(content)
+                }
+            #else
+                fallback(content)
+            #endif
+        }
+
+        @ViewBuilder private func fallback(_ content: Content) -> some View {
+            if UIDevice.current.userInterfaceIdiom == .pad {
                 content.presentationSizing(.form.fitted(horizontal: false, vertical: true))
             } else if verticalSizeClass == .compact {
                 content.presentationSizing(.form)
@@ -94,20 +104,22 @@ public struct GuideSheet<Page: View>: View {
             }
         }
 
-        @available(iOS 27, *)
-        @ViewBuilder private func placed(_ content: Content) -> some View {
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                content
-                    .presentationPlacement(.center)
-                    .presentationSizing(.form.fitted(horizontal: false, vertical: true))
-            } else if verticalSizeClass == .compact {
-                content
-                    .presentationPlacement(.trailing)
-                    .presentationSizing(.form)
-            } else {
-                content
+        #if compiler(>=6.4)
+            @available(iOS 27, *)
+            @ViewBuilder private func placed(_ content: Content) -> some View {
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    content
+                        .presentationPlacement(.center)
+                        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
+                } else if verticalSizeClass == .compact {
+                    content
+                        .presentationPlacement(.trailing)
+                        .presentationSizing(.form)
+                } else {
+                    content
+                }
             }
-        }
+        #endif
     }
 #endif
 

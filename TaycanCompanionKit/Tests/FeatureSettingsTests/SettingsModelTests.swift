@@ -11,11 +11,10 @@ struct SettingsModelTests {
         try #require(UserDefaults(suiteName: "SettingsModelTests.\(UUID().uuidString)"))
     }
 
-    @Test func startsWithTheSystemLookAndTheDefaultTint() throws {
+    @Test func startsWithTheSystemLookAndLanguage() throws {
         let settings = SettingsModel(defaults: try defaults(), languageSetting: LanguageSetting())
         #expect(settings.appearance == .system)
         #expect(settings.language == .system)
-        #expect(settings.tintName == RetroColor.default.name)
     }
 
     @Test func persistsTheChoices() throws {
@@ -23,12 +22,10 @@ struct SettingsModelTests {
         let language = LanguageSetting()
         let settings = SettingsModel(defaults: defaults, languageSetting: language)
         settings.appearance = .dark
-        settings.tint = RetroColor.teal.hex
         settings.language = .portuguese
         #expect(language.language == .portuguese)
         let reopened = SettingsModel(defaults: defaults, languageSetting: LanguageSetting())
         #expect(reopened.appearance == .dark)
-        #expect(reopened.tint == RetroColor.teal.hex)
         #expect(reopened.language == .portuguese)
     }
 

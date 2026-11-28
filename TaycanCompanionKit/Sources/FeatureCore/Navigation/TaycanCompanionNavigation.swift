@@ -4,7 +4,7 @@ import TaycanCompanionDesignSystem
 
 @MainActor @Observable
 public final class TaycanCompanionNavigation {
-    public var selectedSection: AppSection = .home
+    public var selectedSection: AppSection = .vehicle
     public var paths: [AppSection: [Route]] = [:]
     public var inspector: Inspector?
     public private(set) var opensBeside = false

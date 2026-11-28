@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Lint, build and test (iOS)
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TAYCANCOMPANION_BUILD_ROOT: ${{ github.workspace }}/.build-ci
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select --switch "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Pick an iPhone simulator
+        run: |
+          udid="$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in runtimes if "iOS" in r), reverse=True)
+          for runtime in ios:
+              for device in runtimes[runtime]:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"])
+                      raise SystemExit
+          ')"
+          echo "TAYCANCOMPANION_TEST_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep "$udid"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .tools
+            .build-ci/Debug/SourcePackages
+            .build-ci/Test/SourcePackages
+          key: tools-${{ runner.os }}-${{ hashFiles('scripts/install-*.sh', 'TaycanCompanion.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Lint
+        run: scripts/lint.sh
+
+      - name: Generate the project
+        run: scripts/generate.sh
+
+      - name: Build
+        run: scripts/build.sh Debug ios
+
+      - name: Test
+        run: scripts/test.sh
+
+      - name: Audit
+        run: scripts/audit.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-results
+          path: .build-ci/Test/Logs/Test/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 14

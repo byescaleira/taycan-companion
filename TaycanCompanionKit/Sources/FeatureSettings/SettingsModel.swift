@@ -8,9 +8,6 @@ public final class SettingsModel {
     public var appearance: Appearance {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
     }
-    public var tint: String {
-        didSet { defaults.set(tint, forKey: Key.tint) }
-    }
     public var language: AppLanguage {
         didSet {
             defaults.set(language.rawValue, forKey: Key.language)
@@ -22,6 +19,10 @@ public final class SettingsModel {
             languageSetting.language = language
         }
     }
+    public var network: DemoNetwork = .normal {
+        didSet { onNetworkChange(network) }
+    }
+    @ObservationIgnored public var onNetworkChange: (DemoNetwork) -> Void = { _ in }
     public let appIcon = AppIcon.standard
     public let info: AppInfo
     @ObservationIgnored private let defaults: UserDefaults
@@ -40,7 +41,6 @@ public final class SettingsModel {
         self.language = language
         appearance =
             defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
-        tint = defaults.string(forKey: Key.tint) ?? RetroColor.default.hex
     }
 
     public var locale: Locale { languageSetting.locale }
@@ -49,6 +49,5 @@ public final class SettingsModel {
         static let appearance = "taycancompanion.settings.appearance"
         static let language = "taycancompanion.settings.language"
         static let systemLanguages = "AppleLanguages"
-        static let tint = "taycancompanion.settings.tint"
     }
 }

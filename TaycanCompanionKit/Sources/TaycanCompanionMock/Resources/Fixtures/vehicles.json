@@ -1,0 +1,28 @@
+{
+  "vehicles": [
+    {
+      "id": "taycan-4s",
+      "display_name": "Taycan 4S",
+      "model_line": "Taycan",
+      "model_year": 2025,
+      "spec": {
+        "gross_battery_kwh": 105,
+        "usable_battery_kwh": 97,
+        "max_dc_charging_kw": 320,
+        "max_ac_charging_kw": 11
+      }
+    },
+    {
+      "id": "macan-4-electric",
+      "display_name": "Macan 4 Electric",
+      "model_line": "Macan",
+      "model_year": 2025,
+      "spec": {
+        "gross_battery_kwh": 100,
+        "usable_battery_kwh": 95,
+        "max_dc_charging_kw": 270,
+        "max_ac_charging_kw": 11
+      }
+    }
+  ]
+}

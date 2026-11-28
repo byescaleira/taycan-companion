@@ -37,13 +37,13 @@ private struct SettingsSections<Extra: View>: View {
     var body: some View {
         Section {
             SettingsRow(
-                "Appearance", symbol: "paintbrush", color: RetroColor.tangerine.color,
+                "Appearance", symbol: "paintbrush", color: .conceptPrimary,
                 value: settings.appearance.title
             ) {
                 AppearanceScreen()
             }
             SettingsRow(
-                "Language", symbol: "globe", color: RetroColor.teal.color,
+                "Language", symbol: "globe", color: .conceptPrimary,
                 value: settings.language.nativeName
             ) {
                 SettingsPage("Language") { LanguageSection() }
@@ -51,15 +51,16 @@ private struct SettingsSections<Extra: View>: View {
         } header: {
             Text("General")
         }
+        DemoSection()
         extra
         Section {
             if showGuide != nil, flags?.isOn(.guides) != false {
-                SettingsRow("Guides", symbol: "book", color: RetroColor.avocado.color) {
+                SettingsRow("Guides", symbol: "book", color: .conceptPrimary) {
                     GuidesHubScreen()
                 }
             }
             SettingsRow(
-                "About TaycanCompanion", symbol: "info.circle", color: RetroColor.indigo.color,
+                "About Taycan Companion Concept", symbol: "info.circle", color: .conceptPrimary,
                 value: settings.info.version
             ) {
                 AboutScreen()
@@ -78,7 +79,7 @@ private struct DevelopmentRow: View {
         #if DEBUG
             if flags != nil {
                 Section {
-                    SettingsRow("Developer", symbol: "hammer", color: RetroColor.coffee.color) {
+                    SettingsRow("Developer", symbol: "hammer", color: .conceptPrimary) {
                         SettingsPage("Developer") { FlagsSection() }
                     }
                 }

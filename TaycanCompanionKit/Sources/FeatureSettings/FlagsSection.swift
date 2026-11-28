@@ -23,9 +23,7 @@ struct FlagsSection: View {
                             color: .companion)
                     }
                 } footer: {
-                    Text(
-                        "This device's rollout group: \(flags.bucket). Only shown in development builds."
-                    )
+                    Text("Flags change only this device. Only shown in development builds.")
                 }
             }
         #endif

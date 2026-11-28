@@ -1,0 +1,82 @@
+import FeatureCore
+import SwiftUI
+import TaycanCompanionDesignSystem
+import TaycanCompanionDomain
+
+public struct VehicleScreen: View {
+    @Environment(VehicleModel.self) private var model
+
+    public init() {}
+
+    public var body: some View {
+        @Bindable var model = model
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            VehicleContent(date: context.date)
+        }
+        .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Vehicle"))
+        .toolbarTitleMenu { VehicleTitleMenu() }
+        .toolbar { VehicleToolbar() }
+        .refreshable { await model.refresh() }
+        .task(id: model.selectedID) { await model.load() }
+    }
+}
+
+private struct VehicleContent: View {
+    @Environment(VehicleModel.self) private var model
+    let date: Date
+
+    var body: some View {
+        switch model.phase {
+        case .failed(let error) where model.reading == nil:
+            VehicleErrorView(error: error)
+        default:
+            if let display = model.display(at: date) {
+                AdaptiveList {
+                    VehicleHero(display: display, date: date)
+                    VehicleDetailsSection(rows: display.details)
+                    VehicleTiresSection(rows: display.tires)
+                }
+            } else {
+                AdaptiveList {
+                    VehicleHero(display: VehicleModel.placeholder, date: date)
+                    VehicleDetailsSection(rows: VehicleModel.placeholder.details)
+                }
+                .redacted(reason: .placeholder)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Loading the car's status"))
+            }
+        }
+    }
+}
+
+private struct VehicleTitleMenu: View {
+    @Environment(VehicleModel.self) private var model
+
+    var body: some View {
+        ForEach(model.vehicles) { vehicle in
+            Button {
+                model.select(vehicle.id)
+            } label: {
+                if vehicle.id == model.selectedID {
+                    Label(vehicle.displayName, systemImage: "checkmark")
+                } else {
+                    Text(vehicle.displayName)
+                }
+            }
+        }
+    }
+}
+
+private struct VehicleToolbar: ToolbarContent {
+    @Environment(VehicleModel.self) private var model
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button("Refresh", systemImage: "arrow.clockwise") {
+                Task { await model.refresh() }
+            }
+            .disabled(model.isRefreshing || model.selectedID == nil)
+            .tint(Color.conceptPrimary)
+        }
+    }
+}

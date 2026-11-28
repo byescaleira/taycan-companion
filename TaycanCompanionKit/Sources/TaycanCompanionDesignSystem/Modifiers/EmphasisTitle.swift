@@ -25,7 +25,7 @@ private struct EmphasisTitle: ViewModifier {
                 .toolbar {
                     ToolbarItem(placement: .largeTitle) {
                         title
-                            .font(.emphasis(.largeTitle, weight: .bold))
+                            .font(.concept(.largeTitle, weight: .bold))
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityAddTraits(.isHeader)
