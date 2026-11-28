@@ -10,12 +10,12 @@ public final class TaycanCompanionServices {
 
     private init() {}
 
-    public func database(cloudSync: Bool) async throws -> TaycanCompanionDatabase {
+    public func database() async throws -> TaycanCompanionDatabase {
         if let opening {
             do { return try await opening.value } catch { self.opening = nil }
         }
         let task = Task.detached(priority: .userInitiated) {
-            try TaycanCompanionDatabase.open(cloudSync: cloudSync)
+            try TaycanCompanionDatabase.open()
         }
         opening = task
         do {
@@ -24,13 +24,5 @@ public final class TaycanCompanionServices {
             opening = nil
             throw error
         }
-    }
-
-    public static var launchCloudSync: Bool {
-        #if targetEnvironment(simulator)
-            false
-        #else
-            true
-        #endif
     }
 }

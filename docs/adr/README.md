@@ -22,3 +22,8 @@ Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um 
 | ADR | Título | Estado |
 | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | Registrar decisões em ADRs | Aceito |
+| [0002](0002-porsche-inspired-visual-without-porsche-assets.md) | Visual inspirado no Porsche Design System, sem os assets da Porsche | Aceito |
+| [0003](0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md) | GitHub Actions e XcodeGen no lugar do Xcode Cloud e do projeto commitado | Aceito |
+| [0004](0004-trim-template-to-demo-scope.md) | Aparar o template ao escopo da demo | Aceito |
+| [0005](0005-simulated-bff-for-vehicle-data.md) | Dados do carro por uma API REST simulada dentro do app | Aceito |
+| [0006](0006-iphone-and-ipad-only.md) | iPhone e iPad na 1.0 da demo | Aceito |

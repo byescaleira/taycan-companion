@@ -23,7 +23,6 @@ for path in \
   "$project_root/TaycanCompanion/Shared" \
   "$project_root/TaycanCompanion/TaycanCompanionWidgets" \
   "$project_root/TaycanCompanion/TaycanCompanionUITests" \
-  "$project_root/TaycanCompanion/TaycanCompanionStoreTests" \
   "$project_root/TaycanCompanionKit/Sources" \
   "$project_root/TaycanCompanionKit/Tests" \
   "$project_root/TaycanCompanionKit/Package.swift"; do

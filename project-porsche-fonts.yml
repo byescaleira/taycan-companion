@@ -1,0 +1,6 @@
+targets:
+  TaycanCompanion:
+    sources:
+      - path: Assets/Porsche/Fonts
+        type: folder
+        buildPhase: resources

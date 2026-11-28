@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "TaycanCompanionKit",
     defaultLocalization: "en",
-    platforms: [.iOS("26.0"), .macOS("26.0"), .visionOS("26.0")],
+    platforms: [.iOS("26.0")],
     products: [
         .library(
             name: "TaycanCompanionWidgetKit",

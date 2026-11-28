@@ -1,0 +1,111 @@
+name: TaycanCompanion
+include:
+  - path: project-porsche-fonts.yml
+    enable: ${TAYCANCOMPANION_PORSCHE_FONTS}
+options:
+  bundleIdPrefix: com.byescaleira
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+  groupSortPosition: top
+  xcodeVersion: "27.0"
+  defaultConfig: Debug
+fileGroups:
+  - project.yml
+packages:
+  TaycanCompanionKit:
+    path: TaycanCompanionKit
+settings:
+  base:
+    DEVELOPMENT_TEAM: Q7QLR2PH2X
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+    DEAD_CODE_STRIPPING: YES
+    CLANG_WARN_UNGUARDED_AVAILABILITY: YES_AGGRESSIVE
+targets:
+  TaycanCompanion:
+    type: application
+    platform: iOS
+    sources:
+      - path: TaycanCompanion/TaycanCompanion
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+    dependencies:
+      - package: TaycanCompanionKit
+        product: TaycanCompanionKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.byescaleira.taycancompanion
+        PRODUCT_NAME: $(TARGET_NAME)
+        INFOPLIST_FILE: TaycanCompanion/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: TaycanCompanion/TaycanCompanion.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: TaycanCompanionIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        ENABLE_DEBUG_DYLIB: NO
+        ENABLE_PREVIEWS: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_EMIT_LOC_STRINGS: YES
+        STRING_CATALOG_GENERATE_SYMBOLS: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Taycan Companion Concept
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.navigation
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks"
+  TaycanCompanionUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TaycanCompanion/TaycanCompanionUITests
+    dependencies:
+      - target: TaycanCompanion
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.byescaleira.taycancompanion.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        SWIFT_EMIT_LOC_STRINGS: NO
+        STRING_CATALOG_GENERATE_SYMBOLS: NO
+        TEST_TARGET_NAME: TaycanCompanion
+schemes:
+  Production:
+    build:
+      targets:
+        TaycanCompanion: all
+    run:
+      config: Debug
+      environmentVariables:
+        OS_ACTIVITY_MODE: disable
+    test:
+      config: Debug
+    archive:
+      config: Release
+  TaycanCompanionUITests:
+    build:
+      targets:
+        TaycanCompanion: all
+        TaycanCompanionUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: TaycanCompanionUITests
+          parallelizable: false
