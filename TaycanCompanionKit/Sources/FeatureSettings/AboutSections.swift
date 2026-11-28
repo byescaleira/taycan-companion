@@ -9,14 +9,14 @@ struct AboutValuesSection: View {
         Section {
             IconRow(
                 "Private by design", detail: "No servers of its own and no account to create.",
-                symbol: "lock", color: .enxameCyan)
+                symbol: "lock", color: .conceptInfo)
             IconRow(
                 "Your iCloud, your call",
                 detail: "Sync goes only through your own iCloud account.", symbol: "icloud",
-                color: .enxameCyan)
+                color: .conceptInfo)
             IconRow(
                 "No ads, no tracking", detail: "Nothing about you is sold, shared or measured.",
-                symbol: "hand.raised", color: .enxamePositive)
+                symbol: "hand.raised", color: .conceptSuccess)
         } header: {
             Text("What TaycanCompanion Stands For").sectionTitle()
         }
@@ -136,12 +136,12 @@ struct AboutCreditsSection: View {
             IconRow(
                 "Made by one person in Brazil",
                 detail: "Every message reaches the person who writes the code.", symbol: "person",
-                color: .enxameWarning)
+                color: .conceptWarning)
             if let url = about.lottieURL {
                 Link(destination: url) {
                     AboutLinkLabel(
                         title: "Lottie by Airbnb", detail: "Animations · Apache License 2.0",
-                        symbol: "wand.and.sparkles", color: .enxameTint)
+                        symbol: "wand.and.sparkles", color: .conceptPrimary)
                 }
             }
         } header: {

@@ -75,7 +75,7 @@ private struct ThemeCanvasRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .spaceS) {
             HStack(spacing: .spaceS) {
-                SymbolBadge(row.symbol, color: row.color.color, size: .badgeS)
+                SymbolBadge(row.symbol, color: row.color, size: .badgeS)
                 Text(row.title).font(.rowTitle).lineLimit(1)
                 Spacer(minLength: 0)
             }

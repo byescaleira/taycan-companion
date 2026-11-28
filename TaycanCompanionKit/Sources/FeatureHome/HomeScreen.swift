@@ -58,7 +58,7 @@ private struct HomeEmptyState: View {
 
 private struct HomeExample: View {
     var body: some View {
-        IconRow("First idea", detail: "Today", symbol: "lightbulb", color: .enxameWarning)
-        IconRow("Weekend plan", detail: "Yesterday", symbol: "calendar", color: .enxameCyan)
+        IconRow("First idea", detail: "Today", symbol: "lightbulb", color: .conceptWarning)
+        IconRow("Weekend plan", detail: "Yesterday", symbol: "calendar", color: .conceptInfo)
     }
 }

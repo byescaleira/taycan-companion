@@ -22,8 +22,11 @@ let package = Package(
     targets: [
         .target(name: "TaycanCompanionDomain"),
         .target(name: "TaycanCompanionData", dependencies: ["TaycanCompanionDomain"]),
-        .target(name: "TaycanCompanionDesignSystem", resources: [.copy("Fonts")]),
+        .target(name: "TaycanCompanionDesignSystem"),
         .target(name: "TaycanCompanionResource", resources: [.process("Assets")]),
+        .target(
+            name: "TaycanCompanionMock", dependencies: ["TaycanCompanionDomain"],
+            resources: [.copy("Resources/Fixtures")]),
         .target(
             name: "FeatureCore",
             dependencies: [
@@ -52,11 +55,12 @@ let package = Package(
         .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
         .testTarget(
             name: "TaycanCompanionDataTests",
-            dependencies: ["TaycanCompanionDomain", "TaycanCompanionData"]),
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock"]),
         .testTarget(
             name: "TaycanCompanionDesignSystemTests", dependencies: ["TaycanCompanionDesignSystem"]),
         .testTarget(
             name: "TaycanCompanionResourceTests", dependencies: ["TaycanCompanionResource"]),
+        .testTarget(name: "TaycanCompanionMockTests", dependencies: ["TaycanCompanionMock"]),
         .testTarget(
             name: "FeatureCoreTests",
             dependencies: [

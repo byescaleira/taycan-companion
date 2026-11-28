@@ -27,3 +27,4 @@ Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um 
 | [0004](0004-trim-template-to-demo-scope.md) | Aparar o template ao escopo da demo | Aceito |
 | [0005](0005-simulated-bff-for-vehicle-data.md) | Dados do carro por uma API REST simulada dentro do app | Aceito |
 | [0006](0006-iphone-and-ipad-only.md) | iPhone e iPad na 1.0 da demo | Aceito |
+| [0007](0007-nonisolated-unsafe-capture-in-the-mock-url-protocol.md) | Uma captura `nonisolated(unsafe)` no `MockBFFProtocol` | Proposto |

@@ -14,10 +14,10 @@ extension Guide {
                 message: "Each tab keeps its own place, so you can switch without losing your way.",
                 steps: [
                     GuideStep(
-                        "house", color: .enxameTint, title: "Home",
+                        "house", color: .conceptPrimary, title: "Home",
                         detail: "What matters right now, at a glance."),
                     GuideStep(
-                        "gearshape", color: .enxameCyan, title: "Settings",
+                        "gearshape", color: .conceptInfo, title: "Settings",
                         detail: "Appearance, language, guides and more."),
                 ]),
         ]

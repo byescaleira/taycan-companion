@@ -65,9 +65,10 @@ public struct TaycanCompanionAnimationView: View {
 
     private var palette: [(String, Color)] {
         [
-            ("tint", appTint), ("cyan", .enxameCyan), ("positive", .enxamePositive),
-            ("warning", .enxameWarning), ("pro", .enxamePro), ("negative", .enxameNegative),
-            ("ink", .primary), ("paper", .sheetBackground), ("neutral-2", .enxameNeutral2),
+            ("tint", appTint), ("cyan", .conceptInfo), ("positive", .conceptSuccess),
+            ("warning", .conceptWarning), ("pro", .conceptContrastHigh),
+            ("negative", .conceptError),
+            ("ink", .primary), ("paper", .sheetBackground), ("neutral-2", .conceptSurface),
         ]
     }
 

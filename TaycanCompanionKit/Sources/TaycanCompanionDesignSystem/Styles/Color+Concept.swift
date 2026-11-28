@@ -7,19 +7,23 @@ import SwiftUI
 #endif
 
 extension Color {
-    public static let enxameTint = Color(
-        light: 0xCC134F, dark: 0xFF6A84, lightHighContrast: 0xA4043C, darkHighContrast: 0xFF9EAA)
-    public static let enxameCyan = Color(
-        light: 0x037A84, dark: 0x2AD5E5, lightHighContrast: 0x055B63, darkHighContrast: 0x4AE9F9)
-    public static let enxamePositive = Color(
-        light: 0x067F5C, dark: 0x51DAA7, lightHighContrast: 0x045D42, darkHighContrast: 0x68EEBA)
-    public static let enxameNegative = Color(
-        light: 0xBD3403, dark: 0xFE7550, lightHighContrast: 0x982700, darkHighContrast: 0xFFA289)
-    public static let enxameWarning = Color(
-        light: 0xA45E02, dark: 0xFEA754, lightHighContrast: 0x7B4501, darkHighContrast: 0xFFC38F)
-    public static let enxamePro = Color(
-        light: 0x8C6A05, dark: 0xF9C647, lightHighContrast: 0x684E00, darkHighContrast: 0xFFD986)
-    public static let enxameNeutral2 = Color(light: 0xF9F9FA, dark: 0x121214)
+    public static let conceptPrimary = Color(
+        light: 0x0E0F12, dark: 0xF7F8FA, lightHighContrast: 0x000000, darkHighContrast: 0xFFFFFF)
+    public static let conceptBackground = Color(light: 0xFFFFFF, dark: 0x0B0C0E)
+    public static let conceptSurface = Color(light: 0xEEF0F3, dark: 0x1C1E22)
+    public static let conceptContrastLow = Color(light: 0xD5D8DD, dark: 0x3A3D43)
+    public static let conceptContrastMedium = Color(
+        light: 0x62666E, dark: 0x9A9EA6, lightHighContrast: 0x45484E, darkHighContrast: 0xBCC0C7)
+    public static let conceptContrastHigh = Color(
+        light: 0x2F3237, dark: 0xD9DCE1, lightHighContrast: 0x1B1D21, darkHighContrast: 0xEDEFF2)
+    public static let conceptSuccess = Color(
+        light: 0x137A36, dark: 0x3FCB6B, lightHighContrast: 0x0C5A27, darkHighContrast: 0x6FE08F)
+    public static let conceptWarning = Color(
+        light: 0x8F5400, dark: 0xF2A73B, lightHighContrast: 0x6B3F00, darkHighContrast: 0xFFC56F)
+    public static let conceptError = Color(
+        light: 0xC0112D, dark: 0xFF6B7D, lightHighContrast: 0x920A20, darkHighContrast: 0xFF9AA6)
+    public static let conceptInfo = Color(
+        light: 0x1D5CB8, dark: 0x74AEFF, lightHighContrast: 0x14438A, darkHighContrast: 0xA2C8FF)
 
     init(light: UInt32, dark: UInt32) {
         self.init(light: light, dark: dark, lightHighContrast: light, darkHighContrast: dark)

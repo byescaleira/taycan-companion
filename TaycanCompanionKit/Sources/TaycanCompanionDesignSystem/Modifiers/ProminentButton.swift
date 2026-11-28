@@ -14,7 +14,7 @@ extension View {
             .prominentButton()
             .controlSize(.large)
             .buttonSizing(.flexible)
-            .font(.emphasis(.headline, weight: .bold))
+            .font(.concept(.headline, weight: .semibold))
     }
 }
 

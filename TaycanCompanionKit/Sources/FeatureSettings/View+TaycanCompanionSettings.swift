@@ -13,11 +13,9 @@ private struct AppearanceModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .appTint(RetroColor.color(for: settings.tint))
+            .appTint(.conceptPrimary)
             .environment(\.locale, settings.locale)
             .onChange(of: settings.appearance, initial: true) { settings.appearance.apply() }
-            .onChange(of: settings.tint, initial: true) {
-                Appearance.applyTint(RetroColor.color(for: settings.tint))
-            }
+            .onAppear { Appearance.applyTint(.conceptPrimary) }
     }
 }
