@@ -5,6 +5,7 @@ import TaycanCompanionDomain
 struct StopChargingIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Stop Charging"
     static let isDiscoverable = false
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Vehicle")
     var vehicleID: String

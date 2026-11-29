@@ -174,3 +174,40 @@ struct ChargingModelTests {
         #expect(model.reading?.session.vehicleID == ChargingFixtures.macanID)
     }
 }
+
+actor SlowStartRepository: ChargingRepository {
+    let base = StubChargingRepository()
+
+    func charging(for id: VehicleID) async throws -> ChargingReading {
+        try await base.charging(for: id)
+    }
+
+    func start(_ id: VehicleID) async throws -> ChargingReading {
+        try await Task.sleep(for: .milliseconds(100))
+        throw TaycanCompanionError.server(statusCode: 500)
+    }
+
+    func stop(_ id: VehicleID) async throws -> ChargingReading { try await base.stop(id) }
+
+    func save(_ settings: ChargingSettings, for id: VehicleID) async throws -> ChargingReading {
+        try await base.save(settings, for: id)
+    }
+}
+
+@MainActor
+struct ChargingModelSwitchTests {
+    @Test func switchingCarsDuringACommandNeverLocksTheButtons() async throws {
+        let model = ChargingModel(
+            repository: SlowStartRepository(), garage: StubGarage(), activities: FakeActivities(),
+            savedSelection: nil, remember: { _ in }, now: { ChargingFixtures.now },
+            calendar: ChargingFixtures.calendar, locale: { Locale(identifier: "en_US") })
+        await model.load()
+        let starting = Task { await model.start() }
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(model.isSending)
+        model.select(ChargingFixtures.macanID)
+        #expect(!model.isSending)
+        await starting.value
+        #expect(!model.isSending)
+    }
+}

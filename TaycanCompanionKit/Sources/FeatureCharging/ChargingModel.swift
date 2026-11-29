@@ -87,6 +87,7 @@ public final class ChargingModel {
         refreshError = nil
         commandError = nil
         isRefreshing = false
+        isSending = false
         phase = .loading
         remember(id)
     }
@@ -145,6 +146,7 @@ public final class ChargingModel {
     private func command(_ action: @escaping (VehicleID) async throws -> ChargingReading) async {
         guard let id = selectedID, !isSending, !isOffline else { return }
         isSending = true
+        defer { isSending = false }
         do {
             let result = try await action(id)
             commandError = nil
@@ -155,7 +157,6 @@ public final class ChargingModel {
             commandError = Self.typed(error)
             await read()
         }
-        if id == selectedID { isSending = false }
     }
 
     private func read() async {

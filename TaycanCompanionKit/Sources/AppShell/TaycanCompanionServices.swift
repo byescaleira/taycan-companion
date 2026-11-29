@@ -72,7 +72,7 @@ public final class TaycanCompanionServices {
         var charging: Set<VehicleID> = []
         for vehicle in list {
             if let reading = try? await self.charging.charging(for: vehicle.id),
-                reading.session.phase == .charging
+                !reading.isFromCache, reading.session.phase == .charging
             {
                 charging.insert(vehicle.id)
             }

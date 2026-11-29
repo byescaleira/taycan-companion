@@ -5,21 +5,28 @@ import TaycanCompanionDomain
 import WidgetKit
 
 struct ChargingLockScreenView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let attributes: ChargingActivityAttributes
     let state: ChargingActivitySnapshot
     let isStale: Bool
 
+    private var stacked: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: .spaceS))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: .spaceS) {
-            HStack(alignment: .firstTextBaseline) {
+            stacked {
                 VStack(alignment: .leading, spacing: .space2XS) {
                     Text(attributes.displayName)
                         .font(.rowTitle)
                     ChargingPercentText(state: state)
                         .font(.amountTitle)
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: .space2XS) {
+                Spacer(minLength: .zero)
+                VStack(alignment: .leading, spacing: .space2XS) {
                     ChargingRemainingText(state: state)
                         .font(.rowTitle)
                     ChargingPowerText(state: state)
@@ -29,11 +36,11 @@ struct ChargingLockScreenView: View {
             }
             .accessibilityElement(children: .combine)
             ChargingTimeBar(state: state)
-            HStack {
+            stacked {
                 ChargingFooterText(state: state, isStale: isStale)
                     .font(.rowDetail)
                     .foregroundStyle(.secondary)
-                Spacer()
+                Spacer(minLength: .zero)
                 ChargingStopButton(attributes: attributes, state: state)
             }
         }
@@ -80,8 +87,10 @@ struct ChargingRemainingText: View {
             Text(timerInterval: Date.now...state.endDate, countsDown: true)
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
+        } else if state.phase == .completed {
+            Text("Charged to \(state.percent)%")
         } else {
-            Text("Charged to \(state.limitPercent)%")
+            Text("Charging stopped")
         }
     }
 }
@@ -140,6 +149,7 @@ struct ChargingStopButton: View {
                 Label("Stop", systemImage: "stop.fill")
                     .font(.buttonLabel)
             }
+            .accessibilityLabel(Text("Stop charging"))
             .tint(.conceptPrimary)
         }
     }
