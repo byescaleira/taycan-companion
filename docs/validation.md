@@ -36,6 +36,15 @@ Marque na build da fase e registre o resultado em `docs/evidence/<ID>/qa.md`.
 - [ ] Ajustes › Demo › Network em "Slow", "Offline" e "Server error": placeholder, offline com o cache, erro na tela com "Try Again", e o rodapé "Couldn't refresh. Showing the last reading." quando havia leitura.
 - [ ] Localidade en-US (mi, °F, psi) e de-DE (km, °C, bar).
 
+### Charging
+
+- [ ] Taycan em casa: "Start charging", a carga andando, "Full in … · …", potência e energia; "Stop charging" volta a "Plugged in".
+- [ ] Macan com "Unplugged": "Plug in to charge"; com "Fast charger": "Charges to 80% in 18 min".
+- [ ] Folha "Schedule": hora de saída, limite, "Starts at … · Ready by …", o aviso "Can't reach …", salvar e "Remove schedule".
+- [ ] Ajustes › Demo › "Speed" em "Fast": uma carga inteira em minutos.
+- [ ] Live Activity na tela bloqueada e na Dynamic Island (compacta, mínima, expandida), "Stop" pela atividade, atividade atenuada sem atualização e encerrada no fim.
+- [ ] Live Activities desligadas nos Ajustes do sistema: a carga começa e a aba mostra o aviso.
+
 ### Interface
 
 - [ ] iPhone retrato e paisagem, iPhone dobrável aberto e fechado, iPad em Split View e Slide Over.
@@ -44,6 +53,7 @@ Marque na build da fase e registre o resultado em `docs/evidence/<ID>/qa.md`.
 ### Acessibilidade
 
 - [ ] VoiceOver: o herói é um elemento só ("Taycan 4S. Battery, 78 percent. Estimated range, …"); chips lidos pelo texto; ordem de leitura faz sentido.
+- [ ] VoiceOver na Charging: "Taycan 4S. Charging, 78 percent. Limit 80 percent. Full in …, at …." e o botão de carga à parte.
 - [ ] Dynamic Type até AX5, sem texto cortado nem sobreposto.
 - [ ] Reduzir movimento: a barra de carga aparece já no valor; as animações Lottie ficam no pôster.
 - [ ] Contraste aumentado e Diferenciar sem cor: o estado não depende só da cor (chips com símbolo e texto).

@@ -140,12 +140,17 @@ public actor ChargingSimulator {
         let limit = ChargeLimit(percent: car.limit)
         let settings = ChargingSettings(limit: limit, departure: car.departure)
         let charging = car.phase == .charging
-        let remaining = ChargingCurve.duration(
-            from: percent, to: Double(car.limit), charger: car.charger, spec: spec,
+        let toLimit = ChargingCurve.duration(
+            from: car.startPercent, to: Double(car.limit), charger: car.charger, spec: spec,
             speed: state.speed)
         let endsAt: Date? =
             switch car.phase {
-            case .charging: remaining.map { now.addingTimeInterval($0.seconds) }
+            case .charging:
+                if let startedAt = car.startedAt, let toLimit {
+                    startedAt.addingTimeInterval(toLimit.seconds)
+                } else {
+                    nil
+                }
             case .completed, .interrupted: car.endedAt
             case .scheduled, .idle: nil
             }
