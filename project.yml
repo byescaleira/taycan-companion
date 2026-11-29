@@ -42,9 +42,11 @@ targets:
         excludes:
           - Info.plist
           - "*.entitlements"
+      - path: TaycanCompanion/Shared
     dependencies:
       - package: TaycanCompanionKit
         product: TaycanCompanionKit
+      - target: TaycanCompanionWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.byescaleira.taycancompanion
@@ -62,6 +64,7 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         STRING_CATALOG_GENERATE_SYMBOLS: YES
         INFOPLIST_KEY_CFBundleDisplayName: Taycan Companion Concept
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.navigation
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
@@ -70,6 +73,32 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks"
+  TaycanCompanionWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TaycanCompanion/TaycanCompanionWidgets
+        excludes:
+          - Info.plist
+      - path: TaycanCompanion/Shared
+    dependencies:
+      - package: TaycanCompanionKit
+        product: TaycanCompanionWidgetKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.byescaleira.taycancompanion.widgets
+        PRODUCT_NAME: $(TARGET_NAME)
+        INFOPLIST_FILE: TaycanCompanionWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Taycan Companion Concept
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_DEBUG_DYLIB: NO
+        ENABLE_PREVIEWS: YES
+        SKIP_INSTALL: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        SWIFT_EMIT_LOC_STRINGS: YES
+        STRING_CATALOG_GENERATE_SYMBOLS: NO
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks @executable_path/../../Frameworks"
   TaycanCompanionUITests:
     type: bundle.ui-testing
     platform: iOS
