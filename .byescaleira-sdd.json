@@ -13,6 +13,7 @@
   ],
   "catalogs": [
     "TaycanCompanion/TaycanCompanion/Localizable.xcstrings",
+    "TaycanCompanion/TaycanCompanionWidgets/Localizable.xcstrings",
     "TaycanCompanion/TaycanCompanion/InfoPlist.xcstrings"
   ],
   "swiftlintConfig": ".swiftlint.yml",
