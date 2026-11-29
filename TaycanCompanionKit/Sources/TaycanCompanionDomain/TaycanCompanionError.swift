@@ -7,6 +7,8 @@ public enum TaycanCompanionError: Error, LocalizedError, Equatable, Sendable {
     case persistence(String)
     case offline, timeout, decoding, unexpected
     case server(statusCode: Int)
+    case notPluggedIn, invalidLimit
+    case atLimit(Int)
 
     public var errorDescription: String? {
         switch self {
@@ -18,6 +20,9 @@ public enum TaycanCompanionError: Error, LocalizedError, Equatable, Sendable {
         case .offline, .server, .decoding, .unexpected:
             String(appLocalized: "Couldn't reach your car")
         case .timeout: String(appLocalized: "This is taking too long. Try again.")
+        case .notPluggedIn: String(appLocalized: "Plug in the car to start charging.")
+        case .atLimit(let percent): String(appLocalized: "Already at the \(percent)% limit.")
+        case .invalidLimit: String(appLocalized: "Choose a limit between 50% and 100%.")
         }
     }
 }
