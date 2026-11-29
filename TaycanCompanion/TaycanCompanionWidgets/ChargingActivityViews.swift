@@ -109,7 +109,7 @@ struct ChargingFooterText: View {
         if isStale {
             Text("No update since \(state.updateDate, format: .dateTime.hour().minute())")
         } else if state.phase == .charging {
-            Text("Full at \(state.endDate, format: .dateTime.hour().minute())")
+            Text("Full at \(state.endDate.roundedUpToMinute(), format: .dateTime.hour().minute())")
         } else {
             Text("Limit \(state.limitPercent)%")
         }

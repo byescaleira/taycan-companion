@@ -53,3 +53,12 @@ public struct ChargingEstimate: Hashable, Sendable {
         calendar.dateInterval(of: .minute, for: date)?.start ?? date
     }
 }
+
+extension Date {
+    public func roundedUpToMinute(calendar: Calendar = .current) -> Date {
+        guard let start = calendar.dateInterval(of: .minute, for: self)?.start, start < self else {
+            return self
+        }
+        return start.addingTimeInterval(60)
+    }
+}

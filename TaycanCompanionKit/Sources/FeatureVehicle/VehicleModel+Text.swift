@@ -48,6 +48,15 @@ extension VehicleModel {
             ))
     }
 
+    public func chargingLine() -> String? {
+        guard let status = reading?.status, status.plug == .charging,
+            let endsAt = status.chargingEndsAt
+        else { return nil }
+        let time = endsAt.roundedUpToMinute().formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened, locale: locale()))
+        return String(appLocalized: "Charging · full at \(time)")
+    }
+
     public static let placeholder = VehicleDisplay(
         name: "Taycan 4S", percent: "00%", fraction: 0, range: "000 km", chips: [],
         details: [
