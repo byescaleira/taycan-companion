@@ -11,7 +11,7 @@ public struct ChargingScreen: View {
 
     public var body: some View {
         @Bindable var model = model
-        TimelineView(.periodic(from: .now, by: 60)) { _ in
+        ScreenTimeline { _ in
             ChargingContent()
         }
         .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Charging"))

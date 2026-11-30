@@ -27,4 +27,13 @@ struct ReleaseTests {
             #expect(Set(release.notes.map(\.id)).count == release.notes.count)
         }
     }
+
+    @Test func firstVersionListsEveryAreaInOrder() {
+        let notes = ReleaseNote.firstVersion
+        #expect(
+            notes.map(\.title) == [
+                "Vehicle Status", "Charging", "Trips", "Chargers Map", "Guides", "Ten Languages",
+            ])
+        #expect(Release.all.first { $0.version == "1.0.0" }?.heroNotes.count == 5)
+    }
 }

@@ -24,6 +24,14 @@ public final class TaycanCompanionServices {
     @ObservationIgnored public let activities: ActivityKitChargingActivities
 
     private init() {
+        #if DEBUG
+            let scenario = LaunchScenario(defaults: .standard)
+            scenario.clear(
+                folders: [
+                    ChargingSimulator.applicationSupportFolder,
+                    VehicleSnapshotCache.applicationSupportFolder,
+                ], selection: GarageSelectionStore())
+        #endif
         let bff = MockBFF(charging: .applicationSupport())
         let client = BFFClient(baseURL: bff.baseURL, session: bff.session())
         let cache = VehicleSnapshotCache.applicationSupport()
@@ -38,6 +46,10 @@ public final class TaycanCompanionServices {
             let reading = try await charging.stop(id)
             await self?.finishActivity(for: id, with: reading)
         }
+        #if DEBUG
+            if let network = scenario.network { setNetwork(network.rawValue) }
+            if let speed = scenario.speed { setSpeed(speed.rawValue) }
+        #endif
     }
 
     public func setNetwork(_ rawValue: String) {
