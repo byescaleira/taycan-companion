@@ -66,3 +66,32 @@
 ## Fora do escopo
 
 Nenhuma tela, dado ou API nova. A mudança de contraste e de layout em todo o design system passou do que o canvas listava ("nos arquivos de tela que a auditoria apontar"), e é registrada no prompt-update.
+
+## Painel da mesma rodada (2026-11-30)
+
+O `review-panel` rodou sobre `development..0a00f1b`, nas dimensões `ui`, `code` e `security`, e deu **Aprovado**, com 0 bloqueadores.
+
+| Achado | O que foi feito |
+| --- | --- |
+| Deveria, código: CHANGELOG datado sem tag | Corrigido: as entradas ficam em `Unreleased`, com a nota da tag (regra 13) |
+| Deveria, spec: roadmap | Corrigido: fase 4 entregue, sem Fastlane |
+| Deveria, spec: capturas ausentes | Vêm do job de UI do PR #4, por `scripts/screenshots.sh` |
+| Deveria, spec: exceções amplas da auditoria | Corrigido: exceções nomeadas por elemento, categoria e motivo; sem elemento, só por teste |
+| Deveria, código: modo escuro preso depois de uma falha | Corrigido: `addTeardownBlock` volta ao claro; a propriedade morta saiu |
+| Detalhes corrigidos | A gravação falha sem PNG gravado. O `screenshots.sh` só aceita nomes seguros |
+| Detalhes mantidos | Tempo do job alinhado no canvas. `flatControls` documentado no ADR 0010. Pacotes resolvidos no CI porque o Xcode 26 recusa o `Package.resolved` do Xcode 27 |
+
+## Re-revisão (2026-11-30)
+
+- **Escopo:** `0a00f1b..2597cb0`, só os críticos e o delta.
+- **Veredito:** **Needs Attention**: 0 críticos de código ou de canvas, e 1 prova que depende do CI.
+
+| Crítico | Estado |
+| --- | --- |
+| `dynamicType` em bloco para todo `staticText` | Resolvido: entrada nomeada com motivo e a prova AX5 no canvas |
+| Achados sem elemento em qualquer teste | Resolvido: `unmapped` com motivo por teste |
+| `.map` e `MKAttributionLabel` fora da lista | Resolvido |
+| Sincronia das correções da auditoria | Resolvido, com `Canvas-update: prompt-update` |
+| `docs/screenshots/` ausente | Pendente do job de UI do PR #4. O canvas e o `qa.md` dizem isso |
+
+O delta não trouxe crítico novo.

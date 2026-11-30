@@ -3,10 +3,11 @@ import XCTest
 @MainActor
 extension XCUIApplication {
     static func taycanCompanion(
-        reset: Bool = true, network: String? = nil, speed: String? = nil
+        reset: Bool = true, network: String? = nil, speed: String? = nil,
+        locale: String = "en_US"
     ) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", locale]
         if reset { app.launchArguments += ["-taycancompanion.test.reset", "YES"] }
         if let network { app.launchArguments += ["-taycancompanion.test.network", network] }
         if let speed { app.launchArguments += ["-taycancompanion.test.speed", speed] }
