@@ -71,11 +71,13 @@ struct TripsText {
         let average = summary.averageKWhPer100Km.map(perUnit)
         let averageText = average.map(consumption) ?? String(appLocalized: "Unavailable")
         let distanceText = distance(summary.distance, fraction: 0)
-        let totals = String(appLocalized: "\(distanceText) · \(summary.count) trips")
-        let spoken = String(
-            appLocalized:
-                "Average consumption, \(average.map(spokenConsumption) ?? String(appLocalized: "Unavailable")). \(distance(summary.distance, fraction: 0, width: .wide)) in \(summary.count) trips, last 30 days."
-        )
+        let count = String(appLocalized: "\(summary.count) trips")
+        let totals = "\(distanceText) · \(count)"
+        let spokenAverage = average.map(spokenConsumption) ?? String(appLocalized: "Unavailable")
+        let wide = distance(summary.distance, fraction: 0, width: .wide)
+        let spoken =
+            String(appLocalized: "Average consumption, \(spokenAverage).") + " "
+            + String(appLocalized: "\(wide) in \(count), last 30 days.")
         return TripsDisplay(
             average: averageText, totals: totals, averageValue: average,
             unit: usesMiles ? "kWh/100 mi" : "kWh/100 km", rows: trips.map(row),

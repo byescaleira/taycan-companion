@@ -95,7 +95,7 @@ Definição de pronto:
   - **Then**:
     - o mapa centra no carro, com o marcador do carro (`car.side`) e um marcador por carregador;
     - o marcador diz o tipo pelo símbolo (`bolt.fill` no DC, `powerplug` no AC) e pela cor, e o VoiceOver lê o nome, o tipo e a distância;
-    - a barra tem o seletor "Map" e "List" e o menu de filtro "All" e "Fast (DC)";
+    - a barra tem o botão "List" (`list.bullet`), que troca para a lista e vira "Map" (`map`) nela, e o menu de filtro "All" e "Fast (DC)";
     - "Can I make it?" fica embaixo, como botão principal;
     - o rodapé diz "Sample chargers and destinations for this demo."
   - (Map mapa, Conteúdo.)
@@ -109,7 +109,7 @@ Definição de pronto:
   - **Given** o filtro "Fast (DC)" **When** a lista ou o mapa aparece **Then**:
     - os dois mostram só os 10 carregadores DC, na mesma ordem;
     - o primeiro é "Glòries Fast Hub";
-    - o rodapé diz "10 of 13 chargers".
+    - o rodapé diz "Chargers: 10 of 13".
   - (Map lista, Conteúdo.)
 - **Map mapa e lista: parcial.**
   - **Given** "Badalona Retail Park", sem `free_spots` na resposta
@@ -238,7 +238,7 @@ Definição de pronto:
 - **Dobrável e iPad.**
   - **Given** o iPhone Duo aberto ou o iPad em paisagem
   - **When** a aba Map aparece
-  - **Then** a lista e o mapa ficam lado a lado, em metades iguais, e nada cruza a dobra. O seletor "Map" e "List" some, porque os dois estão na tela.
+  - **Then** a lista e o mapa ficam lado a lado, em metades iguais, e nada cruza a dobra. O botão "List" e "Map" some, porque os dois estão na tela.
   - Em Trips, o detalhe abre ao lado da lista.
   - No iPad em Slide Over e no dobrável fechado, vale o layout do iPhone.
 - **Acessibilidade.**
@@ -427,7 +427,7 @@ classDiagram
 
      O mapa de carregadores do My Porsche mostra a disponibilidade e tem filtros ([porsche.com](https://www.porsche.com/usa/aboutporsche/e-performance/charging-and-range/charging/charging-on-the-go/)). A demo segue a ideia sem copiar o layout.
    - **Lista como alternativa ao mapa:**
-     - no iPhone compacto, um `Picker` segmentado "Map" e "List" na barra;
+     - no iPhone compacto, um botão na barra que alterna entre "List" e "Map" (a auditoria do plugin proíbe `Picker` segmentado);
      - com largura para o lado a lado, os dois em metades iguais;
      - offline, a aba abre na lista.
    - **Detalhe da viagem pelo `Route`:** o `Route` do `FeatureCore` ganha o caso da viagem e abre pela `TaycanCompanionNavigation`:
@@ -661,7 +661,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
    - `MapModel+Reach`: a lista de destinos e o resultado de cada veredito, com o rodapé da reserva e o rótulo do cache.
    - Views:
      - `MapScreen`:
-       - o seletor segmentado só no compacto;
+       - o botão "List" e "Map" só no compacto;
        - o menu de filtro sem `.fill` (`line.3.horizontal.decrease`);
        - "Can I make it?" por `safeAreaInset(edge: .bottom)`;
        - com largura para o lado a lado, a lista e o mapa em metades iguais;

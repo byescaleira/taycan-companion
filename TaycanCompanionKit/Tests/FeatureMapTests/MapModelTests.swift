@@ -21,7 +21,7 @@ struct MapModelTests {
         model.filter = .fastDC
         #expect(model.rows.first?.name == "Glòries Fast Hub")
         #expect(model.rows.allSatisfy { $0.isFast })
-        #expect(model.listFooter.hasPrefix("6 of 9 chargers"))
+        #expect(model.listFooter.hasPrefix("Chargers: 6 of 9"))
     }
 
     @Test func emptyFastFilterExplainsAndOffersAll() async {

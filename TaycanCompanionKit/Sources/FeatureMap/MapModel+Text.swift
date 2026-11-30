@@ -120,7 +120,7 @@ extension MapModel {
             return String(appLocalized: "No fast chargers nearby. Choose All to see every charger.")
         }
         if filter == .fastDC, let total = map?.chargers.count {
-            return String(appLocalized: "\(chargers.count) of \(total) chargers") + " · "
+            return String(appLocalized: "Chargers: \(chargers.count) of \(total)") + " · "
                 + sampleFooter
         }
         return sampleFooter
@@ -145,13 +145,6 @@ extension MapModel {
         switch filter {
         case .all: String(appLocalized: "All")
         case .fastDC: String(appLocalized: "Fast (DC)")
-        }
-    }
-
-    public static func layoutTitle(_ layout: Layout) -> String {
-        switch layout {
-        case .map: String(appLocalized: "Map")
-        case .list: String(appLocalized: "List")
         }
     }
 }

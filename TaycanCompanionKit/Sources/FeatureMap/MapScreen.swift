@@ -91,14 +91,14 @@ private struct MapToolbar: ToolbarContent {
     var body: some ToolbarContent {
         @Bindable var model = model
         if !isWide {
-            ToolbarItem(placement: .principal) {
-                Picker("View", selection: $model.layout) {
-                    ForEach(MapModel.Layout.allCases, id: \.self) {
-                        Text(MapModel.layoutTitle($0)).tag($0)
-                    }
+            ToolbarItem(placement: .topBarLeading) {
+                if model.layout == .map {
+                    Button("List", systemImage: "list.bullet") { model.layout = .list }
+                        .tint(Color.conceptPrimary)
+                } else {
+                    Button("Map", systemImage: "map") { model.layout = .map }
+                        .tint(Color.conceptPrimary)
                 }
-                .pickerStyle(.segmented)
-                .fixedSize()
             }
         }
         ToolbarItem(placement: .primaryAction) {
