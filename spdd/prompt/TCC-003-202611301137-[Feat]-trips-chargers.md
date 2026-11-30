@@ -29,7 +29,7 @@ Fica de fora desta fase:
 - Mac e visionOS.
 
 Salvo dito o contrário, os exemplos usam:
-- a localidade `en_US`;
+- a localidade `en_US` com o sistema métrico (`en_US@measure=metric`), porque em `en_US` puro as distâncias saem em milhas, como na Vehicle ("11.4 mi · 34.1 kWh/100 mi");
 - o cenário de rede "Normal" e a velocidade "Real time";
 - o relógio às 10:00 AM de 30 de novembro de 2026;
 - o Taycan 4S selecionado, com 78%, 452 km de alcance e o carregador "Home (11 kW)", sem carga em andamento.

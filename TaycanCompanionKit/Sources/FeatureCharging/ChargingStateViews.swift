@@ -28,12 +28,18 @@ struct ChargingErrorView: View {
 
 struct ChargingUnpluggedView: View {
     @Environment(ChargingModel.self) private var model
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ContentUnavailableView {
             Label("Plug in to charge", systemImage: "powerplug")
         } description: {
             Text(model.unpluggedText)
+        } actions: {
+            if let link = URL(string: "taycancompanion://map") {
+                Button("Find a charger", systemImage: "map") { openURL(link) }
+                    .primaryButton()
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.groupedBackground)

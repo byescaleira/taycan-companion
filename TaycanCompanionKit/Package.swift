@@ -44,6 +44,12 @@ let package = Package(
             name: "FeatureCharging",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
+            name: "FeatureTrips",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureMap",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
             name: "FeatureSettings",
             dependencies: [
                 "TaycanCompanionDomain", "TaycanCompanionDesignSystem", "TaycanCompanionResource",
@@ -54,7 +60,7 @@ let package = Package(
             dependencies: [
                 "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
                 "TaycanCompanionDesignSystem", "FeatureCore", "FeatureGuides", "FeatureSettings",
-                "FeatureVehicle", "FeatureCharging",
+                "FeatureVehicle", "FeatureCharging", "FeatureTrips", "FeatureMap",
             ]),
         .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
         .testTarget(
@@ -83,6 +89,12 @@ let package = Package(
         .testTarget(
             name: "FeatureChargingTests",
             dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureCharging"]),
+        .testTarget(
+            name: "FeatureTripsTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureTrips"]),
+        .testTarget(
+            name: "FeatureMapTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureMap"]),
         .testTarget(
             name: "FeatureSettingsTests",
             dependencies: [

@@ -33,9 +33,7 @@ struct VehicleHero: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, .spaceL)
         } footer: {
-            if let footer = model.refreshFooter {
-                Text(footer)
-            }
+            Text(model.heroFooter)
         }
         .onAppear { fill(display.fraction) }
         .onChange(of: display.fraction) { _, value in fill(value) }

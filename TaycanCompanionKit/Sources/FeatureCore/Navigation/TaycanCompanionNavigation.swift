@@ -10,6 +10,7 @@ public final class TaycanCompanionNavigation {
     public private(set) var opensBeside = false
     public var inspectorPath: [Route] = []
     public var guide: Guide?
+    public var opensReach = false
     public init() {}
 
     public struct Inspector: Identifiable, Equatable {
@@ -63,6 +64,16 @@ public final class TaycanCompanionNavigation {
     public func closeInspector() {
         inspector = nil
         inspectorPath = []
+    }
+
+    public func openReach() {
+        selectedSection = .map
+        opensReach = true
+    }
+
+    public func consumeReach() -> Bool {
+        defer { opensReach = false }
+        return opensReach
     }
 
     public func reset() {

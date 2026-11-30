@@ -47,7 +47,9 @@ extension TaycanCompanionApp {
 private struct TaycanCompanionRootView: View {
     @State private var window = TaycanCompanionWindow(
         vehicles: TaycanCompanionServices.shared.vehicles,
-        charging: TaycanCompanionServices.shared.charging)
+        charging: TaycanCompanionServices.shared.charging,
+        trips: TaycanCompanionServices.shared.trips,
+        chargers: TaycanCompanionServices.shared.chargers)
     @State private var launch = LaunchProgress()
 
     var body: some View {

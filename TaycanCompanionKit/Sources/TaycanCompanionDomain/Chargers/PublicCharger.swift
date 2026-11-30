@@ -1,7 +1,9 @@
 import Foundation
 
-public struct ChargerID: Hashable, Sendable, Codable, RawRepresentable {
+public struct ChargerID: Hashable, Sendable, Codable, RawRepresentable, Identifiable {
     public let rawValue: String
+
+    public var id: String { rawValue }
 
     public init(rawValue: String) {
         self.rawValue = rawValue

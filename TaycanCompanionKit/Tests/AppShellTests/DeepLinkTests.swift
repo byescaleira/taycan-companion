@@ -8,6 +8,9 @@ struct DeepLinkTests {
         ("taycancompanion://vehicle", DeepLink.section(.vehicle)),
         ("taycancompanion://settings", DeepLink.section(.settings)),
         ("taycancompanion://charging", DeepLink.section(.charging)),
+        ("taycancompanion://trips", DeepLink.section(.trips)),
+        ("taycancompanion://map", DeepLink.section(.map)),
+        ("taycancompanion://map/reach", DeepLink.reach),
         ("taycancompanion://items/new", DeepLink.section(.vehicle)),
         ("taycancompanion://unknown", DeepLink.section(.vehicle)),
     ])
