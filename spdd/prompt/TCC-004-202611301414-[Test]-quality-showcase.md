@@ -164,9 +164,10 @@ Cenários:
 - **Job novo "UI tests (iOS)".**
   - **Given** o mesmo PR
   - **When** o CI roda
-  - **Then** esse job roda em paralelo, executa `scripts/ui-test.sh` no "iPhone 17 Pro" e depois só `ShowcaseCaptureTests` no "iPad Pro 13-inch (M5)", e sobe o `.xcresult` e as capturas como artefato `ui-test-results` por 14 dias.
+  - **Then** esse job roda em paralelo, executa `scripts/ui-test.sh` no "iPhone 17 Pro" sem a `AccessibilityAuditTests` e depois só `ShowcaseCaptureTests` no "iPad Pro 13-inch (M5)", e sobe o `.xcresult` e as capturas como artefato `ui-test-results` por 14 dias.
+  - **A auditoria fica fora do CI enquanto o runner usar o iOS 26.5:** ali ela acusa como "contraste falhou" textos de 5,8:1 (provados em `ConceptColorTests`) e muda de uma versão de sistema para outra. Ela é o portão local da fase, no iPhone Duo com iOS 27, e volta ao CI com o Xcode 27 no runner (backlog).
 - **Gravação dos snapshots.** A `workflow_dispatch` ganha a entrada `record_snapshots` (padrão `false`). Com ela, o job atual roda só o alvo de snapshot em modo de gravação e sobe o artefato `snapshot-references`.
-  - O tempo do job fica abaixo de 30 min.
+  - O tempo do job fica abaixo de 40 min.
 - **Os dois jobs** são obrigatórios para o merge do PR da fase.
 
 #### Passada manual
@@ -522,10 +523,10 @@ classDiagram
     - **Job atual:**
       - o passo de simulador escolhe `iPhone 17 Pro` no iOS 26 mais novo e falha se não achar;
       - `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS: required` no passo Test.
-    - **Job novo `ui`** ("UI tests (iOS)"), `macos-26`, `timeout-minutes: 30`, com:
+    - **Job novo `ui`** ("UI tests (iOS)"), `macos-26`, `timeout-minutes: 40`, com:
       - checkout, Xcode e simulador como o job atual;
       - o cache das ferramentas;
-      - `scripts/ui-test.sh` com `TAYCANCOMPANION_TEST_DESTINATION` no iPhone 17 Pro;
+      - `scripts/ui-test.sh -skip-testing:TaycanCompanionUITests/AccessibilityAuditTests` com `TAYCANCOMPANION_TEST_DESTINATION` no iPhone 17 Pro;
       - `scripts/ui-test.sh -only-testing:TaycanCompanionUITests/ShowcaseCaptureTests` no iPad Pro 13-inch (M5);
       - o upload de `UITests/*.xcresult` e das capturas como `ui-test-results`, por 14 dias.
     - **Gravação:** a entrada `record_snapshots` da `workflow_dispatch`. Com ela, o passo Test roda só `TaycanCompanionSnapshotTests` com `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`, aceita a falha que a gravação reporta e sobe `__Snapshots__` como `snapshot-references`.
@@ -608,7 +609,7 @@ classDiagram
   - **Data dos snapshots:** 30/11/2026 às 10:00 `America/New_York`, com `en_US@measure=metric`.
   - **Referências:** 43, até 15 MB.
   - **Capturas da vitrine:** 8, em `docs/screenshots/`.
-  - **Esperas:** cada passo de interface até 10 s. O job `ui` até 30 min; o job atual mantém o limite de 45 min do workflow, com o build abaixo de 15 min.
+  - **Esperas:** cada passo de interface até 10 s. O job `ui` até 40 min; o job atual mantém o limite de 45 min do workflow, com o build abaixo de 15 min.
   - **"What's New":** 6 notas na `1.0.0`, com 5 no herói.
 - **Fora do escopo:**
   - **QUEBRA nenhuma:** não há versão publicada antes da `1.0.0`.

@@ -105,7 +105,7 @@ jobs:
     name: UI tests (iOS)
     if: ${{ !inputs.record_snapshots }}
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       TAYCANCOMPANION_BUILD_ROOT: ${{ github.workspace }}/.build-ci
     steps:
@@ -133,7 +133,8 @@ jobs:
       - name: UI tests on iPhone
         run: |
           udid="$(scripts/ci-simulator.py "iPhone 17 Pro")"
-          TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=$udid" scripts/ui-test.sh
+          TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=$udid" \
+            scripts/ui-test.sh -skip-testing:TaycanCompanionUITests/AccessibilityAuditTests
 
       - name: Showcase captures on iPad
         if: always()

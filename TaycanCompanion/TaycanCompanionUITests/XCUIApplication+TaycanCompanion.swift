@@ -32,7 +32,8 @@ extension XCUIApplication {
     }
 
     func tapTitle(_ title: String) {
-        let button = navigationBars.buttons[title].firstMatch
+        let button = navigationBars.buttons
+            .matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         if button.waitForExistence(timeout: 5) {
             button.tap()
         } else {

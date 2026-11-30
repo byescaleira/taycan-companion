@@ -32,7 +32,7 @@ Roteiros da definição de pronto do [canvas](../../../spdd/prompt/TCC-004-20261
 | Mapa: lista, folha do Glòries e "Can I make it?" até Madrid | passou | `MapFlowTests` |
 | Viagens: abrir "Home → Office" e voltar | passou | `TripsFlowTests` |
 | Offline com e sem cache | passou | `OfflineFlowTests` (2 testes) |
-| Auditoria de acessibilidade nas 5 abas e nas folhas | passou, depois de corrigir | `AccessibilityAuditTests` (8 testes) |
+| Auditoria de acessibilidade nas 5 abas e nas folhas | passou no Duo (iOS 27.1), depois de corrigir | `AccessibilityAuditTests` (8 testes). No CI (iOS 26.5) ela acusou como "contraste falhou" textos de 5,8:1 e alvos de linhas inteiras, então saiu do job de UI até o Xcode 27 chegar ao runner (backlog) |
 
 **Achados da auditoria e o que foi feito:**
 
