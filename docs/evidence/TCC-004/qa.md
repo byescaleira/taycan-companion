@@ -54,7 +54,7 @@ Roteiros da definição de pronto do [canvas](../../../spdd/prompt/TCC-004-20261
 | AX5: textos sem corte, as cinco abas sem "More", botões tocáveis | passou | [Vehicle](ax5-vehicle.png), [Charging](ax5-charging.png), [Trips](ax5-trips.png), [Map](ax5-map.png), [Settings](ax5-settings.png). No visor externo do Duo, a barra é uma coluna com as cinco abas |
 | VoiceOver: herói numa frase, gráfico com resumo de áudio, linhas com rótulo, decorativos escondidos | passou (rótulos) | A árvore de acessibilidade lida pelo XCUITest diz "Taycan 4S. Battery, 78 percent. Estimated range, 281 miles. Updated just now."; a auditoria não acusa elemento sem descrição. Não ouvido com o VoiceOver ligado: o simulador não tem VoiceOver |
 | Reduzir movimento | não executável aqui | O `simctl` não liga Reduzir movimento. Coberto pelo código (`reduceMotion` no herói, no gráfico e na câmera) |
-| iPad em retrato | passou | Capturas `ipad-trips-light.png` e `ipad-map-light.png` do job de UI do CI, em `docs/screenshots/` |
+| iPad em retrato | passou | [Trips](../../screenshots/ipad-trips-light.png) e [Map](../../screenshots/ipad-map-light.png), do job de UI do CI |
 | iPad em paisagem | não executável aqui | Sem simulador de iPad local, a pedido do Rafael |
 | iPhone Duo aberto e meio aberto | não executável aqui | A postura do Duo pede o fluxo `app-resizability`, que não está entre as skills desta sessão |
 | "Find a charger" com o Macan, linha de uma viagem | passou em parte | A linha da viagem é tocada em `TripsFlowTests`; "Find a charger" segue coberto só pelo código e pelo snapshot `chargingUnplugged` |
@@ -70,6 +70,15 @@ Roteiros da definição de pronto do [canvas](../../../spdd/prompt/TCC-004-20261
 | README com galeria, "How it is tested", linhas Testing e CI/CD e status | passou | `README.md` |
 | CHANGELOG com `[1.0.0] - 2026-11-30` e `Unreleased` vazio | passou | `CHANGELOG.md` |
 | Sem Fastlane, com o porquê | passou | [ADR 0011](../../adr/0011-no-fastlane-in-the-demo.md) e a linha CI/CD do README |
+
+## CI do PR #4
+
+- **Run 46480038803:** os dois jobs passaram.
+  - **Lint, build and test (iOS):** inclui os 43 snapshots comparados no iPhone 17 Pro com iOS 26.5.
+  - **UI tests (iOS):** os fluxos no iPhone 17 Pro, sem a auditoria, e as capturas no iPhone e no iPad Pro 13".
+- **Capturas da vitrine:** as oito capturas vieram desse run, por `scripts/screenshots.sh 46480038803`, e foram conferidas uma a uma.
+  - As do iPhone saem em `en_IE`, com km, °C e bar, e incluem uma no modo escuro.
+  - As do iPad mostram a lista de viagens com o detalhe ao lado e a lista de carregadores com o mapa ao lado.
 
 ## Verificação automática
 
