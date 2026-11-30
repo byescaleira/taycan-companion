@@ -9,16 +9,18 @@ public final class MockBFF: Sendable {
     public let charging: ChargingSimulator
     private let state: Mutex<NetworkScenario>
     let now: @Sendable () -> Date
+    let calendar: Calendar
 
     public init(
         scenario: NetworkScenario = .normal, latencies: NetworkScenario.Latencies = .standard,
         charging: ChargingSimulator = ChargingSimulator(),
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .autoupdatingCurrent
     ) {
         state = Mutex(scenario)
         self.latencies = latencies
         self.charging = charging
         self.now = now
+        self.calendar = calendar
         let id = UUID().uuidString.lowercased()
         var components = URLComponents()
         components.scheme = "https"
@@ -71,6 +73,9 @@ public final class MockBFF: Sendable {
     private func route(_ request: URLRequest, _ url: URL) async -> (HTTPURLResponse, Data) {
         let method = request.httpMethod ?? "GET"
         let path = url.path.split(separator: "/").map(String.init)
+        if path == ["api", "v1", "chargers"] || path == ["api", "v1", "destinations"] {
+            return place(path[2], method: method, url: url)
+        }
         guard path.starts(with: ["api", "v1", "vehicles"]) else {
             return reply(url, 404, ["error": "not_found"])
         }
@@ -78,6 +83,9 @@ public final class MockBFF: Sendable {
         switch (method, rest.count) {
         case ("GET", 0):
             return fixture("vehicles", url) ?? reply(url, 404, ["error": "not_found"])
+        case (_, 2) where rest[1] == "trips":
+            guard method == "GET" else { return reply(url, 405, ["error": "method_not_allowed"]) }
+            return trips(rest[0], url) ?? reply(url, 404, ["error": "unknown_vehicle"])
         case ("GET", 2) where rest[1] == "status":
             return await status(rest[0], url) ?? reply(url, 404, ["error": "unknown_vehicle"])
         case (_, 2...3) where rest[1] == "charging":
@@ -98,6 +106,9 @@ public final class MockBFF: Sendable {
         let time = now()
         object["read_at"] = ISO8601DateFormatter().string(from: time)
         if let live = await charging.reading(for: VehicleID(id), at: time) {
+            if let range = Self.range(object, percent: live.percent) {
+                object["estimated_range_km"] = range
+            }
             object["state_of_charge_percent"] = live.percent
             object["plug_state"] =
                 switch live.plug {

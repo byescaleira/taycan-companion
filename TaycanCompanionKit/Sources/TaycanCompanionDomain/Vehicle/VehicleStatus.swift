@@ -11,12 +11,13 @@ public struct VehicleStatus: Hashable, Sendable {
     public let odometer: Measurement<UnitLength>
     public let tires: TirePressures
     public let chargingEndsAt: Date?
+    public let location: VehicleLocation?
 
     public init(
         vehicleID: VehicleID, readAt: Date, charge: StateOfCharge,
         estimatedRange: Measurement<UnitLength>, plug: PlugState, lock: LockState,
         cabin: CabinState, odometer: Measurement<UnitLength>, tires: TirePressures,
-        chargingEndsAt: Date? = nil
+        chargingEndsAt: Date? = nil, location: VehicleLocation? = nil
     ) {
         self.vehicleID = vehicleID
         self.readAt = readAt
@@ -28,5 +29,6 @@ public struct VehicleStatus: Hashable, Sendable {
         self.odometer = odometer
         self.tires = tires
         self.chargingEndsAt = chargingEndsAt
+        self.location = location
     }
 }

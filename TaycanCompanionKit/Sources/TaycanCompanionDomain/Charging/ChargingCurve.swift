@@ -9,7 +9,17 @@ public enum ChargingCurve {
     static let dcKneeShare = 0.3
     static let dcEndShare = 0.1
 
-    public static func power(percent: Double, charger: ChargerKind, spec: VehicleSpec) -> Double {
+    public static func power(
+        percent: Double, charger: ChargerKind, spec: VehicleSpec, capKW: Double? = nil
+    ) -> Double {
+        let power = curvePower(percent: percent, charger: charger, spec: spec)
+        guard let capKW else { return power }
+        return min(power, max(capKW, 0))
+    }
+
+    private static func curvePower(percent: Double, charger: ChargerKind, spec: VehicleSpec)
+        -> Double
+    {
         let percent = min(max(percent, 0), 100)
         switch charger {
         case .unplugged:
@@ -33,7 +43,7 @@ public enum ChargingCurve {
 
     public static func duration(
         from start: Double, to end: Double, charger: ChargerKind, spec: VehicleSpec,
-        speed: ChargingSpeed = .realTime
+        speed: ChargingSpeed = .realTime, capKW: Double? = nil
     ) -> Duration? {
         guard charger.isPlugged else { return nil }
         guard end > start else { return .zero }
@@ -41,7 +51,8 @@ public enum ChargingCurve {
         var percent = start
         while percent < end {
             let step = min(stepPercent, end - percent)
-            let power = self.power(percent: percent + step / 2, charger: charger, spec: spec)
+            let power = self.power(
+                percent: percent + step / 2, charger: charger, spec: spec, capKW: capKW)
             guard power > 0 else { return nil }
             hours += spec.usableBatteryKWh * step / 100 / power
             percent += step

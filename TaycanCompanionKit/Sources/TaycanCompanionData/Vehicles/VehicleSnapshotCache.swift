@@ -51,6 +51,32 @@ public actor VehicleSnapshotCache {
         return try? VehicleJSON.decoder().decode(ChargingSessionDTO.self, from: data)
     }
 
+    func save(_ trips: TripListDTO) throws {
+        try write(trips, to: url(for: VehicleID(trips.vehicleId), prefix: "trips"))
+    }
+
+    func trips(for id: VehicleID) -> TripListDTO? {
+        read(TripListDTO.self, from: url(for: id, prefix: "trips"))
+    }
+
+    func save(_ map: ChargerMapDTO) throws {
+        try write(map, to: folder.appending(path: "charger-map.json"))
+    }
+
+    func chargerMap() -> ChargerMapDTO? {
+        read(ChargerMapDTO.self, from: folder.appending(path: "charger-map.json"))
+    }
+
+    private func write(_ value: some Encodable, to url: URL) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try VehicleJSON.encoder().encode(value).write(to: url, options: .atomic)
+    }
+
+    private func read<Value: Decodable>(_ type: Value.Type, from url: URL) -> Value? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? VehicleJSON.decoder().decode(type, from: data)
+    }
+
     private func url(for id: VehicleID, prefix: String = "vehicle") -> URL {
         let name = id.rawValue.filter { $0.isLetter || $0.isNumber || $0 == "-" }
         return folder.appending(path: "\(prefix)-\(name).json")
