@@ -46,6 +46,6 @@ Roteiros da definição de pronto do [canvas](../../../spdd/prompt/TCC-002-20261
 ## Verificação automática
 
 - `scripts/build.sh Debug ios`: app e extensão sem warnings.
-- `scripts/test.sh`: 213 testes em 11 alvos passando.
+- `scripts/test.sh`: 214 testes em 11 alvos passando (213 antes das correções da revisão, mais o teste da troca de carro com um comando no ar).
 - `scripts/lint.sh`: 0 violações.
 - `bin/audit --base development`: ok.

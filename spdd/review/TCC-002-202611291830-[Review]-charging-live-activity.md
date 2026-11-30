@@ -78,3 +78,11 @@ Painel da mesma rodada:
 | Prova visual da atividade | Pede o acesso de toque ao iPhone Duo no painel do simulador ou o iPhone |
 
 Re-revisão: a dimensão `code` volta sobre o delta das correções; a `spec` volta depois da sincronia do canvas.
+
+## Re-revisão (2026-11-30)
+
+- **Escopo:** `a4bd04e..6071b60`, só os dois críticos e o delta.
+- **Veredito:** **Ready to Merge** (0 críticos).
+- **Crítico 1, "Charging stopped":** resolvido no `ChargingRemainingText`; a chave está nos 10 idiomas do catálogo da extensão.
+- **Crítico 2, sincronia:** resolvido. Os nomes, as assinaturas e os arquivos do canvas `TCC-002` sincronizado existem no código, e o `TCC-001` registra o `BFFClient`, o `chargingEndsAt` e o cache da carga.
+- **Delta:** sem acréscimo, omissão, divergência ou decisão implícita nova. A re-revisão de código (`a4bd04e..d61ae50`) já tinha aprovado as correções.
