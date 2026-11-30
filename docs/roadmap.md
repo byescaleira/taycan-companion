@@ -23,7 +23,7 @@ O que o Taycan Companion Concept entrega até a 1.0 da demo, em quatro fases. O 
 | 0 | Base do template: estrutura por feature, design system, Ajustes, guias, flags, deep links, dez idiomas, lint, scripts | Template `byescaleira-workspace` | S | nenhuma | pronta |
 | 1 | Fundação e estado do carro: XcodeGen, GitHub Actions, template aparado, design system inspirado no PDS, BFF simulado com cache, tela Vehicle e troca de carro, README | XcodeGen, GitHub Actions, Swift 6 estrito, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (fase de fundação) | `TCC-001` | entregue ([PR #1](https://github.com/byescaleira/taycan-companion/pull/1)) |
 | 2 | Carga: iniciar e parar, programar, tempo até cheio, Live Activity e Dynamic Island | ActivityKit, WidgetKit (extensão no `project.yml`), App Intents | M | `TCC-002` | entregue ([PR #2](https://github.com/byescaleira/taycan-companion/pull/2)) |
-| 3 | Viagens e carregadores: viagens recentes, mapa de carregadores, alcance até o destino | MapKit, Swift Charts, fixtures no BFF (sem Core Location, ADR 0009) | M | `TCC-003` | em andamento |
+| 3 | Viagens e carregadores: viagens recentes, mapa de carregadores, alcance até o destino | MapKit, Swift Charts, fixtures no BFF (sem Core Location, ADR 0009) | M | `TCC-003` | entregue ([PR #3](https://github.com/byescaleira/taycan-companion/pull/3)) |
 | 4 | Qualidade e vitrine: snapshot e UI tests no CI, acessibilidade, capturas, `1.0.0` | Swift Testing, XCUITest, snapshot (dependência por ADR), Fastlane (a decidir) | M | `TCC-004` | a fazer |
 
 Cada fase começa por uma análise nova, só depois da anterior mergeada na `development` pelo PR e com o ok do Rafael.

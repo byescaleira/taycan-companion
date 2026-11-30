@@ -9,4 +9,4 @@ Análises, canvases e revisões deste projeto no método SPDD (open-spdd). Proce
 | --- | --- | --- | --- | --- |
 | `TCC-001` | [Fundação e estado do carro (fase 1)](prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md) | entregue | `feature/tcc-001-foundation` | [#1](https://github.com/byescaleira/taycan-companion/pull/1) |
 | `TCC-002` | [Carga e Live Activity (fase 2)](prompt/TCC-002-202611291632-[Feat]-charging-live-activity.md) | entregue | `feature/tcc-002-charging` | [#2](https://github.com/byescaleira/taycan-companion/pull/2) |
-| `TCC-003` | [Viagens e carregadores (fase 3)](prompt/TCC-003-202611301137-[Feat]-trips-chargers.md) | aprovado | `feature/tcc-003-trips-chargers` | — |
+| `TCC-003` | [Viagens e carregadores (fase 3)](prompt/TCC-003-202611301137-[Feat]-trips-chargers.md) | entregue | `feature/tcc-003-trips-chargers` | [#3](https://github.com/byescaleira/taycan-companion/pull/3) |
