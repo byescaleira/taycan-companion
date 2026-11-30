@@ -33,7 +33,7 @@ struct VehicleChargingLineTests {
     }
 
     @Test func chargingTabSitsBetweenVehicleAndSettings() {
-        #expect(AppSection.allCases == [.vehicle, .charging, .settings])
+        #expect(AppSection.allCases == [.vehicle, .charging, .trips, .map, .settings])
         #expect(AppSection.charging.systemImage == "bolt.car")
         #expect(AppSection.charging.title == "Charging")
     }

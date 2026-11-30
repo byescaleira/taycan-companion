@@ -32,6 +32,8 @@ struct DeepLinks: ViewModifier {
         switch DeepLink(url: url) {
         case .section(let section):
             navigation.selectedSection = section
+        case .reach:
+            navigation.openReach()
         }
     }
 }

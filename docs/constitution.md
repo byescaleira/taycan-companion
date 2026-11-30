@@ -2,7 +2,7 @@
 
 As regras inegociáveis do repositório. Valem para toda mudança, de qualquer pessoa ou agente, mesmo sem abrir outro documento, e vencem qualquer canvas ou ADR que diga o contrário. Mudar uma regra daqui exige um ADR aceito pelo usuário e a atualização deste arquivo no mesmo commit. O detalhe de cada regra está na skill `byescaleira-sdd` do plugin `byescaleira-workspace`; onde esta demo foge do padrão da skill, o ADR citado na regra vence a skill.
 
-Revisada em 2026-11-28 pelos ADRs [0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md) a [0006](adr/0006-iphone-and-ipad-only.md), aceitos pelo Rafael com o ok do canvas `TCC-001` (regras 3, 5, 7, 9, 12, 13 e a nova 14).
+Revisada em 2026-11-28 pelos ADRs [0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md) a [0006](adr/0006-iphone-and-ipad-only.md), aceitos pelo Rafael com o ok do canvas `TCC-001` (regras 3, 5, 7, 9, 12, 13 e a nova 14). Regra 14 revisada em 2026-11-30 pelo ADR [0009](adr/0009-sample-chargers-and-destinations-in-the-simulated-bff.md), aceito pelo Rafael com o ok do canvas `TCC-003`.
 
 ## Regras
 
@@ -19,7 +19,7 @@ Revisada em 2026-11-28 pelos ADRs [0002](adr/0002-porsche-inspired-visual-withou
 11. **Fiscalização.** O hook do plugin roda a auditoria (`.byescaleira-sdd.json`) ao encerrar e bloqueia com violações; commit ou merge de interface exige a aprovação do revisor de interface (`ui-reviewer`). Exceções legítimas só em `.byescaleira-sdd.json › allow`, com o motivo num ADR.
 12. **CI.** GitHub Actions (`.github/workflows/ci.yml`) com os mesmos scripts do uso local, e o projeto gerado pelo XcodeGen a partir do `project.yml`, com o `.xcodeproj` fora do git (ADR [0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)). O CI não assina, não arquiva e não usa segredos.
 13. **Versão.** Mínimo de sistema iOS e iPadOS 26, compilando com o SDK mais novo do runner; tudo do 27 atrás de `#available` com alternativa no 26 (ADR [0006](adr/0006-iphone-and-ipad-only.md)). `MARKETING_VERSION` em SemVer (`1.0.0`), igual em todos os alvos; `CHANGELOG.md` com `Unreleased` atualizado em todo PR; tag `vX.Y.Z` em cada versão da demo na `main`, com ok.
-14. **Marca e dados.** O app é um conceito não oficial: o README, a tela Sobre e o rodapé dizem "Unofficial concept made for a job interview, not affiliated with Porsche." Os dados do carro são de exemplo, servidos pelo BFF simulado dentro do app (ADR [0005](adr/0005-simulated-bff-for-vehicle-data.md)); nada sai do aparelho, não há conta nem dado da pessoa, e as partes do template fora da demo ficam fora do repositório (ADR [0004](adr/0004-trim-template-to-demo-scope.md)).
+14. **Marca e dados.** O app é um conceito não oficial: o README, a tela Sobre e o rodapé dizem "Unofficial concept made for a job interview, not affiliated with Porsche." Os dados do carro são de exemplo, servidos pelo BFF simulado dentro do app (ADR [0005](adr/0005-simulated-bff-for-vehicle-data.md)); nenhum dado do app sai do aparelho e o mapa base vem da Apple pelo MapKit, sem nenhum dado do app (ADR [0009](adr/0009-sample-chargers-and-destinations-in-the-simulated-bff.md)); não há conta nem dado da pessoa, e as partes do template fora da demo ficam fora do repositório (ADR [0004](adr/0004-trim-template-to-demo-scope.md)).
 
 ## Onde cada coisa fica
 

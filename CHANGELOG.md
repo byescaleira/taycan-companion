@@ -13,6 +13,9 @@ Todas as mudanças relevantes do Taycan Companion Concept. O formato segue o [Ke
 - Projeto gerado pelo XcodeGen e CI no GitHub Actions.
 - Aba Charging: iniciar e parar a carga, tempo até o limite por uma curva de carga, programação da hora de saída e do limite, e a Live Activity da carga na tela bloqueada e na Dynamic Island, com o botão Stop (`TCC-002`).
 - Simulação de carga no BFF, com o carregador de cada carro e a velocidade da demo em Ajustes › Demo.
+- Aba Trips: as viagens dos últimos 30 dias com o consumo, o gráfico e o detalhe de cada viagem (`TCC-003`).
+- Aba Map: carregadores de exemplo perto do carro no mapa e na lista, o tempo até 80% em cada um e o "Can I make it?" com a parada sugerida (`TCC-003`).
+- A posição do carro no status, e o alcance que acompanha a carga simulada.
 
 ### Removed
 

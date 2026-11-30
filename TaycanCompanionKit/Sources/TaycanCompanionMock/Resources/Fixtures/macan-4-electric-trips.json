@@ -1,0 +1,76 @@
+{
+  "vehicle_id": "macan-4-electric",
+  "trips": [
+    {
+      "id": "macan-1",
+      "days_ago": 1,
+      "start_time": "07:15",
+      "duration_minutes": 18,
+      "origin": "Home",
+      "destination": "Gym",
+      "distance_km": 6.2,
+      "energy_kwh": 1.4,
+      "start_percent": 24,
+      "end_percent": 23
+    },
+    {
+      "id": "macan-2",
+      "days_ago": 1,
+      "start_time": "08:40",
+      "duration_minutes": 17,
+      "origin": "Gym",
+      "destination": "Home",
+      "distance_km": 6.0,
+      "energy_kwh": 1.2,
+      "start_percent": 23,
+      "end_percent": 22
+    },
+    {
+      "id": "macan-3",
+      "days_ago": 4,
+      "start_time": "11:00",
+      "duration_minutes": 31,
+      "origin": "Home",
+      "destination": "Castelldefels",
+      "distance_km": 24.5,
+      "energy_kwh": 4.6,
+      "start_percent": 40,
+      "end_percent": 35
+    },
+    {
+      "id": "macan-4",
+      "days_ago": 4,
+      "start_time": "17:20",
+      "duration_minutes": 34,
+      "origin": "Castelldefels",
+      "destination": "Home",
+      "distance_km": 24.8,
+      "energy_kwh": 4.9,
+      "start_percent": 35,
+      "end_percent": 30
+    },
+    {
+      "id": "macan-5",
+      "days_ago": 12,
+      "start_time": "09:45",
+      "duration_minutes": 29,
+      "origin": "Home",
+      "destination": "Sant Cugat",
+      "distance_km": 21.0,
+      "energy_kwh": 4.0,
+      "start_percent": 52,
+      "end_percent": 48
+    },
+    {
+      "id": "macan-6",
+      "days_ago": 20,
+      "start_time": "15:10",
+      "duration_minutes": 25,
+      "origin": "Home",
+      "destination": "Badalona",
+      "distance_km": 15.3,
+      "start_percent": 60,
+      "end_percent": 57
+    }
+  ]
+}

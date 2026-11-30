@@ -1,0 +1,172 @@
+{
+  "chargers": [
+    {
+      "id": "glories-fast-hub",
+      "name": "Glòries Fast Hub",
+      "latitude": 41.4036,
+      "longitude": 2.1874,
+      "kind": "fast_dc",
+      "power_kw": 300,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 6,
+      "free_spots": 4
+    },
+    {
+      "id": "diagonal-mar-fast",
+      "name": "Diagonal Mar Fast",
+      "latitude": 41.4108,
+      "longitude": 2.2163,
+      "kind": "fast_dc",
+      "power_kw": 150,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 4,
+      "free_spots": 2
+    },
+    {
+      "id": "sants-station",
+      "name": "Sants Station",
+      "latitude": 41.3791,
+      "longitude": 2.1402,
+      "kind": "ac",
+      "power_kw": 22,
+      "connectors": [
+        "Type 2"
+      ],
+      "total_spots": 8,
+      "free_spots": 3
+    },
+    {
+      "id": "port-vell-parking",
+      "name": "Port Vell Parking",
+      "latitude": 41.377,
+      "longitude": 2.183,
+      "kind": "ac",
+      "power_kw": 22,
+      "connectors": [
+        "Type 2"
+      ],
+      "total_spots": 6,
+      "free_spots": 0
+    },
+    {
+      "id": "zona-franca-fast",
+      "name": "Zona Franca Fast",
+      "latitude": 41.3505,
+      "longitude": 2.1395,
+      "kind": "fast_dc",
+      "power_kw": 350,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 8,
+      "free_spots": 5
+    },
+    {
+      "id": "sant-cugat-fast",
+      "name": "Sant Cugat Fast",
+      "latitude": 41.472,
+      "longitude": 2.086,
+      "kind": "fast_dc",
+      "power_kw": 150,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 2,
+      "free_spots": 1
+    },
+    {
+      "id": "badalona-retail-park",
+      "name": "Badalona Retail Park",
+      "latitude": 41.441,
+      "longitude": 2.239,
+      "kind": "ac",
+      "power_kw": 11,
+      "connectors": [
+        "Type 2"
+      ],
+      "total_spots": 4
+    },
+    {
+      "id": "tarragona-a7-fast",
+      "name": "Tarragona A-7 Fast",
+      "latitude": 41.134,
+      "longitude": 1.215,
+      "kind": "fast_dc",
+      "power_kw": 300,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 6,
+      "free_spots": 3
+    },
+    {
+      "id": "castellon-ap7-fast",
+      "name": "Castellón AP-7 Fast",
+      "latitude": 39.986,
+      "longitude": -0.051,
+      "kind": "fast_dc",
+      "power_kw": 150,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 4,
+      "free_spots": 2
+    },
+    {
+      "id": "lleida-a2-fast",
+      "name": "Lleida A-2 Fast",
+      "latitude": 41.604,
+      "longitude": 0.61,
+      "kind": "fast_dc",
+      "power_kw": 350,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 6,
+      "free_spots": 4
+    },
+    {
+      "id": "zaragoza-a2-fast",
+      "name": "Zaragoza A-2 Fast",
+      "latitude": 41.656,
+      "longitude": -0.877,
+      "kind": "fast_dc",
+      "power_kw": 300,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 4,
+      "free_spots": 2
+    },
+    {
+      "id": "medinaceli-a2-fast",
+      "name": "Medinaceli A-2 Fast",
+      "latitude": 41.17,
+      "longitude": -2.433,
+      "kind": "fast_dc",
+      "power_kw": 150,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 2,
+      "free_spots": 1
+    },
+    {
+      "id": "macanet-ap7-fast",
+      "name": "Maçanet AP-7 Fast",
+      "latitude": 41.774,
+      "longitude": 2.748,
+      "kind": "fast_dc",
+      "power_kw": 150,
+      "connectors": [
+        "CCS2"
+      ],
+      "total_spots": 2,
+      "free_spots": 2
+    }
+  ]
+}

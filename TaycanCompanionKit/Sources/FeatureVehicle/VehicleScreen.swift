@@ -33,6 +33,7 @@ private struct VehicleContent: View {
             if let display = model.display(at: date) {
                 AdaptiveList {
                     VehicleHero(display: display, date: date)
+                    VehicleReachSection()
                     VehicleChargingSection()
                     VehicleDetailsSection(rows: display.details)
                     VehicleTiresSection(rows: display.tires)
@@ -78,6 +79,36 @@ private struct VehicleToolbar: ToolbarContent {
             }
             .disabled(model.isRefreshing || model.selectedID == nil)
             .tint(Color.conceptPrimary)
+        }
+    }
+}
+
+private struct VehicleReachSection: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let link = URL(string: "taycancompanion://map/reach") {
+            Section {
+                Button {
+                    openURL(link)
+                } label: {
+                    HStack {
+                        Label {
+                            Text("Can I make it?")
+                        } icon: {
+                            Image(systemName: "map")
+                                .foregroundStyle(Color.conceptContrastMedium)
+                                .accessibilityHidden(true)
+                        }
+                        Spacer(minLength: .spaceS)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .tint(.primary)
+            }
         }
     }
 }

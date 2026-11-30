@@ -35,12 +35,16 @@ flowchart TD
     App[TaycanCompanion app] --> Shell[AppShell]
     Shell --> Vehicle[FeatureVehicle]
     Shell --> Charging[FeatureCharging]
+    Shell --> Trips[FeatureTrips]
+    Shell --> Map[FeatureMap]
     Shell --> Settings[FeatureSettings]
     Shell --> Guides[FeatureGuides]
     Shell --> Data[TaycanCompanionData]
     Shell --> Mock[TaycanCompanionMock]
     Vehicle --> Core[FeatureCore]
     Charging --> Core
+    Trips --> Core
+    Map --> Core
     Widgets[TaycanCompanionWidgets] --> Domain
     Widgets --> DS
     Settings --> Core
@@ -56,19 +60,21 @@ flowchart TD
 
 | Target | Responsabilidade | Depende de |
 | --- | --- | --- |
-| `TaycanCompanionDomain` | Entidades do carro (`Vehicle`, `VehicleSpec`, `VehicleStatus`, `StateOfCharge`, `PlugState`, `LockState`, `CabinState`, `TirePressures`, `VehicleReading`), a carga (`ChargingSession`, `ChargeLimit`, `DepartureSchedule`, `ChargerKind`, `ChargingCurve`, `ChargingEstimate`, `ChargingActivityPlan`, `ChargingActivityAttributes`, `ChargingCommands`), os protocolos `VehicleRepository` e `ChargingRepository`, `TaycanCompanionError`, `AppLanguage`/`String(appLocalized:)` | nada |
-| `TaycanCompanionData` | `BFFClient` (`URLSession`, `GET`, `POST` e `PUT`, erros tipados, 409 e 422 lidos do corpo), `HTTPVehicleRepository` e `HTTPChargingRepository` (DTOs `Codable`), `VehicleSnapshotCache` (`actor`, JSON na Application Support), `GarageSelectionStore` (`UserDefaults`) | Domain |
-| `TaycanCompanionMock` | BFF simulado: `MockBFF` (cenário de rede num `Mutex`, latência, `baseURL` própria, rotas de carga), `MockBFFProtocol` (`URLProtocol` que responde às rotas `/api/v1`), `ChargingSimulator` (`actor` com a sessão, o limite, a programação e o carregador de cada carro, salvo em JSON) e as fixtures JSON | Domain |
+| `TaycanCompanionDomain` | Entidades do carro (`Vehicle`, `VehicleSpec`, `VehicleStatus`, `StateOfCharge`, `PlugState`, `LockState`, `CabinState`, `TirePressures`, `VehicleReading`), a carga (`ChargingSession`, `ChargeLimit`, `DepartureSchedule`, `ChargerKind`, `ChargingCurve`, `ChargingEstimate`, `ChargingActivityPlan`, `ChargingActivityAttributes`, `ChargingCommands`), as viagens (`Trip`, `TripSummary`, `TripReading`), os lugares (`Coordinate`, `VehicleLocation`, `PublicCharger`, `Destination`, `ChargerMap`, `ReachabilityEstimate`), os protocolos `VehicleRepository`, `ChargingRepository`, `TripRepository` e `ChargerRepository`, `TaycanCompanionError`, `AppLanguage`/`String(appLocalized:)` | nada |
+| `TaycanCompanionData` | `BFFClient` (`URLSession`, `GET`, `POST` e `PUT`, erros tipados, 409 e 422 lidos do corpo), `HTTPVehicleRepository`, `HTTPChargingRepository`, `HTTPTripRepository` e `HTTPChargerRepository` (DTOs `Codable`), `VehicleSnapshotCache` (`actor`, JSON na Application Support), `GarageSelectionStore` (`UserDefaults`) | Domain |
+| `TaycanCompanionMock` | BFF simulado: `MockBFF` (cenário de rede num `Mutex`, latência, `baseURL` própria, rotas de carga), `MockBFFProtocol` (`URLProtocol` que responde às rotas `/api/v1`), `ChargingSimulator` (`actor` com a sessão, o limite, a programação e o carregador de cada carro, salvo em JSON), as rotas só de leitura de viagens, carregadores e destinos (`MockBFF+Places`, com as datas das viagens relativas à leitura) e as fixtures JSON | Domain |
 | `TaycanCompanionDesignSystem` | Tokens `concept*` inspirados no Porsche Design System, `ConceptFont` (Porsche Next opcional, fonte do sistema por padrão), estilos, layouts e componentes sem regra de negócio | nada |
 | `TaycanCompanionResource` | Prévia do ícone e animações Lottie embutidas | nada |
-| `FeatureCore` | `SessionModel` (o repositório do carro), navegação (`Route`, `AppSection`, `TaycanCompanionNavigation`), `FeatureFlag`/`FeatureFlags` locais, guias (`Guide*`), `EmptyStateView`, `errorAlert`, `TaycanCompanionAnimationView` | Domain, DesignSystem, Resource, Lottie |
+| `FeatureCore` | `SessionModel` (os repositórios do carro, da carga, das viagens e dos carregadores), navegação (`Route`, `AppSection`, `TaycanCompanionNavigation`), `FeatureFlag`/`FeatureFlags` locais, guias (`Guide*`), `EmptyStateView`, `errorAlert`, `TaycanCompanionAnimationView` | Domain, DesignSystem, Resource, Lottie |
 | `FeatureVehicle` | Aba Vehicle: `VehicleModel` (carga, troca de carro, frescor da leitura, textos e unidades em `VehicleDisplay`) e as telas | Domain, DesignSystem, FeatureCore |
 | `FeatureCharging` | Aba Charging: `ChargingModel` (comandos, programação, releitura a cada 10 s, plano da Live Activity), `ChargingActivityTracking` e o adaptador `ActivityKitChargingActivities`, e as telas | Domain, DesignSystem, FeatureCore |
+| `FeatureTrips` | Aba Trips: `TripsModel` (os últimos 30 dias, resumo, textos e unidades), o gráfico de consumo (Swift Charts) e o detalhe da viagem pelo `Route` | Domain, DesignSystem, FeatureCore |
+| `FeatureMap` | Aba Map: `MapModel` (carregadores perto do carro, filtro, lista ou mapa, folha do carregador, "Can I make it?"), o `Map` do MapKit e a lista | Domain, DesignSystem, FeatureCore |
 | `FeatureGuides` | `GuideScreen` e as páginas dos tutoriais | Domain, DesignSystem, FeatureCore |
 | `FeatureSettings` | Ajustes: Aparência (tema), Idioma, Demo (rede, carregador por carro e velocidade simulados), Guias, Sobre (aviso de marca), Desenvolvedor (flags, só em Debug) | Domain, DesignSystem, Resource, FeatureCore |
 | `AppShell` | `TaycanCompanionWindow`, `MainScreen`, `SectionStack`, `SectionScreen`, `RouteScreen`, `InspectorScreen`, `SplashScreen`/`LaunchProgress`, `DeepLinks`, `TaycanCompanionServices` (o BFF simulado, os repositórios, o adaptador da Live Activity e o comando de parar da atividade) | todas as features, Data, Mock |
 
-`Route` continua uma `struct` sem destinos: a programação da carga é uma folha da aba Charging, não uma rota. A Vehicle abre a Charging pelo link `taycancompanion://charging`, porque as features não se importam.
+`Route` tem um destino, o detalhe da viagem (`Route.trip(_:cachedAt:)`), que abre na pilha da aba no compacto e no inspetor ao lado com largura. A programação da carga é uma folha da aba Charging, não uma rota. As features não se importam: a Vehicle abre a Charging por `taycancompanion://charging` e o Map por `taycancompanion://map/reach`, e a Charging desconectada abre o Map por `taycancompanion://map`.
 
 ## Rede e dados
 

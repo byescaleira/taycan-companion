@@ -44,4 +44,10 @@ extension VehicleModel {
         refreshError == nil
             ? nil : String(appLocalized: "Couldn't refresh. Showing the last reading.")
     }
+
+    public var heroFooter: String {
+        let range = String(appLocalized: "Range is the car's estimate.")
+        guard let refreshFooter else { return range }
+        return "\(refreshFooter) \(range)"
+    }
 }

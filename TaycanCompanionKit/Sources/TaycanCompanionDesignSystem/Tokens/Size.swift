@@ -9,6 +9,7 @@ extension CGFloat {
     public static let medallion: CGFloat = 112
     public static let barHeight: CGFloat = 10
     public static let rowHeight: CGFloat = 44
+    public static let chartHeight: CGFloat = 160
     #if os(tvOS)
         public static let readableColumn: CGFloat = 1100
     #else

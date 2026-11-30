@@ -106,6 +106,26 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FeatureTripsTests"
+               BuildableName = "FeatureTripsTests"
+               BlueprintName = "FeatureTripsTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FeatureMapTests"
+               BuildableName = "FeatureMapTests"
+               BlueprintName = "FeatureMapTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "FeatureSettingsTests"
                BuildableName = "FeatureSettingsTests"
                BlueprintName = "FeatureSettingsTests"

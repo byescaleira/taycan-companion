@@ -14,6 +14,12 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
         let rearRight: Double?
     }
 
+    struct Location: Codable, Sendable, Equatable {
+        let latitude: Double
+        let longitude: Double
+        let name: String
+    }
+
     enum Plug: String, Codable, Sendable {
         case unplugged
         case pluggedIn = "plugged_in"
@@ -30,6 +36,7 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
     let odometerKm: Double
     let tiresBar: Tires
     let chargingEndsAt: Date?
+    let location: Location?
 
     init(_ status: VehicleStatus) {
         vehicleId = status.vehicleID.rawValue
@@ -52,6 +59,10 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
             frontLeft: bar(status.tires.frontLeft), frontRight: bar(status.tires.frontRight),
             rearLeft: bar(status.tires.rearLeft), rearRight: bar(status.tires.rearRight))
         chargingEndsAt = status.chargingEndsAt
+        location = status.location.map {
+            Location(
+                latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, name: $0.name)
+        }
     }
 
     var status: VehicleStatus {
@@ -70,7 +81,12 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
             tires: TirePressures(
                 frontLeft: bar(tiresBar.frontLeft), frontRight: bar(tiresBar.frontRight),
                 rearLeft: bar(tiresBar.rearLeft), rearRight: bar(tiresBar.rearRight)),
-            chargingEndsAt: chargingEndsAt)
+            chargingEndsAt: chargingEndsAt,
+            location: location.map {
+                VehicleLocation(
+                    coordinate: Coordinate(latitude: $0.latitude, longitude: $0.longitude),
+                    name: $0.name)
+            })
     }
 }
 

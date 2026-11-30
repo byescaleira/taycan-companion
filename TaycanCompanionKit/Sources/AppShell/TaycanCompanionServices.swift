@@ -19,6 +19,8 @@ public final class TaycanCompanionServices {
     @ObservationIgnored public let bff: MockBFF
     @ObservationIgnored public let vehicles: any VehicleRepository
     @ObservationIgnored public let charging: any ChargingRepository
+    @ObservationIgnored public let trips: any TripRepository
+    @ObservationIgnored public let chargers: any ChargerRepository
     @ObservationIgnored public let activities: ActivityKitChargingActivities
 
     private init() {
@@ -29,6 +31,8 @@ public final class TaycanCompanionServices {
         vehicles = HTTPVehicleRepository(client: client, cache: cache)
         let charging = HTTPChargingRepository(client: client, cache: cache)
         self.charging = charging
+        trips = HTTPTripRepository(client: client, cache: cache)
+        chargers = HTTPChargerRepository(client: client, cache: cache)
         activities = ActivityKitChargingActivities()
         ChargingCommands.shared.register { [weak self] id in
             let reading = try await charging.stop(id)
