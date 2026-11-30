@@ -14,7 +14,7 @@ O `TaycanCompanionDesignSystem` é o único lugar com valores visuais. As featur
 | `conceptContrastLow` | `#D5D8DD` | `#3A3D43` | Fios e trilhos |
 | `conceptContrastMedium` | `#62666E` | `#9A9EA6` | Texto e ícone secundários (`.companion`) |
 | `conceptContrastHigh` | `#2F3237` | `#D9DCE1` | Chip neutro (tranca) |
-| `conceptSuccess` | `#137A36` | `#3FCB6B` | `.positive`, chip "Charging" |
+| `conceptSuccess` | `#137A36` | `#3FCB6B` | `.positive`, chip "Charging", barra da carga, Live Activity e Dynamic Island |
 | `conceptWarning` | `#8F5400` | `#F2A73B` | `.warning`, chip "Low battery", valor indisponível |
 | `conceptError` | `#C0112D` | `#FF6B7D` | `.negative` |
 | `conceptInfo` | `#1D5CB8` | `#74AEFF` | `.info`, chip "Plugged in" |
@@ -39,7 +39,8 @@ A estrutura (fundos agrupados, linhas, texto principal) continua sendo a do sist
 
 ## Regras que continuam
 
-- Barras, nunca anéis: carga e progresso pelo `ProgressBar` (um `Gauge` `.linearCapacity`).
+- Barras, nunca anéis: carga e progresso pelo `ProgressBar` (um `Gauge` `.linearCapacity`). A variante `ProgressBar(start:end:color:)` anda sozinha pelo tempo (`ProgressView(timerInterval:)` linear) e serve só para o que não recebe atualização, como a Live Activity da carga.
+- Live Activity e Dynamic Island: só tokens `concept*` (`conceptSuccess` no raio e no `keylineTint`), texto de peso médio ou maior, "—" sem número, atenuada quando a leitura fica velha (`isStale`), hora de fim arredondada para cima ao minuto.
 - Toolbar sem símbolos `.fill`.
 - Herói com a informação principal, chips de estado e rodapés que explicam.
 - Reduzir movimento: a barra aparece já no valor e os números trocam sem `numericText`.

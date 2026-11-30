@@ -29,6 +29,7 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
     let cabin: Cabin
     let odometerKm: Double
     let tiresBar: Tires
+    let chargingEndsAt: Date?
 
     init(_ status: VehicleStatus) {
         vehicleId = status.vehicleID.rawValue
@@ -50,6 +51,7 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
         tiresBar = Tires(
             frontLeft: bar(status.tires.frontLeft), frontRight: bar(status.tires.frontRight),
             rearLeft: bar(status.tires.rearLeft), rearRight: bar(status.tires.rearRight))
+        chargingEndsAt = status.chargingEndsAt
     }
 
     var status: VehicleStatus {
@@ -67,7 +69,8 @@ struct VehicleStatusDTO: Codable, Sendable, Equatable {
             odometer: Measurement(value: odometerKm, unit: .kilometers),
             tires: TirePressures(
                 frontLeft: bar(tiresBar.frontLeft), frontRight: bar(tiresBar.frontRight),
-                rearLeft: bar(tiresBar.rearLeft), rearRight: bar(tiresBar.rearRight)))
+                rearLeft: bar(tiresBar.rearLeft), rearRight: bar(tiresBar.rearRight)),
+            chargingEndsAt: chargingEndsAt)
     }
 }
 

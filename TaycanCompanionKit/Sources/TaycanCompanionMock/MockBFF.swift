@@ -1,19 +1,23 @@
 import Foundation
 import Synchronization
+import TaycanCompanionDomain
 
 public final class MockBFF: Sendable {
     public static let host = "bff.taycancompanion.invalid"
     public let baseURL: URL
     public let latencies: NetworkScenario.Latencies
+    public let charging: ChargingSimulator
     private let state: Mutex<NetworkScenario>
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
 
     public init(
         scenario: NetworkScenario = .normal, latencies: NetworkScenario.Latencies = .standard,
+        charging: ChargingSimulator = ChargingSimulator(),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         state = Mutex(scenario)
         self.latencies = latencies
+        self.charging = charging
         self.now = now
         let id = UUID().uuidString.lowercased()
         var components = URLComponents()
@@ -27,6 +31,14 @@ public final class MockBFF: Sendable {
     public var scenario: NetworkScenario {
         get { state.withLock { $0 } }
         set { state.withLock { $0 = newValue } }
+    }
+
+    public func setCharger(_ charger: ChargerKind, for id: VehicleID) async {
+        await charging.setCharger(charger, for: id, at: now())
+    }
+
+    public func setSpeed(_ speed: ChargingSpeed) async {
+        await charging.setSpeed(speed, at: now())
     }
 
     public func session() -> URLSession {
@@ -53,32 +65,50 @@ public final class MockBFF: Sendable {
         }
         guard let url = request.url else { return .failure(URLError(.badURL)) }
         if scenario == .serverError { return .success(reply(url, 500, ["error": "internal"])) }
-        guard request.httpMethod ?? "GET" == "GET" else {
-            return .success(reply(url, 405, ["error": "method_not_allowed"]))
-        }
-        return .success(route(url))
+        return .success(await route(request, url))
     }
 
-    private func route(_ url: URL) -> (HTTPURLResponse, Data) {
+    private func route(_ request: URLRequest, _ url: URL) async -> (HTTPURLResponse, Data) {
+        let method = request.httpMethod ?? "GET"
         let path = url.path.split(separator: "/").map(String.init)
         guard path.starts(with: ["api", "v1", "vehicles"]) else {
             return reply(url, 404, ["error": "not_found"])
         }
         let rest = Array(path.dropFirst(3))
-        if rest.isEmpty {
+        switch (method, rest.count) {
+        case ("GET", 0):
             return fixture("vehicles", url) ?? reply(url, 404, ["error": "not_found"])
+        case ("GET", 2) where rest[1] == "status":
+            return await status(rest[0], url) ?? reply(url, 404, ["error": "unknown_vehicle"])
+        case (_, 2...3) where rest[1] == "charging":
+            return await charging(
+                VehicleID(rest[0]), action: rest.count == 3 ? rest[2] : nil, method: method,
+                body: Self.body(of: request), url: url)
+        case ("GET", _):
+            return reply(url, 404, ["error": "not_found"])
+        default:
+            return reply(url, 405, ["error": "method_not_allowed"])
         }
-        if rest.count == 2, rest[1] == "status" {
-            return status(rest[0], url) ?? reply(url, 404, ["error": "unknown_vehicle"])
-        }
-        return reply(url, 404, ["error": "not_found"])
     }
 
-    private func status(_ id: String, _ url: URL) -> (HTTPURLResponse, Data)? {
+    private func status(_ id: String, _ url: URL) async -> (HTTPURLResponse, Data)? {
         guard let data = Self.fixtureData("\(id)-status"),
             var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
-        object["read_at"] = ISO8601DateFormatter().string(from: now())
+        let time = now()
+        object["read_at"] = ISO8601DateFormatter().string(from: time)
+        if let live = await charging.reading(for: VehicleID(id), at: time) {
+            object["state_of_charge_percent"] = live.percent
+            object["plug_state"] =
+                switch live.plug {
+                case .unplugged: "unplugged"
+                case .pluggedIn: "plugged_in"
+                case .charging: "charging"
+                }
+            if let endsAt = live.endsAt {
+                object["charging_ends_at"] = ISO8601DateFormatter().string(from: endsAt)
+            }
+        }
         guard let body = try? JSONSerialization.data(withJSONObject: object) else { return nil }
         return (response(url, 200), body)
     }
@@ -87,8 +117,7 @@ public final class MockBFF: Sendable {
         Self.fixtureData(name).map { (response(url, 200), $0) }
     }
 
-    private func reply(_ url: URL, _ code: Int, _ body: [String: String]) -> (HTTPURLResponse, Data)
-    {
+    func reply(_ url: URL, _ code: Int, _ body: [String: Any]) -> (HTTPURLResponse, Data) {
         (response(url, code), (try? JSONSerialization.data(withJSONObject: body)) ?? Data())
     }
 
@@ -101,5 +130,20 @@ public final class MockBFF: Sendable {
     static func fixtureData(_ name: String) -> Data? {
         Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures")
             .flatMap { try? Data(contentsOf: $0) }
+    }
+
+    static func body(of request: URLRequest) -> Data? {
+        if let body = request.httpBody { return body }
+        guard let stream = request.httpBodyStream else { return nil }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count > 0 else { break }
+            data.append(buffer, count: count)
+        }
+        return data
     }
 }

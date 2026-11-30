@@ -7,6 +7,7 @@ struct DeepLinkTests {
     @Test(arguments: [
         ("taycancompanion://vehicle", DeepLink.section(.vehicle)),
         ("taycancompanion://settings", DeepLink.section(.settings)),
+        ("taycancompanion://charging", DeepLink.section(.charging)),
         ("taycancompanion://items/new", DeepLink.section(.vehicle)),
         ("taycancompanion://unknown", DeepLink.section(.vehicle)),
     ])

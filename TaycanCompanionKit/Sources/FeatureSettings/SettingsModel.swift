@@ -23,6 +23,10 @@ public final class SettingsModel {
         didSet { onNetworkChange(network) }
     }
     @ObservationIgnored public var onNetworkChange: (DemoNetwork) -> Void = { _ in }
+    public private(set) var speed: DemoSpeed = .realTime
+    public private(set) var demoVehicles: [DemoVehicle] = []
+    @ObservationIgnored public var onSpeedChange: (DemoSpeed) -> Void = { _ in }
+    @ObservationIgnored public var onChargerChange: (DemoCharger, String) -> Void = { _, _ in }
     public let appIcon = AppIcon.standard
     public let info: AppInfo
     @ObservationIgnored private let defaults: UserDefaults
@@ -44,6 +48,11 @@ public final class SettingsModel {
     }
 
     public var locale: Locale { languageSetting.locale }
+
+    func setDemoState(speed: DemoSpeed, vehicles: [DemoVehicle]) {
+        self.speed = speed
+        demoVehicles = vehicles
+    }
 
     private enum Key {
         static let appearance = "taycancompanion.settings.appearance"

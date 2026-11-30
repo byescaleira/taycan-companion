@@ -39,8 +39,20 @@ public actor VehicleSnapshotCache {
         return try? VehicleJSON.decoder().decode(VehicleStatusDTO.self, from: data).status
     }
 
-    private func url(for id: VehicleID) -> URL {
+    func save(_ charging: ChargingSessionDTO) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let data = try VehicleJSON.encoder().encode(charging)
+        try data.write(
+            to: url(for: VehicleID(charging.vehicleId), prefix: "charging"), options: .atomic)
+    }
+
+    func charging(for id: VehicleID) -> ChargingSessionDTO? {
+        guard let data = try? Data(contentsOf: url(for: id, prefix: "charging")) else { return nil }
+        return try? VehicleJSON.decoder().decode(ChargingSessionDTO.self, from: data)
+    }
+
+    private func url(for id: VehicleID, prefix: String = "vehicle") -> URL {
         let name = id.rawValue.filter { $0.isLetter || $0.isNumber || $0 == "-" }
-        return folder.appending(path: "vehicle-\(name).json")
+        return folder.appending(path: "\(prefix)-\(name).json")
     }
 }

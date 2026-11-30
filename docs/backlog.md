@@ -8,6 +8,9 @@ O que falta, por prioridade. Itens concluídos saem daqui; o motivo das decisõe
 - **[P2] Catalão.** Um 11.º idioma para Barcelona, fora do padrão de 10 (`defaults.md`); pede ADR.
 - **[P3] Mac e visionOS.** Fora da 1.0 da demo (ADR 0006).
 
+- **[P2] Aviso de fim de carga.** Notificação local quando a carga chega ao limite, com o pedido de permissão (fora da fase 2).
+- **[P3] Push da Live Activity.** APNs com um servidor pequeno, se o Rafael pedir depois da 1.0 (ADR 0008).
+
 ## Qualidade de código
 
 - **[P2] Xcode 27 no runner do GitHub.** Quando o `macos-26` trouxer o Xcode 27, tirar o `#if compiler(>=6.4)` do `GuideSheet` e conferir que o CI compila com o SDK 27.

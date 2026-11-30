@@ -28,3 +28,4 @@ Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um 
 | [0005](0005-simulated-bff-for-vehicle-data.md) | Dados do carro por uma API REST simulada dentro do app | Aceito |
 | [0006](0006-iphone-and-ipad-only.md) | iPhone e iPad na 1.0 da demo | Aceito |
 | [0007](0007-nonisolated-unsafe-capture-in-the-mock-url-protocol.md) | Uma captura `nonisolated(unsafe)` no `MockBFFProtocol` | Aceito |
+| [0008](0008-local-live-activity-without-push.md) | Live Activity da carga atualizada só pelo app, numa extensão gerada pelo XcodeGen | Aceito |

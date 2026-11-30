@@ -11,6 +11,8 @@ Todas as mudanças relevantes do Taycan Companion Concept. O formato segue o [Ke
 - API REST simulada dentro do app, com cache da última leitura e os modos de rede em Ajustes › Demo.
 - Design system inspirado no Porsche Design System, com a Porsche Next opcional fora do git.
 - Projeto gerado pelo XcodeGen e CI no GitHub Actions.
+- Aba Charging: iniciar e parar a carga, tempo até o limite por uma curva de carga, programação da hora de saída e do limite, e a Live Activity da carga na tela bloqueada e na Dynamic Island, com o botão Stop (`TCC-002`).
+- Simulação de carga no BFF, com o carregador de cada carro e a velocidade da demo em Ajustes › Demo.
 
 ### Removed
 

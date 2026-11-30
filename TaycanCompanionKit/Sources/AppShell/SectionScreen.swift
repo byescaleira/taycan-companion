@@ -1,3 +1,4 @@
+import FeatureCharging
 import FeatureCore
 import FeatureSettings
 import FeatureVehicle
@@ -18,6 +19,17 @@ struct SectionScreen: View {
                     remember: { GarageSelectionStore().selectedID = $0 })
             ) {
                 VehicleScreen()
+            }
+        case .charging:
+            ModelHost(
+                ChargingModel(
+                    repository: session.charging, garage: session.vehicles,
+                    activities: TaycanCompanionServices.shared.activities,
+                    savedSelection: GarageSelectionStore().selectedID,
+                    remember: { GarageSelectionStore().selectedID = $0 },
+                    speed: { TaycanCompanionServices.shared.speed })
+            ) {
+                ChargingScreen()
             }
         case .settings: SettingsScreen()
         }

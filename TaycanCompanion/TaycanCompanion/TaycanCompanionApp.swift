@@ -12,6 +12,10 @@ struct TaycanCompanionApp: App {
         TaycanCompanionAppearance.install()
         let settings = SettingsModel()
         settings.onNetworkChange = { TaycanCompanionServices.shared.setNetwork($0.rawValue) }
+        settings.onSpeedChange = { TaycanCompanionServices.shared.setSpeed($0.rawValue) }
+        settings.onChargerChange = { charger, id in
+            TaycanCompanionServices.shared.setCharger(charger.rawValue, for: id)
+        }
         _settings = State(initialValue: settings)
     }
 
@@ -20,13 +24,30 @@ struct TaycanCompanionApp: App {
             TaycanCompanionRootView()
                 .featureFlags(flags)
                 .taycanCompanionSettings(settings)
+                .task { await loadDemo() }
         }
+    }
+}
+
+extension TaycanCompanionApp {
+    @MainActor private func loadDemo() async {
+        let services = TaycanCompanionServices.shared
+        let state = await services.demoState()
+        settings.loadDemo(
+            speed: DemoSpeed(rawValue: state.speed) ?? .realTime,
+            vehicles: state.vehicles.map {
+                DemoVehicle(
+                    id: $0.id, name: $0.name,
+                    charger: DemoCharger(rawValue: $0.charger) ?? .unplugged)
+            })
+        await services.reconcileActivities()
     }
 }
 
 private struct TaycanCompanionRootView: View {
     @State private var window = TaycanCompanionWindow(
-        vehicles: TaycanCompanionServices.shared.vehicles)
+        vehicles: TaycanCompanionServices.shared.vehicles,
+        charging: TaycanCompanionServices.shared.charging)
     @State private var launch = LaunchProgress()
 
     var body: some View {

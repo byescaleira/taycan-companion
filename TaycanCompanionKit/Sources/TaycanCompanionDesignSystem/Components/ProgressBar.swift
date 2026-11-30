@@ -1,11 +1,21 @@
 import SwiftUI
 
 public struct ProgressBar: View {
-    private let value: Double
+    private enum Source {
+        case value(Double)
+        case interval(ClosedRange<Date>)
+    }
+
+    private let source: Source
     private let color: Color
 
     public init(value: Double, color: Color) {
-        self.value = Self.clamped(value)
+        source = .value(Self.clamped(value))
+        self.color = color
+    }
+
+    public init(start: Date, end: Date, color: Color) {
+        source = end > start ? .interval(start...end) : .value(1)
         self.color = color
     }
 
@@ -14,15 +24,23 @@ public struct ProgressBar: View {
     }
 
     public var body: some View {
-        #if os(tvOS)
-            ProgressView(value: value).tint(color)
-        #else
+        switch source {
+        case .value(let value):
             Gauge(value: value) {
                 EmptyView()
             }
             .gaugeStyle(.linearCapacity)
             .tint(color)
             .labelsHidden()
-        #endif
+        case .interval(let interval):
+            ProgressView(timerInterval: interval, countsDown: false) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .progressViewStyle(.linear)
+            .tint(color)
+            .labelsHidden()
+        }
     }
 }

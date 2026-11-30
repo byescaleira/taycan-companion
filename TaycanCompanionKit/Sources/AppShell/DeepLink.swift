@@ -11,6 +11,7 @@ enum DeepLink: Equatable {
         }
         switch url.host() {
         case "settings": self = .section(.settings)
+        case "charging": self = .section(.charging)
         default: self = .section(.vehicle)
         }
     }

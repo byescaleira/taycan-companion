@@ -33,6 +33,7 @@ private struct VehicleContent: View {
             if let display = model.display(at: date) {
                 AdaptiveList {
                     VehicleHero(display: display, date: date)
+                    VehicleChargingSection()
                     VehicleDetailsSection(rows: display.details)
                     VehicleTiresSection(rows: display.tires)
                 }
@@ -77,6 +78,30 @@ private struct VehicleToolbar: ToolbarContent {
             }
             .disabled(model.isRefreshing || model.selectedID == nil)
             .tint(Color.conceptPrimary)
+        }
+    }
+}
+
+private struct VehicleChargingSection: View {
+    @Environment(VehicleModel.self) private var model
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let line = model.chargingLine(), let link = URL(string: "taycancompanion://charging") {
+            Section {
+                Button {
+                    openURL(link)
+                } label: {
+                    Label {
+                        Text(line)
+                    } icon: {
+                        Image(systemName: "bolt")
+                            .foregroundStyle(Color.conceptSuccess)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .tint(.primary)
+            }
         }
     }
 }
