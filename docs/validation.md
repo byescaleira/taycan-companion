@@ -45,6 +45,15 @@ Marque na build da fase e registre o resultado em `docs/evidence/<ID>/qa.md`.
 - [ ] Live Activity na tela bloqueada e na Dynamic Island (compacta, mínima, expandida), "Stop" pela atividade, atividade atenuada sem atualização e encerrada no fim.
 - [ ] Live Activities desligadas nos Ajustes do sistema: a carga começa e a aba mostra o aviso.
 
+### Trips e Map
+
+- [ ] Trips: "20.6 kWh/100 km", "448 km · 8 trips", o gráfico e as viagens; o detalhe na pilha no iPhone e ao lado no iPad e no dobrável aberto.
+- [ ] Map: o carro e os carregadores no mapa; "List" troca para a lista e "Map" volta; o filtro "Fast (DC)" muda os dois.
+- [ ] Folha do carregador: "80% in … here", "Open in Maps" abre o Mapas da Apple.
+- [ ] "Can I make it?": Valencia "Reachable", Montserrat com o Macan "Tight", Madrid com a parada em Zaragoza.
+- [ ] Ajustes › Demo › Network em "Offline": o Map abre na lista com o aviso.
+- [ ] Vehicle: "Can I make it?" abre o Map na folha; Charging desconectada: "Find a charger".
+
 ### Interface
 
 - [ ] iPhone retrato e paisagem, iPhone dobrável aberto e fechado, iPad em Split View e Slide Over.

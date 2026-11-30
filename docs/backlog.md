@@ -10,6 +10,9 @@ O que falta, por prioridade. Itens concluídos saem daqui; o motivo das decisõe
 
 - **[P2] Aviso de fim de carga.** Notificação local quando a carga chega ao limite, com o pedido de permissão (fora da fase 2).
 - **[P3] Push da Live Activity.** APNs com um servidor pequeno, se o Rafael pedir depois da 1.0 (ADR 0008).
+- **[P2] Planejador com várias paradas.** O "Can I make it?" planeja uma parada só; viagens como Lisboa dizem "Needs more than one stop" (fora da fase 3).
+- **[P3] Carregadores reais e localização.** API pública de carregadores e Core Location "quando em uso" ficaram fora pelo ADR 0009; voltam só com ADR novo.
+- **[P3] Preço da energia e reserva de carregador.** Fora da fase 3, sem fonte de dado.
 
 ## Qualidade de código
 

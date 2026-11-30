@@ -34,13 +34,16 @@ A estrutura (fundos agrupados, linhas, texto principal) continua sendo a do sist
 | Espaçamento | `Tokens/Spacing.swift` | `.spaceHairline` 2, `.space2XS` 4, `.spaceXS` 6, `.spaceS` 8, `.spaceM` 12, `.spaceL` 16, `.spaceInset` 20, `.spaceXL` 24, `.space2XL` 32 |
 | Raio | `Tokens/Radius.swift` | `.radiusS` 8, `.radiusM` 16, `.radiusL` 22, `.radiusGroup` 26 |
 | Opacidade | `Tokens/Opacity.swift` | `.opacityHidden` 0,02, `.opacityFill` 0,12, `.opacityTint` 0,2, `.opacitySoft` 0,35, `.opacityStrong` 0,8 |
-| Tamanho | `Tokens/Size.swift` | `.badgeS` 28, `.badgeM` 36, `.badgeL` 44, `.badgeXL` 56, `.barHeight` 10, `.rowHeight` 44 |
+| Tamanho | `Tokens/Size.swift` | `.badgeS` 28, `.badgeM` 36, `.badgeL` 44, `.badgeXL` 56, `.barHeight` 10, `.rowHeight` 44, `.chartHeight` 160 |
 | Ícone | `Tokens/IconSize.swift` | `.icon(.xs/.s/.m/.l/.xl/.hero, weight:)` |
 
 ## Regras que continuam
 
 - Barras, nunca anéis: carga e progresso pelo `ProgressBar` (um `Gauge` `.linearCapacity`). A variante `ProgressBar(start:end:color:)` anda sozinha pelo tempo (`ProgressView(timerInterval:)` linear) e serve só para o que não recebe atualização, como a Live Activity da carga.
 - Live Activity e Dynamic Island: só tokens `concept*` (`conceptSuccess` no raio e no `keylineTint`), texto de peso médio ou maior, "—" sem número, atenuada quando a leitura fica velha (`isStale`), hora de fim arredondada para cima ao minuto.
+- Mapa: marcadores com `bolt.fill` e `conceptSuccess` no DC, `powerplug` e `conceptInfo` no AC, o carro com `car.side` em `conceptPrimary`; o mapa sempre interativo, com a mesma informação numa lista.
+- Veredito do "Can I make it?": texto e símbolo, nunca só cor (`checkmark.circle` em `conceptSuccess`, `exclamationmark.triangle` em `conceptWarning`), sem medidor.
+- Gráfico de consumo: `BarMark` em `conceptPrimary` e a média em `RuleMark` tracejada em `conceptContrastHigh`, com `accessibilityChartDescriptor` e sem animação com Reduzir movimento.
 - Toolbar sem símbolos `.fill`.
 - Herói com a informação principal, chips de estado e rodapés que explicam.
 - Reduzir movimento: a barra aparece já no valor e os números trocam sem `numericText`.
