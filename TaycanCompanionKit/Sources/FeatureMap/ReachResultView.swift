@@ -28,8 +28,6 @@ struct ReachResultView: View {
                         Button("Try Again") { Task { await model.refresh() } }
                             .disabled(model.isRefreshing)
                     }
-                } header: {
-                    Text(display.destination).sectionTitle()
                 } footer: {
                     VStack(alignment: .leading, spacing: .spaceS) {
                         Text(display.footer)
