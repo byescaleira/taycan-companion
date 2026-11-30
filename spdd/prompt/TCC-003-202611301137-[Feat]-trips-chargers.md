@@ -379,7 +379,7 @@ classDiagram
 - **Compatibilidade:**
   - `VehicleStatus.location` é opcional, com o padrão `nil` no `init`;
   - `ChargingCurve.power` e `duration` ganham `capKW: Double? = nil` no fim. Sem teto, os resultados da fase 2 não mudam;
-  - `TripID`, `ChargerID` e `DestinationID` seguem o padrão do `VehicleID` (`RawRepresentable` de `String`, `Hashable`, `Sendable`, `Codable`).
+  - `TripID`, `ChargerID` e `DestinationID` seguem o padrão do `VehicleID` (`RawRepresentable` de `String`, `Hashable`, `Sendable`, `Codable`); o `ChargerID` também é `Identifiable` (`id` = `rawValue`), para a folha do carregador abrir por `.sheet(item:)`.
 - **Tipos:** todos são `struct` ou `enum` `Sendable` e `Hashable`, sem `Codable` no domínio; os DTOs do `TaycanCompanionData` fazem a ponte.
 - **Consumo:** `consumptionKWhPer100Km` é calculado (energia ÷ km × 100), `nil` sem energia ou com distância zero.
 - **`Coordinate.distance(to:)`:** haversine com raio de 6.371 km, em quilômetros.
@@ -430,7 +430,7 @@ classDiagram
      - no iPhone compacto, um botão na barra que alterna entre "List" e "Map" (a auditoria do plugin proíbe `Picker` segmentado);
      - com largura para o lado a lado, os dois em metades iguais;
      - offline, a aba abre na lista.
-   - **Detalhe da viagem pelo `Route`:** o `Route` do `FeatureCore` ganha o caso da viagem e abre pela `TaycanCompanionNavigation`:
+   - **Detalhe da viagem pelo `Route`:** o `Route` do `FeatureCore` ganha o caso da viagem, que carrega a própria `Trip` e a hora do cache (`trip(Trip, cachedAt:)`), porque o destino da pilha e o inspetor não herdam o model da aba. Ele abre pela `TaycanCompanionNavigation`:
      - na pilha da aba, no compacto;
      - no inspetor ao lado, com largura (`opensBeside`).
 
@@ -452,10 +452,11 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
 
 | Target | Muda | Depende de |
 | --- | --- | --- |
-| `TaycanCompanionDomain` | Ganha `Values/Coordinate`; `Vehicle/VehicleLocation` e `VehicleStatus.location`; `Trips/` (`Trip` com o `TripID`, `TripSummary`, `TripReading`, `TripRepository`); `Chargers/` (`PublicCharger` com o `ChargerID` e o `PublicChargerKind`, `Destination` com o `DestinationID` e o `RouteCharger`, `ChargerMap`, `ChargerRepository`, `ReachabilityEstimate` com o `Verdict` e o `ChargeStop`); `ChargingCurve` com `capKW` | nada |
-| `TaycanCompanionData` | Ganha `Trips/` (`HTTPTripRepository`, `TripDTO`) e `Chargers/` (`HTTPChargerRepository`, `ChargerMapDTO` com os DTOs de carregador e destino no mesmo arquivo); `VehicleStatusDTO` com `location`; `VehicleSnapshotCache` com `trips-<id>.json` e `charger-map.json` | Domain |
+| `TaycanCompanionDomain` | Ganha `Values/Coordinate`; `Vehicle/VehicleLocation` e `VehicleStatus.location`; `Trips/` (`Trip` com o `TripID`, `TripSummary`, `TripReading`, `TripRepository`); `Chargers/` (`PublicCharger` com o `ChargerID` e o `PublicChargerKind`, `Destination` com o `DestinationID` e o `RouteCharger`, `ChargerMap`, `ChargerRepository`, `ReachabilityEstimate` com o `Verdict` e o `ChargeStop`); `ChargingCurve` com `capKW`; `ChargerID` `Identifiable` | nada |
+| `TaycanCompanionData` | Ganha `Trips/` (`HTTPTripRepository`, `TripDTO`) e `Chargers/` (`HTTPChargerRepository`, `ChargerMapDTO` com os DTOs de carregador e destino no mesmo arquivo); `VehicleStatusDTO` com `location`; `VehicleSnapshotCache` com `trips-<id>.json` e `charger-map.json`, gravados com `.completeFileProtection` | Domain |
 | `TaycanCompanionMock` | Fixtures `taycan-4s-trips.json`, `macan-4-electric-trips.json`, `chargers.json` e `destinations.json`; `location` nas fixtures de status; `MockBFF` com as rotas novas (`MockBFF+Places`), o alcance pela carga e as datas relativas das viagens | Domain |
-| `FeatureCore` | `AppSection.trips` (`road.lanes`) e `.map` (`map`), na ordem `vehicle`, `charging`, `trips`, `map`, `settings`; `Route` com o caso `trip(VehicleID, TripID)`; `TaycanCompanionNavigation.opensReach`; `SessionModel` com `trips` e `chargers` | Domain, DesignSystem, Resource |
+| `FeatureCore` | `AppSection.trips` (`road.lanes`) e `.map` (`map`), na ordem `vehicle`, `charging`, `trips`, `map`, `settings`; `Route` com o caso `trip(Trip, cachedAt:)`; `TaycanCompanionNavigation.opensReach`; `SessionModel` com `trips` e `chargers` | Domain, DesignSystem, Resource |
+| `TaycanCompanionDesignSystem` | Token `.chartHeight` (160) em `Tokens/Size.swift`, para o gráfico de consumo | nada |
 | `FeatureTrips` (novo) | `TripsModel`, `TripsModel+Text`, `TripsScreen`, `TripsSummarySection` (com o gráfico), `TripsListSection`, `TripDetailScreen`, `TripsStateViews` | Domain, DesignSystem, FeatureCore |
 | `FeatureMap` (novo) | `MapModel`, `MapModel+Text`, `MapModel+Reach`, `MapScreen`, `ChargerMapView`, `ChargerListView`, `ChargerSheet`, `ReachSheet`, `ReachResultView`, `MapStateViews` | Domain, DesignSystem, FeatureCore |
 | `FeatureVehicle` | `VehicleScreen` com a seção "Can I make it?"; `VehicleModel+Text` com o rodapé do alcance | Domain, DesignSystem, FeatureCore |
@@ -479,13 +480,15 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
 - **`AppShell/`:** `TaycanCompanionServices`, `TaycanCompanionWindow`, `SectionScreen`, `RouteScreen`, `DeepLink`, `DeepLinks`.
 - **`TaycanCompanion/TaycanCompanion/`:** `TaycanCompanionApp.swift` e `Localizable.xcstrings`.
 - **Testes:**
-  - `TaycanCompanionDomainTests`: `CoordinateTests`, `TripTests`, `TripSummaryTests`, `ReachabilityEstimateTests`, `ChargingCurveCapTests`;
-  - `TaycanCompanionMockTests`: `MockBFFPlacesRoutesTests`, `MockBFFRangeTests`, `TripFixturesTests` (a coerência das fixtures);
-  - `TaycanCompanionDataTests`: `HTTPTripRepositoryTests`, `HTTPChargerRepositoryTests`, `VehicleStatusLocationTests`;
+  - `TaycanCompanionDomainTests`: `CoordinateTests.swift`, `TripTests.swift` (com a suíte `TripSummaryTests`) e `ReachabilityEstimateTests.swift` (com a suíte `ChargingCurveCapTests`);
+  - `TaycanCompanionMockTests`: `MockBFFPlacesRoutesTests.swift`, com as suítes `MockBFFPlacesRoutesTests`, `MockBFFRangeTests` e `TripFixturesTests` (a coerência das fixtures);
+  - `TaycanCompanionDataTests`: `HTTPPlacesRepositoryTests.swift`, com as suítes `HTTPTripRepositoryTests`, `HTTPChargerRepositoryTests` e `VehicleStatusLocationTests`;
   - `FeatureTripsTests` (alvo novo): `TripsModelTests`, `TripsModelTextTests`, `TripsFixtures`;
   - `FeatureMapTests` (alvo novo): `MapModelTests`, `MapModelTextTests`, `MapModelReachTests`, `MapFixtures`;
-  - `FeatureVehicleTests`: `VehicleReachLinkTests`;
-  - `AppShellTests`: `DeepLinkTests`, `AppSectionOrderTests`.
+  - `FeatureCoreTests`: `NavigationTests`, com a ordem e os símbolos das abas e o `opensReach`;
+  - `FeatureVehicleTests`: `VehicleReachLinkTests`, e `VehicleChargingLineTests` com a ordem nova das abas;
+  - `AppShellTests`: `DeepLinkTests`;
+  - `TaycanCompanionUITests`: `LaunchTests`, que confere as cinco abas (o teste do template procurava "Home").
 - **Documentos:**
   - `README.md`: Trips e Map no stack e no estado das fases;
   - `docs/architecture.md`, `docs/design-system.md` (marcadores, veredito e gráfico), `docs/validation.md`, `docs/backlog.md`, `docs/roadmap.md`, `CHANGELOG.md`;
@@ -505,7 +508,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - `TripReading(trips:readAt:isFromCache:)`;
      - `protocol TripRepository: Sendable` com `trips(for: VehicleID) async throws -> TripReading`.
    - criar, em `Chargers/`:
-     - `ChargerID`, `PublicChargerKind` e `PublicCharger`;
+     - `ChargerID` (também `Identifiable`), `PublicChargerKind` e `PublicCharger`;
      - `DestinationID`, `RouteCharger` e `Destination`;
      - `ChargerMap(chargers:destinations:readAt:isFromCache:)`, com `nearest(to: Coordinate, kind: PublicChargerKind?, limit: Int = 20) -> [PublicCharger]`, ordenado pela distância e desempatado pelo nome;
      - `protocol ChargerRepository: Sendable` com `chargerMap() async throws -> ChargerMap`.
@@ -524,7 +527,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - km por ponto = alcance ÷ carga;
      - chegada = carga − distância ÷ km por ponto;
      - com chegada de 10 ou mais, `reachable`; de 0 a menos de 10, `tight`. O `arrivalPercent` é o piso da chegada;
-     - abaixo de 0, procura as paradas do destino cuja chegada na parada seja de 10 ou mais, e fica com a mais distante;
+     - abaixo de 0, procura as paradas do destino antes do destino (distância da parada menor que a do destino) cuja chegada na parada seja de 10 ou mais, e fica com a mais distante;
      - sem nenhuma, `chargeFirst`;
      - com parada, alvo = teto de (10 + (distância do destino − distância da parada) ÷ km por ponto);
      - com alvo acima de 100, `moreThanOneStop`;
@@ -606,7 +609,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
    - `HTTPChargerRepository(client:cache:)`:
      - lê `chargers` e `destinations` em paralelo (`async let`);
      - monta o `ChargerMap` com o `read_at` mais velho;
-     - salva em `charger-map.json`;
+     - salva em `charger-map.json`, como as viagens, com `.completeFileProtection`;
      - offline, igual ao de viagens.
    - Testes:
      - o mapeamento;
@@ -619,7 +622,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
    Depende de: 1, 3. Verificação: `scripts/test.sh --affected`.
 5. **Navegação e sessão:**
    - `AppSection` com `trips` ("Trips", `road.lanes`) e `map` ("Map", `map`) entre `charging` e `settings`;
-   - `Route` passa a carregar um `enum` com `trip(VehicleID, TripID)` (o `init()` vazio sai se nenhum uso sobrar);
+   - `Route` passa a carregar um `enum` com `trip(Trip, cachedAt: Date?)` e o atalho `Route.trip(_:cachedAt:)`; o `init()` vazio sai;
    - `TaycanCompanionNavigation.opensReach: Bool`;
    - `SessionModel` com `trips: any TripRepository` e `chargers: any ChargerRepository`.
    - Testes:
@@ -636,11 +639,12 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - o resumo, as linhas, o rótulo do VoiceOver e os rodapés de offline e de erro;
      - as datas com "Today" e "Yesterday" pelo `Date.FormatStyle` relativo ao calendário, e a data curta com a hora nas outras;
      - distância e consumo pelo `FormatStyle` com `Locale.app`; o consumo com uma casa decimal e a unidade "kWh/100 km", ou "kWh/100 mi" quando a localidade usa milhas;
-     - o detalhe.
+     - o detalhe, por `TripsModel.detail(_:cachedAt:locale:calendar:now:)`, estático, para o `TripDetailScreen` montar o texto sem o model;
+     - a contagem de viagens numa chave só (`"%lld trips"`) com plural por variação.
    - Views:
      - `TripsScreen`: `AdaptiveList`, o `toolbarTitleMenu` dos carros, `refreshable` e `.task(id: selectedID)`;
-     - `TripsSummarySection`, com o resumo combinado e o `Chart` (`BarMark` e `RuleMark`, cor `conceptPrimary` e a média em `conceptSecondary`, com `accessibilityChartDescriptor`);
-     - `TripsListSection`: as linhas abrem `navigation.open(.trip(…), in: .trips)`;
+     - `TripsSummarySection`, com o resumo combinado e o `Chart` (`BarMark` e `RuleMark`, cor `conceptPrimary` e a média tracejada em `conceptContrastHigh`, com `accessibilityChartDescriptor` em categorias pela data, que é única);
+     - `TripsListSection`: as linhas abrem `open(model.route(for:), in: .trips)` pelo `@Environment(\.open)`;
      - `TripDetailScreen`;
      - `TripsStateViews`: o vazio e o erro.
    - Testes do model com repositório falso:
@@ -651,17 +655,18 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
    Depende de: 1, 5. Verificação: `scripts/verify.sh --quick`.
 7. **Feature Map:**
    - `MapModel` (`@MainActor @Observable`):
-     - `chargers`, `garage` e a seleção do carro, como o `TripsModel`;
-     - `phase`, `map: ChargerMap?` e `status: VehicleReading?`, lidos juntos;
+     - `chargers`, `garage` e a seleção do carro, como o `TripsModel`; trocar de carro só zera o `status`, e o `.task(id: selectedID)` da tela relê;
+     - `phase`, `map: ChargerMap?` e `status: VehicleReading?`, lidos juntos; sem a posição do carro, a lista ordena por nome; se a leitura do carro falha, o `status` fica nulo e o resultado diz "Range unavailable";
      - `filter` (`all` ou `fastDC`) e `layout` (`map` ou `list`), com `list` forçado no offline;
      - `selectedCharger`;
      - `destination` e `estimate`;
-     - `load()`, `refresh()`, `select(_:)` e `openReach()`.
+     - `load()`, `refresh()`, `select(_:)`, `openReach()` e `filterSubtitle`.
    - `MapModel+Text`: as linhas e a folha (tipo, potência, distância, vagas, "80% in … here" pela curva com o teto, "Already above 80%"), os rodapés de exemplo, de offline, de erro e de filtro vazio, e os rótulos dos marcadores.
    - `MapModel+Reach`: a lista de destinos e o resultado de cada veredito, com o rodapé da reserva e o rótulo do cache.
    - Views:
      - `MapScreen`:
-       - o botão "List" e "Map" só no compacto;
+       - o botão "List" e "Map" só no compacto e nos tamanhos de acessibilidade, que usam uma coluna;
+       - o filtro ativo em `navigationSubtitle`, `badge` e `accessibilityValue`;
        - o menu de filtro sem `.fill` (`line.3.horizontal.decrease`);
        - "Can I make it?" por `safeAreaInset(edge: .bottom)`;
        - com largura para o lado a lado, a lista e o mapa em metades iguais;
@@ -670,10 +675,10 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
        - `Map(position:selection:)` com o `Marker` do carro, os dos carregadores e, no resultado, o destino e a parada;
        - a câmera muda com animação só sem Reduzir movimento.
      - `ChargerListView`.
-     - `ChargerSheet`: `presentationDetents([.medium, .large])`, com "Open in Maps" por `MKMapItem(location:address:)` e `openInMaps()`.
+     - `ChargerSheet`: `presentationDetents([.medium, .large])`, só `.large` nos tamanhos de acessibilidade, com "Open in Maps" por `MKMapItem(location:address:)` e `openInMaps()`.
      - `ReachSheet`, com a lista e o resultado na mesma pilha.
      - `ReachResultView`, com o veredito em `Label` de símbolo e texto e a cor de sucesso ou de aviso.
-     - `MapStateViews`: a faixa de erro e o aviso do offline.
+     - `MapStateViews`: a faixa de erro e o aviso do offline, num `AdaptiveRow` que empilha em AX.
    - Testes do model:
      - a ordem e o filtro;
      - o filtro vazio;

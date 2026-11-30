@@ -81,7 +81,7 @@ Cumprido. A fase não trouxe:
 | Deveria, interface: filtro ativo sem sinal | Corrigido: `navigationSubtitle` com "Fast (DC)", `badge` e `accessibilityValue` no menu do filtro |
 | Deveria, interface: lista e mapa lado a lado em tamanhos de acessibilidade | Corrigido: com `isAccessibilitySize`, a aba usa uma coluna e o botão "List" e "Map" |
 | Deveria, interface: aviso do mapa num `HStack` fixo | Corrigido: `AdaptiveRow`, que empilha em AX |
-| Deveria, spec: sincronia do `TCC-001` e da Structure do `TCC-003` | Plano do `spdd-sync` para o ok do Rafael (o crítico acima) |
+| Deveria, spec: sincronia do `TCC-001` e da Structure do `TCC-003` | Plano aprovado pelo Rafael em 2026-11-30 e aplicado: o `Route` com a viagem, o `ChargerID` `Identifiable`, o token `.chartHeight`, os arquivos reais dos testes, as decisões implícitas (ordem por nome sem posição, `status` nulo com "Range unavailable", nenhuma parada além do destino, proteção de arquivo, uma coluna em AX) no `TCC-003`; a `location` no status, o alcance que acompanha a carga e os arquivos novos do cache no `TCC-001` |
 | Detalhes corrigidos | Categorias do gráfico pela data (únicas); `floor` renomeado para `clampedPercent`; `isRefreshing` por `defer`; a releitura ao trocar de carro fica com o `.task(id:)` da tela, sem `Task` solta; folhas só em `.large` em AX; o rótulo que escondia os marcadores do VoiceOver saiu do `Map`; cache de viagens e do mapa com `.completeFileProtection` |
 | Detalhes mantidos | `privacySensitive` na posição do carro (dado de exemplo); o `Picker` do filtro já é do estilo menu, e o `bin/audit` passa |
 | Teste de interface | `LaunchTests` procurava uma aba "Home" do template; agora confere as cinco abas e passa |
