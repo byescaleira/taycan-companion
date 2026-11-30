@@ -56,6 +56,11 @@ jobs:
       - name: Generate the project
         run: scripts/generate.sh
 
+      - name: Resolve packages
+        run: |
+          xcodebuild -resolvePackageDependencies -workspace TaycanCompanion.xcworkspace \
+            -scheme Production -derivedDataPath "$TAYCANCOMPANION_BUILD_ROOT/Debug"
+
       - name: Build
         run: scripts/build.sh Debug ios
 
@@ -114,6 +119,12 @@ jobs:
             .tools
             .build-ci/UITest/SourcePackages
           key: ui-tools-${{ runner.os }}-${{ hashFiles('scripts/install-*.sh', 'TaycanCompanion.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Generate the project and resolve packages
+        run: |
+          scripts/generate.sh
+          xcodebuild -resolvePackageDependencies -workspace TaycanCompanion.xcworkspace \
+            -scheme Production -derivedDataPath "$TAYCANCOMPANION_BUILD_ROOT/UITest"
 
       - name: UI tests on iPhone
         run: |

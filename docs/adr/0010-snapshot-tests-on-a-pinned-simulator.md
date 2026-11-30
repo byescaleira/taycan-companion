@@ -20,7 +20,7 @@ A constituição pede uma ADR para toda dependência externa nova.
 - **Biblioteca:** [`swift-snapshot-testing`](https://github.com/pointfreeco/swift-snapshot-testing) da Point-Free, a partir da 1.19, que já suporta o Swift Testing e anexa o diff ao resultado.
   - A versão fica fixada no `Package.resolved`.
   - Ela entra só no alvo de teste `TaycanCompanionSnapshotTests`, nunca no app nem nos outros alvos.
-- **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.6 em 2026-11-30), em escala 2x, com `precision` 0,99 e `perceptualPrecision` 0,98.
+- **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.5 em 2026-11-30, com o Xcode 26.6), em escala 2x, com `precision` 0,99 e `perceptualPrecision` 0,98.
   - O CI escolhe esse aparelho pelo nome e pela versão, não "o primeiro iPhone".
   - **As referências são gravadas e comparadas só no CI.** A máquina do Rafael não ganha runtime nem simulador novo: lá a suíte compila e pula (revisão de 2026-11-30, a pedido dele, porque o simulador a mais pesa no processamento).
 - **Fora do aparelho de referência, a suíte é pulada**, com o motivo no resultado.
@@ -40,5 +40,5 @@ A constituição pede uma ADR para toda dependência externa nova.
 ## Alternativas consideradas
 
 - **`ImageRenderer` e comparação própria, sem dependência.** O `ImageRenderer` não desenha `List`, `NavigationStack` e material como a tela real, e o diff, a tolerância e a gravação teriam de ser escritos à mão.
-- **Runtime iOS 26 e simulador de referência na máquina do Rafael.** Era a primeira escolha: a iteração seria mais rápida. Saiu na revisão de 2026-11-30, porque o download e o simulador a mais pesam na máquina, e o Xcode 27 não oferece o iOS 26.6 para download.
+- **Runtime iOS 26 e simulador de referência na máquina do Rafael.** Era a primeira escolha: a iteração seria mais rápida. Saiu na revisão de 2026-11-30, porque o download e o simulador a mais pesam na máquina, e o Xcode 27 não oferece o iOS 26.5 para download.
 - **Aparelho local (iOS 27) como referência e CI pulando a suíte.** Descartada porque o CI deixaria de proteger o PR.

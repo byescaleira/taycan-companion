@@ -48,7 +48,7 @@ Cenários:
 - **Fora do aparelho de referência.**
   - **Given** o `scripts/test.sh` no iPhone Duo com iOS 27 da máquina do Rafael
   - **When** a suíte de snapshot roda
-  - **Then** ela é pulada com o motivo "Snapshots run on the reference simulator: iPhone 17 Pro, iOS 26.6". A máquina do Rafael nunca ganha runtime nem simulador novo para os snapshots.
+  - **Then** ela é pulada com o motivo "Snapshots run on the reference simulator: iPhone 17 Pro, iOS 26.5". A máquina do Rafael nunca ganha runtime nem simulador novo para os snapshots.
   - **Given** o CI com `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` **When** o aparelho não é o de referência **Then** a suíte falha com o mesmo motivo, em vez de pular.
 - **Gravação, pelo CI.**
   - **Given** uma tela mudada de propósito e a branch no GitHub
@@ -584,7 +584,7 @@ classDiagram
   - **Ícone:** sem texto, sem círculo de progresso, sem brasão e sem forma de carro. Uma barra horizontal em `conceptSuccess` sobre grafite.
 - **Máquina do Rafael:** nenhum simulador criado e nenhum runtime baixado nesta fase. Os testes locais usam só o iPhone Duo já instalado.
 - **Valores desta fase:**
-  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.6 do runner do CI, escala 2x, `precision` 0,99 e `perceptualPrecision` 0,98.
+  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.5 do runner do CI, escala 2x, `precision` 0,99 e `perceptualPrecision` 0,98.
   - **Tamanhos:** iPhone em 402 × 874 pt e iPad em 1032 × 1376 pt.
   - **Data dos snapshots:** 30/11/2026 às 10:00 `America/New_York`, com `en_US@measure=metric`.
   - **Referências:** de 44 a 50, até 15 MB.
