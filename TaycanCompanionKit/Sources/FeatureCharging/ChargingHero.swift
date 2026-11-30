@@ -18,7 +18,7 @@ struct ChargingHero: View {
                                 reduceMotion ? .identity : .numericText(value: display.fraction))
                         Text(display.limit)
                             .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.companion)
                     }
                     ProgressBar(value: display.fraction, color: .conceptSuccess)
                         .animation(
@@ -26,13 +26,13 @@ struct ChargingHero: View {
                     VStack(spacing: .space2XS) {
                         Text(display.status)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.companion)
                         Text(display.headline)
                             .font(.rowTitle)
                         if let result = display.result {
                             Text(result)
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.companion)
                         }
                     }
                 }
@@ -44,12 +44,14 @@ struct ChargingHero: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, .spaceL)
         } footer: {
-            VStack(alignment: .leading, spacing: .spaceS) {
-                if let footer = model.footer {
-                    Text(footer)
-                }
-                if let notice = model.activitiesNotice {
-                    Label(notice, systemImage: "rectangle.badge.xmark")
+            if model.footer != nil || model.activitiesNotice != nil {
+                VStack(alignment: .leading, spacing: .spaceS) {
+                    if let footer = model.footer {
+                        Text(footer)
+                    }
+                    if let notice = model.activitiesNotice {
+                        Label(notice, systemImage: "rectangle.badge.xmark")
+                    }
                 }
             }
         }

@@ -38,7 +38,7 @@ private struct AboutHeroSection: View {
                     Text(verbatim: "Taycan Companion Concept").font(.titleLarge)
                     Text("Version \(settings.info.version)")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                         .monospacedDigit()
                 }
             }

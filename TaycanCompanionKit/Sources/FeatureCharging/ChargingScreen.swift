@@ -15,6 +15,7 @@ public struct ChargingScreen: View {
             ChargingContent()
         }
         .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Charging"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu { ChargingTitleMenu() }
         .toolbar { ChargingToolbar() }
         .refreshable { await model.refresh() }

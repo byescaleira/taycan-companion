@@ -30,7 +30,7 @@ struct ChargingRowView: View {
             }
             Spacer(minLength: .spaceS)
             Text(row.value)
-                .foregroundStyle(row.isAvailable ? Color.secondary : Color.conceptWarning)
+                .foregroundStyle(row.isAvailable ? Color.companion : Color.conceptWarning)
         }
         .accessibilityElement(children: .combine)
     }
@@ -55,7 +55,7 @@ struct ChargingScheduleRow: View {
                     }
                     Spacer(minLength: .spaceS)
                     Text(model.scheduleSummary)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                 }
             }
             .tint(.primary)

@@ -30,7 +30,7 @@ public final class TaycanCompanionServices {
                 folders: [
                     ChargingSimulator.applicationSupportFolder,
                     VehicleSnapshotCache.applicationSupportFolder,
-                ], selection: GarageSelectionStore())
+                ], selection: GarageSelectionStore(), defaults: .standard)
         #endif
         let bff = MockBFF(charging: .applicationSupport())
         let client = BFFClient(baseURL: bff.baseURL, session: bff.session())

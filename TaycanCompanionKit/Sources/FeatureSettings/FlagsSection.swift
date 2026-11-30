@@ -24,6 +24,7 @@ struct FlagsSection: View {
                     }
                 } footer: {
                     Text("Flags change only this device. Only shown in development builds.")
+                        .foregroundStyle(.companion)
                 }
             }
         #endif

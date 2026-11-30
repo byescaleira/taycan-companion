@@ -14,6 +14,7 @@ public struct VehicleScreen: View {
             VehicleContent(date: date)
         }
         .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Vehicle"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu { VehicleTitleMenu() }
         .toolbar { VehicleToolbar() }
         .refreshable { await model.refresh() }

@@ -68,7 +68,7 @@ public struct SplashScreen<Footer: View>: View {
                 if let status {
                     Text(status)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                         .contentTransition(.opacity)
                 }
             }

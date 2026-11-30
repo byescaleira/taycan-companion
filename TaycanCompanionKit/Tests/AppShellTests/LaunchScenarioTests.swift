@@ -53,19 +53,24 @@
             let suite = "LaunchScenarioTests.selection.\(UUID().uuidString)"
             let selection = GarageSelectionStore(suiteName: suite)
             selection.selectedID = VehicleID("macan-4-electric")
-            LaunchScenario(defaults: defaults([LaunchScenario.resetKey: true]))
-                .clear(folders: [folder], selection: selection)
+            let store = defaults([
+                LaunchScenario.resetKey: true,
+                LaunchScenario.developerURLKey: "taycancompanion://map",
+            ])
+            LaunchScenario(defaults: store).clear(
+                folders: [folder], selection: selection, defaults: store)
             #expect(!FileManager.default.fileExists(atPath: folder.path()))
             #expect(selection.selectedID == nil)
+            #expect(store.string(forKey: LaunchScenario.developerURLKey) == nil)
         }
 
         @Test func withoutResetNothingIsRemoved() throws {
             let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            LaunchScenario(defaults: defaults([:]))
-                .clear(
-                    folders: [folder], selection: GarageSelectionStore(suiteName: UUID().uuidString)
-                )
+            let store = defaults([:])
+            LaunchScenario(defaults: store).clear(
+                folders: [folder], selection: GarageSelectionStore(suiteName: UUID().uuidString),
+                defaults: store)
             #expect(FileManager.default.fileExists(atPath: folder.path()))
             try? FileManager.default.removeItem(at: folder)
         }

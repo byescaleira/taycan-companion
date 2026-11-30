@@ -52,10 +52,10 @@ private struct GuideCard: View {
                     .allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: .space2XS) {
                     Text(verbatim: guide.title).font(.rowTitle)
-                    Text(verbatim: guide.subtitle).font(.rowDetail).foregroundStyle(.secondary)
+                    Text(verbatim: guide.subtitle).font(.rowDetail).foregroundStyle(.companion)
                     Label("\(guide.minutes) min", systemImage: "clock")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                 }
                 Spacer(minLength: .spaceS)
                 Image(systemName: "chevron.forward")

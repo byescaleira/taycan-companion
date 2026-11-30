@@ -47,7 +47,7 @@ struct ChargerDetail: View {
                             Spacer(minLength: .spaceS)
                             Text(line.value)
                                 .foregroundStyle(
-                                    line.isAvailable ? Color.secondary : Color.conceptWarning)
+                                    line.isAvailable ? Color.companion : Color.conceptWarning)
                         }
                         .accessibilityElement(children: .combine)
                     }

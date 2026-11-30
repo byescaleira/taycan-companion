@@ -77,10 +77,10 @@ private struct ChargerRowView: View {
                     .font(.headline)
                 Text(row.detail)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.companion)
                 Text(row.spots)
                     .font(.footnote)
-                    .foregroundStyle(row.hasSpots ? Color.secondary : Color.conceptWarning)
+                    .foregroundStyle(row.hasSpots ? Color.companion : Color.conceptWarning)
             }
             Spacer(minLength: .spaceS)
             Image(systemName: "chevron.forward")

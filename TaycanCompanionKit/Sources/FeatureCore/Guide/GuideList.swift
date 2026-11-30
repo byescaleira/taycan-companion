@@ -16,7 +16,7 @@ public struct GuideFeature: View {
         VStack(alignment: .leading, spacing: .spaceHairline) {
             Text(title).font(.headline).foregroundStyle(color)
             if let detail {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(.companion)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,7 +60,7 @@ public struct GuideValue: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: .spaceM) {
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(.companion)
             Spacer(minLength: .spaceS)
             Text(value).fontWeight(.semibold).foregroundStyle(color).multilineTextAlignment(
                 .trailing)

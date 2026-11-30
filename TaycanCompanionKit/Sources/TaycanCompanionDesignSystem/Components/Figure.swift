@@ -52,10 +52,10 @@ public struct FigureBlock: View {
 
     public var body: some View {
         VStack(spacing: .space2XS) {
-            Text(caption).font(.subheadline).foregroundStyle(.secondary)
+            Text(caption).font(.subheadline).foregroundStyle(.companion)
             FigureValue(value, numeric: numeric, color: color)
             if let detail {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(.companion)
             }
         }
         .multilineTextAlignment(.center)
