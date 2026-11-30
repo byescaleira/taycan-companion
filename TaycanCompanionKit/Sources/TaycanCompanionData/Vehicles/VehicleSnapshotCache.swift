@@ -69,7 +69,8 @@ public actor VehicleSnapshotCache {
 
     private func write(_ value: some Encodable, to url: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try VehicleJSON.encoder().encode(value).write(to: url, options: .atomic)
+        try VehicleJSON.encoder().encode(value).write(
+            to: url, options: [.atomic, .completeFileProtection])
     }
 
     private func read<Value: Decodable>(_ type: Value.Type, from url: URL) -> Value? {

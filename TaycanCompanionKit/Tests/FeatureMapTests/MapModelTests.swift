@@ -73,11 +73,12 @@ struct MapModelTests {
         #expect(model.banner == "Couldn't load chargers")
     }
 
-    @Test func switchingCarsReadsItsStatus() async throws {
+    @Test func switchingCarsReadsItsStatus() async {
         let model = makeMapModel()
         await model.load()
         model.select(MapFixtures.macanID)
-        try await Task.sleep(for: .milliseconds(50))
+        #expect(model.status == nil)
+        await model.load()
         #expect(model.status?.status.vehicleID == MapFixtures.macanID)
     }
 

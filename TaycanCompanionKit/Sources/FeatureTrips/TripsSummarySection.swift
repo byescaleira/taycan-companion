@@ -65,14 +65,14 @@ struct TripsChartDescriptor: AXChartDescriptorRepresentable {
         let rows = display.rows.reversed().filter { $0.consumption != nil }
         let values = rows.compactMap(\.consumption)
         let xAxis = AXCategoricalDataAxisDescriptor(
-            title: String(appLocalized: "Trip"), categoryOrder: rows.map(\.title))
+            title: String(appLocalized: "Trip"), categoryOrder: rows.map(\.date))
         let yAxis = AXNumericDataAxisDescriptor(
             title: display.unit, range: 0...(values.max() ?? 1), gridlinePositions: []
         ) { value in value.formatted(.number.precision(.fractionLength(1))) }
         let series = AXDataSeriesDescriptor(
             name: String(appLocalized: "Consumption"), isContinuous: false,
             dataPoints: rows.map {
-                AXDataPoint(x: $0.title, y: $0.consumption ?? 0, label: $0.date)
+                AXDataPoint(x: $0.date, y: $0.consumption ?? 0, label: $0.title)
             })
         return AXChartDescriptor(
             title: String(appLocalized: "Consumption"), summary: display.accessibilityLabel,

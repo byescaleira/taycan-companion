@@ -104,7 +104,6 @@ public final class MapModel {
         selectedID = id
         status = nil
         remember(id)
-        Task { await readStatus(for: id) }
     }
 
     public func openReach() {
@@ -120,6 +119,10 @@ public final class MapModel {
         destinationID = nil
     }
 
+    public var filterSubtitle: String {
+        filter == .fastDC ? Self.filterTitle(.fastDC) : ""
+    }
+
     public func showAll() {
         filter = .all
     }
@@ -127,6 +130,7 @@ public final class MapModel {
     private func read() async {
         guard let id = selectedID else { return }
         if map == nil { phase = .loading } else { isRefreshing = true }
+        defer { isRefreshing = false }
         async let statusRead: Void = readStatus(for: id)
         do {
             let result = try await repository.chargerMap()
@@ -143,7 +147,6 @@ public final class MapModel {
             }
         }
         await statusRead
-        isRefreshing = false
     }
 
     private func readStatus(for id: VehicleID) async {

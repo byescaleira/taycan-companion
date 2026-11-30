@@ -50,10 +50,11 @@ public struct ReachabilityEstimate: Hashable, Sendable {
         let arrival = start - total / kmPerPercent
         if arrival >= reservePercent {
             return ReachabilityEstimate(
-                verdict: .reachable, arrivalPercent: floor(arrival), stop: nil)
+                verdict: .reachable, arrivalPercent: clampedPercent(arrival), stop: nil)
         }
         if arrival >= 0 {
-            return ReachabilityEstimate(verdict: .tight, arrivalPercent: floor(arrival), stop: nil)
+            return ReachabilityEstimate(
+                verdict: .tight, arrivalPercent: clampedPercent(arrival), stop: nil)
         }
         return withStop(
             start: start, kmPerPercent: kmPerPercent, total: total, destination: destination,
@@ -91,13 +92,13 @@ public struct ReachabilityEstimate: Hashable, Sendable {
         let minutes = (time.seconds / 60).rounded(.up)
         let stop = ChargeStop(
             charger: charger, distanceFromStart: route.distanceFromStart,
-            arrivalPercent: floor(arrivalAtStop), targetPercent: Int(target),
+            arrivalPercent: clampedPercent(arrivalAtStop), targetPercent: Int(target),
             chargingTime: .seconds(minutes * 60))
         return ReachabilityEstimate(
-            verdict: .stopNeeded, arrivalPercent: floor(target - leg), stop: stop)
+            verdict: .stopNeeded, arrivalPercent: clampedPercent(target - leg), stop: stop)
     }
 
-    private static func floor(_ value: Double) -> Int {
+    private static func clampedPercent(_ value: Double) -> Int {
         Int(min(max(value.rounded(.down), 0), 100))
     }
 }

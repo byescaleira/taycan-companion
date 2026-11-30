@@ -5,6 +5,7 @@ import TaycanCompanionDomain
 
 struct ChargerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let id: ChargerID
 
     var body: some View {
@@ -16,7 +17,7 @@ struct ChargerSheet: View {
                     }
                 }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 }
 

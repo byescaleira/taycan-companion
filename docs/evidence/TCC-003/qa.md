@@ -45,6 +45,7 @@ Roteiros da definição de pronto do [canvas](../../../spdd/prompt/TCC-003-20261
 
 ## Verificação automática
 
-- `scripts/verify.sh --full`: resultado no PR da fase.
+- `scripts/verify.sh --full`: build iOS sem warnings, lint com 0 violações e 298 testes em 13 alvos passando.
+- `scripts/ui-test.sh`: `LaunchTests.testLaunchShowsEveryTabAndOpensSettings` passou, com as cinco abas na tela. O teste antigo procurava uma aba "Home" do template, que não existe desde a fase 1, e falhava antes desta fase; o CI não roda os testes de interface.
 - `bin/audit --base development`: ok.
 - `scripts/lint.sh`: 0 violações.

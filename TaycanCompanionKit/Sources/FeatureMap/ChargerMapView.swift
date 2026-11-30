@@ -43,7 +43,6 @@ struct ChargerMapView: View {
         .mapControls { MapCompass() }
         .onChange(of: model.origin, initial: true) { _, _ in frame() }
         .onChange(of: model.destinationID) { _, _ in frame() }
-        .accessibilityLabel(Text("Map of sample chargers"))
     }
 
     private func frame() {

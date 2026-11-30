@@ -7,16 +7,19 @@ public struct MapScreen: View {
     @Environment(MapModel.self) private var model
     @Environment(TaycanCompanionNavigation.self) private var navigation
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init() {}
 
     public var body: some View {
         @Bindable var model = model
-        MapContent(isWide: sizeClass == .regular)
+        let isWide = sizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
+        MapContent(isWide: isWide)
             .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Map"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarTitleMenu { MapTitleMenu() }
-            .toolbar { MapToolbar(isWide: sizeClass == .regular) }
+            .navigationSubtitle(model.filterSubtitle)
+            .toolbar { MapToolbar(isWide: isWide) }
             .safeAreaInset(edge: .bottom) { ReachButton() }
             .task(id: model.selectedID) { await model.load() }
             .onChange(of: navigation.opensReach, initial: true) { _, opens in
@@ -112,6 +115,8 @@ private struct MapToolbar: ToolbarContent {
                         }
                     }
                 }
+                .badge(model.filter == .fastDC ? 1 : 0)
+                .accessibilityValue(MapModel.filterTitle(model.filter))
                 .tint(Color.conceptPrimary)
             }
         }

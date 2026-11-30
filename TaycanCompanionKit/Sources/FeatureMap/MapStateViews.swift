@@ -6,11 +6,11 @@ struct MapBanner: View {
 
     var body: some View {
         if let banner = model.banner {
-            HStack(spacing: .spaceS) {
-                Image(systemName: model.isOffline ? "wifi.slash" : "exclamationmark.triangle")
-                    .accessibilityHidden(true)
-                Text(banner)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            AdaptiveRow(spacing: .spaceS) {
+                Label(
+                    banner, systemImage: model.isOffline ? "wifi.slash" : "exclamationmark.triangle"
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if model.showsTryAgain {
                     Button("Try Again") { Task { await model.refresh() } }
                         .buttonStyle(.borderless)
