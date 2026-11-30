@@ -12,7 +12,8 @@ enum AuditExceptions {
         let type: XCUIAccessibilityAuditType?
         let reason: String
 
-        @MainActor func covers(_ issue: XCUIAccessibilityAuditIssue, _ element: XCUIElement) -> Bool {
+        @MainActor func covers(_ issue: XCUIAccessibilityAuditIssue, _ element: XCUIElement) -> Bool
+        {
             if let type, type != issue.auditType { return false }
             switch match {
             case .label(let label): return element.label == label
@@ -30,7 +31,9 @@ enum AuditExceptions {
     static let list: [Exception] = [
         Exception(
             match: .elementType(.map), type: nil,
-            reason: "MapKit map: drawn by MapKit, not by the app. The charger list is the accessible alternative."),
+            reason:
+                "MapKit map: drawn by MapKit, not by the app. The charger list is the accessible alternative."
+        ),
         Exception(
             match: .description("MKAttributionLabel"), type: nil,
             reason: "MapKit legal link: drawn and sized by MapKit."),
@@ -44,7 +47,8 @@ enum AuditExceptions {
         Exception(match: .label("Save"), type: .contrast, reason: glass),
         Exception(
             match: .label("Can I make it?"), type: .contrast,
-            reason: "Prominent glass button: white on the primary token, 19:1. Same glass sampling."),
+            reason: "Prominent glass button: white on the primary token, 19:1. Same glass sampling."
+        ),
         Exception(
             match: .label("Charging stop"), type: .contrast,
             reason:
@@ -55,7 +59,8 @@ enum AuditExceptions {
         Exception(match: .label("Save"), type: .dynamicType, reason: barButton),
     ]
 
-    @MainActor static func ignores(_ issue: XCUIAccessibilityAuditIssue, unmapped: String?) -> Bool {
+    @MainActor static func ignores(_ issue: XCUIAccessibilityAuditIssue, unmapped: String?) -> Bool
+    {
         guard let element = issue.element else { return unmapped != nil }
         return list.contains { $0.covers(issue, element) }
     }
@@ -116,7 +121,11 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(schedule.waitForExistence(timeout: 10))
         schedule.tap()
         XCTAssertTrue(app.buttons["Save"].firstMatch.waitForExistence(timeout: 5))
-        try audit(app, unmapped: "The schedule sheet sits over the Charging list; the issue comes from pixels of the list behind the medium sheet.")
+        try audit(
+            app,
+            unmapped:
+                "The schedule sheet sits over the Charging list; the issue comes from pixels of the list behind the medium sheet."
+        )
     }
 
     @MainActor func testTrips() throws {
@@ -133,7 +142,9 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         list.tap()
         XCTAssertTrue(app.element(containing: "Glòries Fast Hub").waitForExistence(timeout: 10))
-        try audit(app, unmapped: "Map tiles under the floating Can I make it? button and the toolbar glass.")
+        try audit(
+            app,
+            unmapped: "Map tiles under the floating Can I make it? button and the toolbar glass.")
     }
 
     @MainActor func testChargerSheet() throws {
@@ -168,6 +179,7 @@ final class AccessibilityAuditTests: XCTestCase {
     @MainActor func testSettings() throws {
         let app = launched()
         XCTAssertTrue(app.openSettings())
-        try audit(app, unmapped: "Theme previews: decorative drawings of the app, hidden from VoiceOver.")
+        try audit(
+            app, unmapped: "Theme previews: decorative drawings of the app, hidden from VoiceOver.")
     }
 }
