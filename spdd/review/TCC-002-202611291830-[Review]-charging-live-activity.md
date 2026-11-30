@@ -74,7 +74,7 @@ Painel da mesma rodada:
 | Interface, deveria: tela bloqueada lado a lado em tamanhos de acessibilidade | Corrigido: o topo e o rodapé empilham com `dynamicTypeSize.isAccessibilitySize` |
 | Interface, detalhe: botão lido como "Stop" | Corrigido: lido como "Stop charging" |
 | Detalhes restantes: `try? Activity.request` sem sinal, corpo do mock sem limite, `stop.fill` no widget, ramo tvOS do `ProgressBar` | Mantidos; registrados aqui |
-| Sincronia (`TCC-002` e `TCC-001`) e `isDynamicIslandLimitedInWidth` | Plano de `spdd-sync` e `spdd-prompt-update` aguardando o ok do Rafael (parada 3), antes do merge |
+| Sincronia (`TCC-002` e `TCC-001`) e `isDynamicIslandLimitedInWidth` | Plano aprovado pelo Rafael em 2026-11-30 e aplicado: `spdd-sync` do `TCC-002` (Entities, Approach do Stop e da reconciliação, Structure, Operations 4, 6 a 9, Norms e o valor do Macan nos Safeguards), `spdd-prompt-update` da ilha e do desbloqueio do Stop em Requirements, e `spdd-sync` do `TCC-001` (`BFFClient`, `chargingEndsAt`, cache da carga) |
 | Prova visual da atividade | Pede o acesso de toque ao iPhone Duo no painel do simulador ou o iPhone |
 
 Re-revisão: a dimensão `code` volta sobre o delta das correções; a `spec` volta depois da sincronia do canvas.

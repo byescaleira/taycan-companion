@@ -86,7 +86,7 @@ Definição de pronto:
 - **Charging, desconectado: conteúdo e vazio.**
   - **Given** o Macan 4 Electric com 18% e o carregador "Unplugged"
   - **When** a aba abre
-  - **Then** a tela mostra o `MissingDataView` "Plug in to charge", com o texto "The Macan 4 Electric is at 18%. Plug it in, or choose a charger in Settings › Demo.", e nenhum botão de carga.
+  - **Then** a tela mostra o `ContentUnavailableView` "Plug in to charge", com o texto "The Macan 4 Electric is at 18%. Plug it in, or choose a charger in Settings › Demo.", e nenhum botão de carga.
   - Um `start` desconectado recebe 409 `not_plugged_in`.
 - **Charging, desconectado: erro.**
   - **Given** o cenário "Server error" e nenhuma leitura salva
@@ -158,8 +158,8 @@ Definição de pronto:
     - a expandida mostra "78%", o tempo restante, a barra por tempo e "Stop";
     - o `keylineTint` é `conceptSuccess`;
     - qualquer toque abre a aba "Charging".
-  - Com `isDynamicIslandLimitedInWidth` (SDK 27, atrás de `#if compiler(>=6.4)`), a compacta mostra só o símbolo e o %.
-- **Given** a atividade na tela bloqueada **When** a pessoa toca "Stop" na atividade ou na ilha expandida **Then** o `StopChargingIntent` roda no processo do app, para a carga pelo mesmo repositório, e a atividade encerra com "Charging stopped".
+  - A compacta já mostra só o símbolo e o %, então a largura limitada não pede outra forma.
+- **Given** a atividade na tela bloqueada **When** a pessoa toca "Stop" na atividade ou na ilha expandida **Then** o iPhone pede o desbloqueio, o `StopChargingIntent` roda no processo do app, para a carga pelo mesmo repositório, e a atividade encerra com "Charging stopped".
 - **Given** a carga chega ao limite com o app aberto **When** a leitura mostra "completed" **Then** a atividade é atualizada para "Charged to 80%" e encerra com a política padrão do sistema.
 - **Given** uma atividade cuja sessão não está mais carregando (o app foi encerrado no meio da carga) **When** o app abre **Then** a atividade é encerrada na reconciliação da abertura, e nunca fica uma atividade de carga que já terminou.
 - **Given** uma atividade com `updatedAt` 10:05 **When** chega uma leitura com `updatedAt` 10:04 **Then** o `ChargingActivityPlan` mantém a atividade, e ela nunca volta a um estado mais velho.
@@ -205,7 +205,7 @@ classDiagram
     ChargingPhase phase
     StateOfCharge charge
     ChargeLimit limit
-    ChargerKind charger
+    ChargerKind? charger
     Double? powerKW
     Double? energyAddedKWh
     Date? startedAt
@@ -265,7 +265,7 @@ classDiagram
     VehicleID vehicleID
     String displayName
   }
-  class ChargingActivityState {
+  class ChargingActivitySnapshot {
     Int percent
     Int limitPercent
     Double? powerKW
@@ -291,16 +291,23 @@ classDiagram
   ChargingSession --> ChargerKind
   ChargingSettings --> DepartureSchedule
   ChargingRepository ..> ChargingReading
-  ChargingActivityAttributes --> ChargingActivityState
-  ChargingActivityPlan ..> ChargingActivityState
+  ChargingActivityAttributes --> ChargingActivitySnapshot
+  ChargingActivityPlan ..> ChargingActivitySnapshot
   ChargingCurve ..> ChargingEstimate
 ```
 
-- Todas as entidades novas são `struct` ou `enum` `Sendable`, `Hashable` e `Codable` no `TaycanCompanionDomain`, em `Charging/`.
+- Todas as entidades novas são `struct` ou `enum` `Sendable` e `Hashable` no `TaycanCompanionDomain`, em `Charging/`.
+  - São `Codable` só as que viajam ou ficam salvas como estão: `ChargingPhase`, `ChargerKind`, `ChargeLimit`, `DepartureSchedule`, `ChargingSettings`, `ChargingSpeed` e `ChargingActivitySnapshot`.
+  - `ChargingSession` e `ChargingReading` não são `Codable`: os DTOs do `TaycanCompanionData` fazem esse papel no fio e no cache.
+- `ChargingSession.charger` é opcional: `nil` quando o BFF manda um carregador desconhecido.
 - `ChargeLimit` recorta para 50 a 100 e arredonda para o múltiplo de 5 mais próximo.
 - `DepartureSchedule` guarda só a hora do dia; a próxima ocorrência é calculada com o relógio e o calendário injetados.
 - `ChargingCurve` e `ChargingEstimate` são funções puras.
-- `ChargingActivityAttributes` e `ChargingActivityState` (o `ContentState`) ficam atrás de `#if canImport(ActivityKit)`, com as datas em segundos Unix (`Double`) e convertidas só na exibição.
+- `ChargingActivitySnapshot` é o `ContentState` (`typealias`) do `ChargingActivityAttributes`:
+  - fica fora do `#if`, para o plano ser testado em qualquer plataforma;
+  - guarda as datas em segundos Unix (`Double`), convertidas só na exibição (`startDate`, `endDate`, `updateDate`).
+- Só o `ChargingActivityAttributes` fica atrás de `#if canImport(ActivityKit)`.
+- `Date.roundedUpToMinute(calendar:)` arredonda a hora prevista para cima ao minuto, a mesma regra da duração, no app e na extensão.
 - `VehicleStatus` ganha `chargingEndsAt` opcional, que é aditivo: a fixture e o DTO da fase 1 continuam válidos sem o campo.
 - `TaycanCompanionError` ganha:
   - `notPluggedIn`, para o 409 `not_plugged_in`, com "Plug in the car to start charging.";
@@ -329,8 +336,10 @@ classDiagram
      - a Vehicle ganha só a linha "Charging · full at …", que abre a aba por `openURL`, porque as features não se importam;
      - descartada uma seção dentro da Vehicle (porta veto na análise, mantida pelo Rafael).
    - **Parar sem confirmação:** parar se desfaz com "Start charging". A regra de confirmação do `ux.md` §2.5 é para o que destrói dado. Descartado o alerta sugerido pelo `ux-designer`.
-   - **"Stop" na atividade e na ilha:** um `StopChargingIntent` (`LiveActivityIntent`) no domínio, atrás de `#if canImport(ActivityKit)`.
-     - Ele chama um `ChargingCommands` registrado pelo `AppShell` na abertura do app: um `Mutex` com um fechamento `@Sendable`.
+   - **"Stop" na atividade e na ilha:** um `StopChargingIntent` (`LiveActivityIntent`) em `TaycanCompanion/Shared`, pasta compilada no app e na extensão.
+     - Fica fora do pacote porque o App Intents precisa achar o tipo no binário do app e no da extensão.
+     - Tem `authenticationPolicy = .requiresAuthentication`: parar pela tela bloqueada pede o desbloqueio.
+     - Ele chama um `ChargingCommands` registrado pelo `AppShell` na abertura do app: um `Mutex` com um fechamento `@Sendable`. Sem registro, lança `.unexpected`.
      - O `LiveActivityIntent` roda no processo do app, então a extensão compila o tipo, mas nunca executa o comando.
    - **Barra por tempo:** um `init(start:end:color:)` no `ProgressBar` do design system, sobre `ProgressView(timerInterval:countsDown: false)` em estilo linear.
      - É a única barra que anda sozinha sem atualização.
@@ -354,16 +363,16 @@ classDiagram
    - **Controles da demo:**
      - carregador por carro ("Unplugged", "Home (11 kW)", "Fast charger");
      - velocidade ("Real time" e "Fast", 60×);
-     - em Ajustes › Demo, espelhados em `DemoCharger` e `DemoSpeed` na `FeatureSettings`, para ela não importar o Mock.
+     - em Ajustes › Demo, espelhados em `DemoCharger`, `DemoSpeed` e `DemoVehicle` (o carro e o carregador dele) na `FeatureSettings`, para ela não importar o Mock.
      - O padrão segue as fixtures: o Taycan em casa e o Macan desconectado.
      - Na velocidade "Fast", toda duração da simulação e da estimativa é dividida por 60, e as horas mostradas seguem o relógio real.
    - **Releitura a cada 10 s:**
      - uma `Task` do `.task(id:)` da tela, só com a aba visível e o carro carregando ou programado a menos de 10 min do início;
      - cancelada ao sair da aba ou ir para o fundo (`scenePhase`).
    - **Plano da atividade no domínio:**
-     - `ChargingActivityPlan.next(current:reading:)` devolve `keep`, `start`, `update` ou `end`;
+     - `ChargingActivityPlan.next(current:reading:)` devolve `keep`, `start`, `update` ou `end`, com a hora tirada da própria leitura (`readAt`);
      - nunca volta a um `updatedAt` mais velho;
-     - termina em `completed`, `interrupted`, `idle` ou quando o carro deixa de carregar;
+     - termina em `completed`, `interrupted`, `idle` e `scheduled`, ou seja, quando o carro deixa de carregar;
      - o adaptador `ActivityKitChargingActivities` só executa o plano, atrás do protocolo `ChargingActivityTracking` (`@MainActor`).
    - **Formatos:**
      - durações por `Duration.UnitsFormatStyle` com horas e minutos, largura `.abbreviated` e arredondamento para cima ao minuto ("11 min", "5 hr, 22 min" em `en_US`), e "Less than a minute" abaixo de 60 s;
@@ -389,7 +398,7 @@ classDiagram
      - Outro erro só não mostra a atividade.
    - `CancellationError` nunca vira erro visível. Nenhum erro usa alerta.
 4. **Riscos:**
-   - **Atividade órfã:** reconciliação na abertura do app e `staleDate`.
+   - **Atividade órfã:** reconciliação na abertura do app e `staleDate`. A reconciliação só mantém a atividade de um carro com leitura nova (`isFromCache` falso) carregando; uma leitura do cache offline nunca a mantém, e a próxima leitura da aba a recria se o carro ainda carregar.
    - **`LiveActivityIntent` com o app fechado:** o sistema abre o processo; o `AppShell` registra o `ChargingCommands` antes de qualquer cena.
    - **XcodeGen com extensão e pacote local no runner com Xcode 26.6:** a primeira operação que toca o `project.yml` compila no CI do PR antes das telas.
    - **API só do SDK 27:** fica atrás de `#if compiler(>=6.4)`.
@@ -406,17 +415,17 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
 
 | Target | Muda | Depende de |
 | --- | --- | --- |
-| `TaycanCompanionDomain` | Ganha `Charging/` (`ChargingSession`, `ChargingPhase`, `ChargeLimit`, `ChargerKind`, `DepartureSchedule`, `ChargingSettings`, `ChargingReading`, `ChargingRepository`, `ChargingCurve`, `ChargingEstimate`, `ChargingSpeed`) e `Charging/Activity/` (`ChargingActivityAttributes`, `ChargingActivityPlan`, `StopChargingIntent`, `ChargingCommands`); `VehicleStatus.chargingEndsAt`; casos novos no `TaycanCompanionError` | nada |
-| `TaycanCompanionData` | Ganha `Network/BFFClient` (saído do `HTTPVehicleRepository`), `Charging/` (`HTTPChargingRepository`, `ChargingSessionDTO`, `ChargingSettingsDTO`); `VehicleStatusDTO` com `charging_ends_at`; `VehicleSnapshotCache` com a sessão da carga | Domain |
-| `TaycanCompanionMock` | Ganha `ChargingSimulator` (`actor`, estado salvo); `MockBFF` com as rotas de carga, `POST` e `PUT`, `setCharger(_:for:)` e `speed`; o status sai da simulação | Domain |
+| `TaycanCompanionDomain` | Ganha `Charging/` (`ChargingSession`, `ChargingPhase`, `ChargeLimit`, `ChargerKind`, `DepartureSchedule`, `ChargingSettings`, `ChargingReading`, `ChargingRepository`, `ChargingCurve`, `ChargingEstimate` com `Date.roundedUpToMinute`, `ChargingSpeed`) e `Charging/Activity/` (`ChargingActivityAttributes`, `ChargingActivityPlan` com o `ChargingActivitySnapshot`, `ChargingCommands`); `VehicleStatus.chargingEndsAt`; casos novos no `TaycanCompanionError` | nada |
+| `TaycanCompanionData` | Ganha `Network/BFFClient` (saído do `HTTPVehicleRepository`), `Charging/` (`HTTPChargingRepository`, `ChargingSessionDTO` com o `ChargingSettingsDTO` no mesmo arquivo); `VehicleStatusDTO` com `charging_ends_at`; `VehicleSnapshotCache` com a sessão da carga (`charging-<id>.json`, pelo prefixo do arquivo) | Domain |
+| `TaycanCompanionMock` | Ganha `ChargingSimulator` (`actor`, estado salvo) e `ChargingSimulator+Seed` (o estado inicial das fixtures); `MockBFF` e `MockBFF+Charging` com as rotas de carga, `POST` e `PUT`, `setCharger(_:for:)` e `speed`; o status sai da simulação | Domain |
 | `TaycanCompanionDesignSystem` | `ProgressBar.init(start:end:color:)` (barra por tempo) | nada |
 | `FeatureCore` | `AppSection.charging` (`bolt.car`), na ordem `vehicle`, `charging`, `settings` | Domain, DesignSystem, Resource |
-| `FeatureCharging` (novo) | `ChargingModel`, `ChargingModel+Text`, `ChargingModel+Schedule`, `ChargingActivityTracking`, `ActivityKitChargingActivities`, `ChargingScreen`, `ChargingHero`, `ChargingDetailsSection`, `ChargingScheduleRow`, `ChargingScheduleSheet`, `ChargingNotice` | Domain, DesignSystem, FeatureCore |
+| `FeatureCharging` (novo) | `ChargingModel`, `ChargingModel+Text`, `ChargingModel+Schedule`, `ChargingActivityTracking`, `ActivityKitChargingActivities`, `ChargingScreen`, `ChargingHero` (com o aviso das atividades), `ChargingDetailsSection` (com o `ChargingScheduleRow`), `ChargingScheduleSheet`, `ChargingStateViews` (`ChargingErrorView` e `ChargingUnpluggedView`) | Domain, DesignSystem, FeatureCore |
 | `FeatureVehicle` | `VehicleModel+Text` com a linha de carga; `VehicleScreen` com a linha que abre `taycancompanion://charging` | Domain, DesignSystem, FeatureCore |
-| `FeatureSettings` | `DemoCharger`, `DemoSpeed`, `DemoSection` com os carregadores por carro e a velocidade; `SettingsModel` com `demoVehicles`, `onChargerChange` e `onSpeedChange` | Domain, DesignSystem, Resource, FeatureCore |
+| `FeatureSettings` | `DemoCharging` (`DemoCharger`, `DemoSpeed`, `DemoVehicle`), `DemoSection` com os carregadores por carro e a velocidade; `SettingsModel+Demo` com `loadDemo(speed:vehicles:)`, `setSpeed(_:)` e `setCharger(_:for:)`; `SettingsModel` com `demoVehicles`, `onChargerChange` e `onSpeedChange` | Domain, DesignSystem, Resource, FeatureCore |
 | `AppShell` | `TaycanCompanionServices` com o `ChargingSimulator`, `charging` (`HTTPChargingRepository`) e `activities`; registro do `ChargingCommands`; reconciliação das atividades na abertura; `SectionScreen` com o `ChargingModel`; `DeepLink` com `charging` | todas as features, Data, Mock |
-| App `TaycanCompanion` | `INFOPLIST_KEY_NSSupportsLiveActivities` `YES`; embute a extensão; `TaycanCompanionApp` liga os Ajustes da demo | `TaycanCompanionKit` |
-| `TaycanCompanionWidgets` (novo, extensão) | `TaycanCompanionWidgetsBundle`, `ChargingLiveActivity` (configuração e ilha), `ChargingLockScreenView`, `ChargingIslandViews`, `Info.plist`, `Localizable.xcstrings` | `TaycanCompanionWidgetKit` |
+| App `TaycanCompanion` | `INFOPLIST_KEY_NSSupportsLiveActivities` `YES`; embute a extensão; `TaycanCompanionApp` liga os Ajustes da demo; `Shared/StopChargingIntent`, compilado também na extensão | `TaycanCompanionKit` |
+| `TaycanCompanionWidgets` (novo, extensão) | `TaycanCompanionWidgetsBundle`, `ChargingLiveActivity` (configuração e ilha), `ChargingActivityViews` (`ChargingLockScreenView` e as peças da ilha), `Info.plist`, `Localizable.xcstrings`; compila também `TaycanCompanion/Shared` | `TaycanCompanionWidgetKit` |
 
 Árvore de arquivos criados e alterados:
 
@@ -425,21 +434,22 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
   - `.byescaleira-sdd.json` com o catálogo da extensão;
   - `.swiftlint.yml` só se a extensão pedir uma pasta nova no lint.
 - `TaycanCompanionKit/Package.swift`: target `FeatureCharging`, test target `FeatureChargingTests`, `FeatureCharging` no `AppShell`.
-- `TaycanCompanionDomain/Charging/`: os tipos de Entities; `Activity/` com os da atividade e o `StopChargingIntent`.
-- `TaycanCompanionData/Network/BFFClient.swift`; `TaycanCompanionData/Charging/`: `HTTPChargingRepository`, `ChargingSessionDTO`, `ChargingSettingsDTO`.
-- `TaycanCompanionMock/`: `ChargingSimulator`, `MockBFF` (rotas de carga), `MockBFF+Charging` se o arquivo passar de 400 linhas.
+- `TaycanCompanionDomain/Charging/`: os tipos de Entities; `Activity/` com os da atividade.
+- `TaycanCompanion/Shared/StopChargingIntent.swift`, fonte do app e da extensão no `project.yml`.
+- `TaycanCompanionData/Network/BFFClient.swift`; `TaycanCompanionData/Charging/`: `HTTPChargingRepository`, `ChargingSessionDTO` (com o `ChargingSettingsDTO`).
+- `TaycanCompanionMock/`: `ChargingSimulator`, `ChargingSimulator+Seed` (pelo `type_body_length` do SwiftLint), `MockBFF`, `MockBFF+Charging` (as rotas de carga).
 - `TaycanCompanionDesignSystem/Components/ProgressBar.swift`.
 - `FeatureCharging/`: os arquivos da tabela.
 - `FeatureVehicle/`: `VehicleModel+Text`, `VehicleScreen` ou `VehicleDetailsSection`.
-- `FeatureSettings/`: `DemoCharger`, `DemoSpeed`, `DemoSection`, `SettingsModel`.
+- `FeatureSettings/`: `DemoCharging`, `DemoSection`, `SettingsModel`, `SettingsModel+Demo`.
 - `AppShell/`: `TaycanCompanionServices`, `SectionScreen`, `DeepLink`, `TaycanCompanionWindow`.
 - `TaycanCompanion/TaycanCompanionWidgets/`: os arquivos da extensão.
 - **Testes:**
-  - `TaycanCompanionDomainTests`: `ChargeLimitTests`, `ChargingCurveTests`, `ChargingEstimateTests`, `DepartureScheduleTests`, `ChargingActivityPlanTests`;
+  - `TaycanCompanionDomainTests`: `ChargeLimitTests`, `ChargingCurveTests`, `ChargingEstimateTests`, `DepartureScheduleTests`, `ChargingActivityPlanTests`, `ChargingErrorTests`;
   - `TaycanCompanionMockTests`: `ChargingSimulatorTests`, `MockBFFChargingRoutesTests`;
   - `TaycanCompanionDataTests`: `BFFClientTests`, `HTTPChargingRepositoryTests`;
-  - `FeatureChargingTests` (alvo novo): `ChargingModelTests`, `ChargingModelTextTests`, `ChargingModelScheduleTests`;
-  - `FeatureVehicleTests`: `VehicleModelTextTests`;
+  - `FeatureChargingTests` (alvo novo): `ChargingModelTests`, `ChargingModelTextTests`, `ChargingModelScheduleTests`, `ChargingFixtures`;
+  - `FeatureVehicleTests`: `VehicleChargingLineTests`;
   - `FeatureSettingsTests`: `DemoSectionTests`;
   - `AppShellTests`: `DeepLinkTests`.
 - **Documentos:**
@@ -506,7 +516,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - `snapshot(for:at:)`, que calcula a carga pela `ChargingCurve`, passa a `completed` no limite e a `charging` quando a programação chega à hora de início;
      - `start(_:at:)`, que lança `notPluggedIn` ou `atLimit`;
      - `stop(_:at:)`;
-     - `save(_:for:)`, que lança `invalidLimit`;
+     - `save(limitPercent:departure:for:at:)`, que lança `invalidLimit` (recebe o inteiro cru, para o 422 do limite fora da faixa);
      - `setCharger(_:for:at:)`, que interrompe uma carga ao desconectar;
      - `speed`.
    - O estado inicial vem das fixtures: o Taycan com 78% em `homeAC` e o Macan com 18% em `unplugged`, os dois com o limite de 80% e sem programação.
@@ -544,16 +554,16 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
 6. **Domínio da atividade:**
    - atrás de `#if canImport(ActivityKit)`:
      - `ChargingActivityAttributes: ActivityAttributes`, com `vehicleID` e `displayName`;
-     - `ContentState`, com `percent`, `limitPercent`, `powerKW?`, `startedAt`, `endsAt` e `updatedAt` em segundos Unix, e `phase`;
-     - `ChargingActivityAttributes.ContentState.init(reading:now:)`.
+     - `typealias ContentState = ChargingActivitySnapshot`.
    - Sem `#if`:
-     - `ChargingActivityPlan.next(current: ContentState?, reading: ChargingReading, now: Date) -> ChargingActivityPlan`:
+     - `ChargingActivitySnapshot` (`Codable`), com `percent`, `limitPercent`, `powerKW?`, `startedAt`, `endsAt` e `updatedAt` em segundos Unix, e `phase`; `init(reading:)` toma `readAt` como `updatedAt` e como início e fim quando faltam;
+     - `ChargingActivityPlan.next(current: ChargingActivitySnapshot?, reading: ChargingReading) -> ChargingActivityPlan`:
        - `start` quando não há atividade e a sessão carrega;
        - `update` quando muda e o `updatedAt` novo é maior ou igual;
        - `keep` quando o `updatedAt` é mais velho ou nada mudou;
-       - `end` em `completed`, `interrupted` e `idle`;
-     - `ChargingCommands`, um registro `Sendable` em `Mutex` com `stop: @Sendable (VehicleID) async throws -> Void`.
-   - `StopChargingIntent: LiveActivityIntent`, com o parâmetro `vehicleID` e o título "Stop Charging", que chama o `ChargingCommands`.
+       - `end` em `completed`, `interrupted`, `idle` e `scheduled`;
+     - `ChargingCommands`, um registro `Sendable` em `Mutex` com `stop: @Sendable (VehicleID) async throws -> Void`, `shared`, e `.unexpected` quando nada foi registrado.
+   - `StopChargingIntent: LiveActivityIntent` em `TaycanCompanion/Shared`, com o parâmetro `vehicleID`, o título "Stop Charging", `isDiscoverable` falso e `authenticationPolicy = .requiresAuthentication`, que chama o `ChargingCommands.shared`.
    - Testes de cada caminho do plano, da conversão para segundos Unix e do registro de comandos.
 
    Depende de: 1. Verificação: `scripts/test.sh --affected`.
@@ -564,11 +574,15 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - dependência do produto `TaycanCompanionWidgetKit`;
      - `SWIFT_DEFAULT_ACTOR_ISOLATION` `nonisolated`, `ENABLE_DEBUG_DYLIB` `NO`;
      - o app depende da extensão com `embed: true`;
-     - `INFOPLIST_KEY_NSSupportsLiveActivities` `YES` no app.
+     - `INFOPLIST_KEY_NSSupportsLiveActivities` `YES` no app;
+     - `TaycanCompanion/Shared` como fonte do app e da extensão.
    - Na extensão:
      - `TaycanCompanionWidgetsBundle` com o `ChargingLiveActivity` (`ActivityConfiguration(for: ChargingActivityAttributes.self)`);
-     - `ChargingLockScreenView`: nome, %, a barra por tempo, "Full at …", `Text(timerInterval:)`, `Button(intent: StopChargingIntent)`; `isStale` atenua e mostra "No update since …"; "—" sem número;
-     - `ChargingIslandViews`: compacta, mínima e expandida como em Requirements, com `keylineTint(.conceptSuccess)`, `widgetURL(taycancompanion://charging)` e o `#if compiler(>=6.4)` do `isDynamicIslandLimitedInWidth`;
+     - `ChargingActivityViews`:
+       - `ChargingLockScreenView`: nome, %, a barra por tempo, "Full at …", `Text(timerInterval:)`, `Button(intent: StopChargingIntent)` lido como "Stop charging"; `isStale` atenua com `.opacityStrong` e mostra "No update since …"; "—" sem número; o topo e o rodapé empilham com `dynamicTypeSize.isAccessibilitySize`;
+       - fora de `charging`, o tempo restante dá lugar a "Charged to N%" só em `completed` e a "Charging stopped" em `idle`, `scheduled` e `interrupted`, e o rodapé mostra "Limit N%";
+       - as peças da ilha (%, tempo restante, potência, barra e "Stop");
+     - `ChargingLiveActivity`: compacta, mínima e expandida como em Requirements, com `keylineTint(.conceptSuccess)` e `widgetURL(taycancompanion://charging)`;
      - `Localizable.xcstrings` com as chaves da extensão e as do domínio que ela mostra.
    - Cores só por token `concept*`; cada arquivo com até 400 linhas.
 
@@ -579,19 +593,21 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
      - ações: `load()`, `refresh()`, `start()`, `stop()`, `save(_ settings:)`, `removeSchedule()`, `poll()`;
      - `poll()` relê a cada 10 s enquanto carrega e para ao cancelar;
      - todo erro de comando relê a sessão;
+     - `isSending` volta a falso por `defer` no fim de todo comando, e `select(_:)` o zera ao trocar de carro;
      - cada leitura passa pelo `ChargingActivityPlan` e pelo `ChargingActivityTracking`;
      - relógio, calendário e velocidade injetáveis.
    - `ChargingModel+Text`: os textos do herói, do resultado, das linhas, dos avisos e do rótulo do VoiceOver, e os formatos de Approach.
    - `ChargingModel+Schedule`: o rascunho da folha, a estimativa ao vivo e o aviso "Can't reach …".
-   - `ChargingActivityTracking` (`@MainActor` protocol: `areActivitiesEnabled`, `current(for:)`, `apply(_:attributes:state:)`, `reconcile(active:)`) e `ActivityKitChargingActivities`:
+   - `ChargingActivityTracking` (`@MainActor` protocol: `areActivitiesEnabled`, `current(for:) -> ChargingActivitySnapshot?`, `apply(_:attributes:state:)`, `reconcile(keeping:)`) e `ActivityKitChargingActivities`:
      - `Activity.request` com `pushType: nil`;
      - `update` com `staleDate` de 10 min;
      - `end` com o conteúdo final e `.default`;
-     - erros engolidos, porque nunca impedem a carga.
+     - erros engolidos, porque nunca impedem a carga;
+     - as chamadas ao `Activity` passam por funções `static` `nonisolated`, para nunca enviar uma `Activity` (não `Sendable`) entre isolamentos.
    - Views:
      - `ChargingScreen` (`AdaptiveList`, o mesmo `toolbarTitleMenu` dos carros, `refreshable`, `.task(id: selectedID)` com o `poll`);
-     - `ChargingHero`, `ChargingDetailsSection`, `ChargingScheduleRow`, `ChargingScheduleSheet` (`DatePicker` de hora e `Stepper` do limite) e `ChargingNotice`;
-     - o `MissingDataView` do desconectado e o erro de tela da Vehicle reaproveitado pelo padrão.
+     - `ChargingHero` (com o aviso das atividades), `ChargingDetailsSection` (com o `ChargingScheduleRow`) e `ChargingScheduleSheet` (`DatePicker` de hora e `Stepper` do limite);
+     - `ChargingStateViews`: o `ContentUnavailableView` do desconectado (o template não tem `MissingDataView`) e o do erro de tela, no padrão da Vehicle.
    - Testes do model com repositório e controle de atividades falsos, cobrindo cada linha não visual de Requirements:
      - textos e formatos en-US e de-DE;
      - comando com erro e releitura;
@@ -613,10 +629,11 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
    - `TaycanCompanionServices`:
      - cria o `ChargingSimulator` (Application Support), entrega-o ao `MockBFF`, cria o `HTTPChargingRepository` sobre o `BFFClient` e o `ActivityKitChargingActivities`;
      - registra o `ChargingCommands.stop` na abertura;
-     - reconcilia as atividades com as sessões.
+     - reconcilia as atividades com as sessões, mantendo só as de leitura nova que carrega;
+     - `setSpeed`, `setCharger` e `demoState()` para os Ajustes da demo.
    - `VehicleModel+Text` e a view da Vehicle com a linha "Charging · full at …" a partir de `chargingEndsAt`, abrindo `taycancompanion://charging`.
-   - `DemoCharger` e `DemoSpeed`; `DemoSection` com "Taycan 4S charger", "Macan 4 Electric charger", "Speed" e o rodapé novo.
-   - `SettingsModel` com `demoVehicles`, `onChargerChange` e `onSpeedChange`, ligados no `TaycanCompanionApp` ao `MockBFF`.
+   - `DemoCharger`, `DemoSpeed` e `DemoVehicle`; `DemoSection` com "Taycan 4S charger", "Macan 4 Electric charger", "Speed" e o rodapé novo.
+   - `SettingsModel` com `demoVehicles`, `onChargerChange` e `onSpeedChange`, e `SettingsModel+Demo` com `loadDemo`, `setSpeed` e `setCharger`, ligados no `TaycanCompanionApp` ao `TaycanCompanionServices`.
    - Testes de `DeepLink`, `DemoSection`, do texto da linha da Vehicle e da ordem do `AppSection`.
 
    Depende de: 7, 8. Verificação: `scripts/verify.sh --quick`.
@@ -659,6 +676,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
 - **Constituição, regra 4, e `code-style.md`:**
   - zero comentários e zero warnings no Swift 6 com concorrência estrita, no app, no pacote e na extensão;
   - nenhum `@unchecked Sendable`, `nonisolated(unsafe)` ou `@preconcurrency` novo (o do ADR 0007 continua o único);
+  - o `StopChargingIntent` é o único Swift novo fora do pacote além da extensão, porque o App Intents o exige nos dois binários;
   - nada de `DispatchQueue`, `Timer` nem `Task.detached`;
   - a releitura é uma `Task` com `Task.sleep(for:)` cancelada pela tela;
   - tokens do design system em vez de números soltos.
@@ -733,7 +751,7 @@ Targets (regra: features não se importam; só o `AppShell`, o app, o `TaycanCom
     - DC na potência DC máxima até 50%, em linha até 30% dela em 80% e até 10% dela em 100%.
   - **Tempos:**
     - Taycan DC de 10% a 80% entre 15 e 20 min (Porsche: 18 min);
-    - Macan DC de 10% a 80% entre 18 e 22 min (o número da Porsche conferido na geração e registrado aqui por `spdd-sync`).
+    - Macan DC de 10% a 80% entre 18 e 22 min (Porsche: 21 min; a curva da demo dá cerca de 19 min).
   - **Folga e arredondamento:**
     - 15 min de folga na programação;
     - durações arredondadas para cima ao minuto;
