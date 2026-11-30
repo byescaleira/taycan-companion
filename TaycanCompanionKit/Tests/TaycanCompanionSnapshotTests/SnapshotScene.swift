@@ -9,6 +9,7 @@ import SnapshotTesting
 import SwiftUI
 import Synchronization
 import TaycanCompanionData
+import TaycanCompanionDesignSystem
 import TaycanCompanionDomain
 import TaycanCompanionMock
 import Testing
@@ -109,7 +110,9 @@ final class SnapshotScene {
     }
 
     func settingsModel() -> SettingsModel {
-        SettingsModel(defaults: defaults)
+        SettingsModel(
+            defaults: defaults,
+            info: AppInfo(info: ["CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"]))
     }
 
     func goOffline() { bff.scenario = .offline }
@@ -130,6 +133,7 @@ final class SnapshotScene {
         .environment(\.calendar, Self.calendar)
         .environment(\.dynamicTypeSize, variant.dynamicTypeSize)
         .environment(\.colorScheme, variant.colorScheme)
+        .environment(\.flatControls, true)
         .transaction { $0.disablesAnimations = true }
         let controller = UIHostingController(rootView: root)
         controller.overrideUserInterfaceStyle = variant.style
@@ -140,10 +144,25 @@ final class SnapshotScene {
 @MainActor
 func assertScreen<Content: View>(
     _ content: Content, in scene: SnapshotScene, variants: [SnapshotVariant] = [.light],
-    screenDate: Date = SnapshotScene.screen, isSheet: Bool = false, wait: TimeInterval = 0.4,
+    screenDate: Date = SnapshotScene.screen, isSheet: Bool = false, wait: TimeInterval = 1.3,
     fileID: StaticString = #fileID, filePath: StaticString = #filePath,
     testName: String = #function, line: UInt = #line, column: UInt = #column
 ) {
+    if let folder = SnapshotDevice.previewFolder {
+        for variant in variants {
+            let controller = scene.host(
+                content, variant: variant, screenDate: screenDate, isSheet: isSheet)
+            let result = verifySnapshot(
+                of: controller,
+                as: wait > 0 ? .wait(for: wait, on: variant.strategy) : variant.strategy,
+                named: variant.name, record: .all,
+                snapshotDirectory:
+                    "\(folder)/\(fileID.description.split(separator: "/").last ?? "")",
+                fileID: fileID, file: filePath, testName: testName, line: line, column: column)
+            print("SNAPSHOT-PREVIEW \(folder) \(result ?? "ok")")
+        }
+        return
+    }
     guard SnapshotDevice.isReference else {
         if SnapshotDevice.isRequired {
             Issue.record(Comment(rawValue: SnapshotDevice.reason))
@@ -153,10 +172,9 @@ func assertScreen<Content: View>(
     for variant in variants {
         let controller = scene.host(
             content, variant: variant, screenDate: screenDate, isSheet: isSheet)
-        let image = Snapshotting<UIViewController, UIImage>.image(
-            on: variant.config, precision: 0.99, perceptualPrecision: 0.98)
         assertSnapshot(
-            of: controller, as: wait > 0 ? .wait(for: wait, on: image) : image,
+            of: controller,
+            as: wait > 0 ? .wait(for: wait, on: variant.strategy) : variant.strategy,
             named: variant.name, fileID: fileID, file: filePath, testName: testName, line: line,
             column: column)
     }

@@ -29,18 +29,24 @@ struct SnapshotVariant: Sendable {
 
     var colorScheme: ColorScheme { style == .dark ? .dark : .light }
 
-    @MainActor var config: ViewImageConfig {
-        let isPad = idiom == .pad
-        let traits = UITraitCollection { traits in
+    @MainActor var traits: UITraitCollection {
+        UITraitCollection { traits in
             traits.displayScale = 2
             traits.userInterfaceStyle = style
             traits.preferredContentSizeCategory = category
             traits.userInterfaceIdiom = idiom
-            traits.horizontalSizeClass = isPad ? .regular : .compact
+            traits.horizontalSizeClass = idiom == .pad ? .regular : .compact
             traits.verticalSizeClass = .regular
         }
+    }
+
+    @MainActor var strategy: Snapshotting<UIViewController, UIImage> {
+        .image(on: config, precision: 0.99, perceptualPrecision: 0.98)
+    }
+
+    @MainActor var config: ViewImageConfig {
         let safeArea =
-            isPad
+            idiom == .pad
             ? UIEdgeInsets(top: 24, left: 0, bottom: 20, right: 0)
             : UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0)
         return ViewImageConfig(safeArea: safeArea, size: size, traits: traits)

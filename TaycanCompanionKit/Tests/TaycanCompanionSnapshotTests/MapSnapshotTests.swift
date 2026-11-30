@@ -53,7 +53,8 @@ struct MapSnapshotTests {
     @Test func mapChargerSheet() async {
         let scene = SnapshotScene()
         assertScreen(
-            ChargerSheet(id: ChargerID("diagonal")).environment(await listed(scene)), in: scene,
+            ChargerSheet(id: ChargerID("diagonal-mar-fast")).environment(await listed(scene)),
+            in: scene,
             variants: [.light, .ax3], isSheet: true)
     }
 

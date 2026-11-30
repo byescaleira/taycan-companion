@@ -17,5 +17,12 @@ enum SnapshotDevice {
         ProcessInfo.processInfo.environment["TAYCANCOMPANION_SNAPSHOTS"] == "required"
     }
 
-    static var shouldRun: Bool { isReference || isRequired }
+    static var previewFolder: String? {
+        guard ProcessInfo.processInfo.environment["TAYCANCOMPANION_SNAPSHOTS"] == "preview" else {
+            return nil
+        }
+        return URL.temporaryDirectory.appending(path: "snapshot-preview").path()
+    }
+
+    static var shouldRun: Bool { isReference || isRequired || previewFolder != nil }
 }

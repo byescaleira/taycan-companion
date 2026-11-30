@@ -25,6 +25,8 @@ A constituição pede uma ADR para toda dependência externa nova.
   - **As referências são gravadas e comparadas só no CI.** A máquina do Rafael não ganha runtime nem simulador novo: lá a suíte compila e pula (revisão de 2026-11-30, a pedido dele, porque o simulador a mais pesa no processamento).
 - **Fora do aparelho de referência, a suíte é pulada**, com o motivo no resultado.
   - No CI, a variável `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` faz a suíte falhar em vez de pular, para o CI nunca passar sem comparar.
+- **Vidro desenhado chapado nos snapshots:** a captura de um teste de pacote (sem app hospedeiro) não desenha o Liquid Glass, e os botões e superfícies de vidro saem pretos. O design system lê o valor de ambiente `flatControls` (padrão `false`), e só a cena de snapshot o liga: o botão principal vira uma cápsula no token primário, e as superfícies, um fundo sólido. O vidro real fica coberto pelos testes de interface e pelas capturas da vitrine.
+- **Prévia local:** com `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=preview`, a suíte desenha as imagens no simulador já ligado (o iPhone Duo) numa pasta temporária, sem comparar, para conferir uma tela antes de gravar pelo CI.
 - **Gravar é sempre de propósito:** a `workflow_dispatch` do CI com `record_snapshots: true` sobe as referências como artefato, e `scripts/snapshot.sh --download <run-id>` as traz para o repositório. O commit que regrava diz qual tela mudou.
 
 ## Consequências

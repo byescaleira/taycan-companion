@@ -313,6 +313,7 @@ classDiagram
   - Ele só existe em `#if DEBUG`.
   - Os valores válidos são os `rawValue` de `NetworkScenario` e `ChargingSpeed`.
 - **`ReleaseNote.firstVersion`:** passa de 3 para 6 notas.
+- **`flatControls`** (design system, chave de ambiente, padrão `false`): com ela ligada, `prominentButton()` desenha uma cápsula no token primário e `surface`/`clearSurface` um fundo sólido. Só a cena de snapshot a liga, porque a captura sem app hospedeiro não desenha o vidro (ADR 0010).
 - **Tipos só de teste:**
   - `SnapshotScene`, `SnapshotVariant` e `SnapshotDevice` vivem no alvo de snapshot;
   - `SnapshotClock` é a data mutável, atrás de um `Mutex`, que o `MockBFF` lê e o teste avança;
@@ -337,6 +338,8 @@ classDiagram
      - viagens vazias;
      - só carregadores AC, para o filtro vazio.
 2. **Determinismo por construção, sem peso local:**
+   - o vidro sai chapado nos snapshots (`flatControls`), a versão do app é fixa (`1.0.0 (1)`) e a espera é de 1,3 s, para a barra do herói terminar de encher;
+   - o modo `preview` (`TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=preview`) desenha as imagens no Duo numa pasta temporária, sem comparar;
    - relógio, fuso (`NSTimeZone.default` no início de cada suíte) e locale fixos;
    - latência zero;
    - pastas temporárias por teste;
@@ -378,6 +381,7 @@ classDiagram
   - a dependência `swift-snapshot-testing` `from: "1.19.0"`;
   - o alvo de teste `TaycanCompanionSnapshotTests`, que depende de `FeatureCore`, `FeatureVehicle`, `FeatureCharging`, `FeatureTrips`, `FeatureMap`, `FeatureSettings`, `TaycanCompanionData`, `TaycanCompanionMock`, `TaycanCompanionDomain` e `SnapshotTesting`.
 - **`TaycanCompanion.xcworkspace/xcshareddata/swiftpm/Package.resolved`:** fixa a versão.
+- **`TaycanCompanionDesignSystem/Modifiers/ProminentButton.swift` e `Surface.swift`:** a chave `flatControls` e o estilo chapado.
 - **`TaycanCompanionKit/Sources/FeatureCore/Components/ScreenTimeline.swift`:** a `ScreenClock` (chave de ambiente `screenDate`) e a `ScreenTimeline`.
 - **`FeatureVehicle/VehicleScreen.swift` e `FeatureCharging/ChargingScreen.swift`:** trocam o `TimelineView` pela `ScreenTimeline`.
 - **`AppShell/LaunchScenario.swift` (novo, `#if DEBUG`) e `AppShell/TaycanCompanionServices.swift`:** aplicam o cenário no `init`.
@@ -578,6 +582,7 @@ classDiagram
     - nenhum argumento de teste muda o que a pessoa vê sem ele.
   - **Snapshots:**
     - nunca dependem da hora real, da rede, do MapKit nem de animação;
+    - `flatControls` nunca é ligado fora da cena de snapshot;
     - no CI, nunca passam sem comparar: fora do aparelho de referência, falham.
   - **Auditoria:** nenhuma categoria é desligada em bloco, e cada exceção tem elemento e motivo.
   - **Comportamento:** o app não muda de comportamento nesta fase, salvo as correções de acessibilidade e o conteúdo do "What's New". Todo snapshot regravado por correção é citado no PR.
