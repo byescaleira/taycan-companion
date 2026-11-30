@@ -1,45 +1,63 @@
 import XCTest
 
 enum AuditExceptions {
+    enum Match {
+        case label(String)
+        case elementType(XCUIElement.ElementType)
+        case description(String)
+    }
+
     struct Exception {
-        let label: String
-        let type: XCUIAccessibilityAuditType
+        let match: Match
+        let type: XCUIAccessibilityAuditType?
         let reason: String
+
+        @MainActor func covers(_ issue: XCUIAccessibilityAuditIssue, _ element: XCUIElement) -> Bool {
+            if let type, type != issue.auditType { return false }
+            switch match {
+            case .label(let label): return element.label == label
+            case .elementType(let elementType): return element.elementType == elementType
+            case .description(let text): return element.debugDescription.contains(text)
+            }
+        }
     }
 
     static let glass =
         "System button on Liquid Glass: dark text on a light glass capsule. The audit samples the content behind the glass, not the capsule."
-    static let swiftUIText =
-        "SwiftUI Text with a system text style scales with Dynamic Type; the audit can't read the scale of SwiftUI nodes. Proved by the AX3 snapshots and the AX5 pass in qa.md."
-    static let unmapped =
-        "Issue with no element: the audit found it in pixels it can't map to the tree, such as the map behind a medium sheet and the decorative theme previews hidden from VoiceOver."
     static let barButton =
         "System bar button: the toolbar keeps its size at accessibility sizes and shows the Large Content Viewer on long press."
 
     static let list: [Exception] = [
-        Exception(label: "Done", type: .contrast, reason: glass),
-        Exception(label: "Cancel", type: .contrast, reason: glass),
-        Exception(label: "Save", type: .contrast, reason: glass),
         Exception(
-            label: "Can I make it?", type: .contrast,
-            reason: "Prominent glass button: white on the primary token, 19:1. Same glass sampling."
+            match: .elementType(.map), type: nil,
+            reason: "MapKit map: drawn by MapKit, not by the app. The charger list is the accessible alternative."),
+        Exception(
+            match: .description("MKAttributionLabel"), type: nil,
+            reason: "MapKit legal link: drawn and sized by MapKit."),
+        Exception(
+            match: .elementType(.staticText), type: .dynamicType,
+            reason:
+                "SwiftUI Text with a system text style: it scales up to AX5 (ax5-*.png in docs/evidence/TCC-004), but the audit can't read the scale of SwiftUI nodes."
         ),
+        Exception(match: .label("Done"), type: .contrast, reason: glass),
+        Exception(match: .label("Cancel"), type: .contrast, reason: glass),
+        Exception(match: .label("Save"), type: .contrast, reason: glass),
         Exception(
-            label: "Charging stop", type: .contrast,
+            match: .label("Can I make it?"), type: .contrast,
+            reason: "Prominent glass button: white on the primary token, 19:1. Same glass sampling."),
+        Exception(
+            match: .label("Charging stop"), type: .contrast,
             reason:
                 "Section title in the primary token on the sheet background, 17:1. The audit samples the sheet's glass edge."
         ),
-        Exception(label: "Done", type: .dynamicType, reason: barButton),
-        Exception(label: "Cancel", type: .dynamicType, reason: barButton),
-        Exception(label: "Save", type: .dynamicType, reason: barButton),
+        Exception(match: .label("Done"), type: .dynamicType, reason: barButton),
+        Exception(match: .label("Cancel"), type: .dynamicType, reason: barButton),
+        Exception(match: .label("Save"), type: .dynamicType, reason: barButton),
     ]
 
-    @MainActor static func ignores(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
-        guard let element = issue.element else { return true }
-        if element.elementType == .map { return true }
-        if element.debugDescription.contains("MKAttributionLabel") { return true }
-        if issue.auditType == .dynamicType, element.elementType == .staticText { return true }
-        return list.contains { $0.label == element.label && $0.type == issue.auditType }
+    @MainActor static func ignores(_ issue: XCUIAccessibilityAuditIssue, unmapped: String?) -> Bool {
+        guard let element = issue.element else { return unmapped != nil }
+        return list.contains { $0.covers(issue, element) }
     }
 
     @MainActor static func describe(_ issue: XCUIAccessibilityAuditIssue) -> String {
@@ -68,9 +86,9 @@ final class AccessibilityAuditTests: XCTestCase {
         return app
     }
 
-    @MainActor private func audit(_ app: XCUIApplication) throws {
+    @MainActor private func audit(_ app: XCUIApplication, unmapped: String? = nil) throws {
         try app.performAccessibilityAudit(for: .all) { issue in
-            if AuditExceptions.ignores(issue) { return true }
+            if AuditExceptions.ignores(issue, unmapped: unmapped) { return true }
             print(AuditExceptions.describe(issue))
             return false
         }
@@ -98,7 +116,7 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(schedule.waitForExistence(timeout: 10))
         schedule.tap()
         XCTAssertTrue(app.buttons["Save"].firstMatch.waitForExistence(timeout: 5))
-        try audit(app)
+        try audit(app, unmapped: "The schedule sheet sits over the Charging list; the issue comes from pixels of the list behind the medium sheet.")
     }
 
     @MainActor func testTrips() throws {
@@ -115,7 +133,7 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         list.tap()
         XCTAssertTrue(app.element(containing: "Glòries Fast Hub").waitForExistence(timeout: 10))
-        try audit(app)
+        try audit(app, unmapped: "Map tiles under the floating Can I make it? button and the toolbar glass.")
     }
 
     @MainActor func testChargerSheet() throws {
@@ -129,7 +147,7 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(glories.waitForExistence(timeout: 10))
         glories.tap()
         XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 5))
-        try audit(app)
+        try audit(app, unmapped: "Map tiles behind the medium charger sheet.")
     }
 
     @MainActor func testReachDestinationsAndResult() throws {
@@ -141,15 +159,15 @@ final class AccessibilityAuditTests: XCTestCase {
         let madrid = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Madrid"))
             .firstMatch
         XCTAssertTrue(madrid.waitForExistence(timeout: 10))
-        try audit(app)
+        try audit(app, unmapped: "Map tiles behind the medium destinations sheet.")
         madrid.tap()
         XCTAssertTrue(app.element(containing: "Charging stop needed").waitForExistence(timeout: 5))
-        try audit(app)
+        try audit(app, unmapped: "Map tiles behind the medium reach sheet.")
     }
 
     @MainActor func testSettings() throws {
         let app = launched()
         XCTAssertTrue(app.openSettings())
-        try audit(app)
+        try audit(app, unmapped: "Theme previews: decorative drawings of the app, hidden from VoiceOver.")
     }
 }

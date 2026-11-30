@@ -14,7 +14,7 @@ O que o Taycan Companion Concept entrega até a 1.0 da demo, em quatro fases. O 
 - **Carro e bateria (fase 1):** a tela Vehicle com carga, alcance, estado e detalhes do Taycan 4S e do Macan 4 Electric, com os estados de carregamento, dado velho, erro e offline.
 - **Carga (fase 2):** iniciar e parar, programar (hora de saída e limite de carga), tempo até cheio por uma curva de carga simples, e a Live Activity com a Dynamic Island.
 - **Viagens e carregadores (fase 3):** viagens recentes com consumo, carregadores próximos no mapa (MapKit) e "dá para chegar?" com o alcance atual; dados de exemplo ou API pública, decidido na análise da fase 3.
-- **Qualidade e vitrine (fase 4):** testes de snapshot e de interface no CI, auditoria de acessibilidade das telas, Fastlane se a análise justificar, capturas no README e a versão `1.0.0` na `main`.
+- **Qualidade e vitrine (fase 4):** testes de snapshot e de interface no CI, auditoria de acessibilidade das telas com as correções, ícone próprio, capturas no README e a versão `1.0.0` na `main`. Sem Fastlane ([ADR 0011](adr/0011-no-fastlane-in-the-demo.md)).
 
 ## Fases
 
@@ -24,7 +24,7 @@ O que o Taycan Companion Concept entrega até a 1.0 da demo, em quatro fases. O 
 | 1 | Fundação e estado do carro: XcodeGen, GitHub Actions, template aparado, design system inspirado no PDS, BFF simulado com cache, tela Vehicle e troca de carro, README | XcodeGen, GitHub Actions, Swift 6 estrito, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (fase de fundação) | `TCC-001` | entregue ([PR #1](https://github.com/byescaleira/taycan-companion/pull/1)) |
 | 2 | Carga: iniciar e parar, programar, tempo até cheio, Live Activity e Dynamic Island | ActivityKit, WidgetKit (extensão no `project.yml`), App Intents | M | `TCC-002` | entregue ([PR #2](https://github.com/byescaleira/taycan-companion/pull/2)) |
 | 3 | Viagens e carregadores: viagens recentes, mapa de carregadores, alcance até o destino | MapKit, Swift Charts, fixtures no BFF (sem Core Location, ADR 0009) | M | `TCC-003` | entregue ([PR #3](https://github.com/byescaleira/taycan-companion/pull/3)) |
-| 4 | Qualidade e vitrine: snapshot e UI tests no CI, acessibilidade, capturas, `1.0.0` | Swift Testing, XCUITest, snapshot (dependência por ADR), Fastlane (a decidir) | M | `TCC-004` | a fazer |
+| 4 | Qualidade e vitrine: snapshot e UI tests no CI, acessibilidade, ícone, capturas, `1.0.0` | Swift Testing, XCUITest, swift-snapshot-testing (ADR 0010), sem Fastlane (ADR 0011) | M | `TCC-004` | entregue (PR da fase) |
 
 Cada fase começa por uma análise nova, só depois da anterior mergeada na `development` pelo PR e com o ok do Rafael.
 

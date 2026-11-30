@@ -75,7 +75,11 @@ jobs:
         env:
           TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS: required
           TEST_RUNNER_SNAPSHOT_TESTING_RECORD: all
-        run: scripts/test.sh TaycanCompanionSnapshotTests || true
+        run: |
+          scripts/test.sh TaycanCompanionSnapshotTests || true
+          count="$(find TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/__Snapshots__ -name '*.png' -newer TaycanCompanionKit/Package.swift | wc -l)"
+          echo "Recorded $count references"
+          test "$count" -gt 0
 
       - name: Upload snapshot references
         if: ${{ inputs.record_snapshots }}

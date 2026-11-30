@@ -27,8 +27,11 @@ for manifest in source.rglob("manifest.json"):
             name = attachment.get("suggestedHumanReadableName", "")
             if not name.startswith("showcase-"):
                 continue
-            stem = name.removeprefix("showcase-").split("_")[0]
-            shutil.copyfile(manifest.parent / attachment["exportedFileName"], target / f"{stem}.png")
+            stem = pathlib.PurePath(name.removeprefix("showcase-").split("_")[0]).name
+            exported = pathlib.PurePath(attachment.get("exportedFileName", "")).name
+            if not stem or not exported or stem.startswith("."):
+                continue
+            shutil.copyfile(manifest.parent / exported, target / f"{stem}.png")
             print(f"{stem}.png")
             copied += 1
 if copied == 0:

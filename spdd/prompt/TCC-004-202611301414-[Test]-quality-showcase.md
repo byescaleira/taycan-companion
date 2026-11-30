@@ -15,7 +15,8 @@ Esta fase fecha a 1.0 da demo:
 - o **ícone próprio**;
 - o **"What's New"** da `1.0.0`;
 - as **capturas no README** e a seção de testes;
-- o **`CHANGELOG.md`** da `1.0.0`;
+- o **`CHANGELOG.md`** com as entradas da `1.0.0` em `Unreleased`, datadas só com a tag;
+- as **correções que a auditoria achou**, listadas em Approach.
 - a decisão **sem Fastlane**, escrita (ADR 0011).
 
 Fica de fora desta fase:
@@ -97,7 +98,7 @@ Cenários:
 - **Cenário de teste.**
   - **Given** um build Debug aberto com `-taycancompanion.test.reset YES`
   - **When** o app começa
-  - **Then** ele apaga a simulação da carga, o cache e o carro escolhido antes da primeira leitura, e abre como na primeira vez.
+  - **Then** ele apaga a simulação da carga, o cache, o carro escolhido e o link de depuração salvo (`taycancompanion.developer.openURL`) antes da primeira leitura, e abre como na primeira vez.
   - **Given** `-taycancompanion.test.network offline` (também `normal`, `slow` e `serverError`) **When** o app começa **Then** o BFF usa esse modo desde a primeira leitura.
   - **Given** `-taycancompanion.test.speed fast` **When** o app começa **Then** a carga simulada usa a velocidade rápida.
   - **Given** um valor desconhecido **When** o app começa **Then** ele é ignorado e vale o padrão.
@@ -130,7 +131,12 @@ Cenários:
   - **Given** cada aba no estado de conteúdo, e as folhas Schedule, carregador, destinos e resultado
   - **When** o teste chama `performAccessibilityAudit()` com todas as categorias
   - **Then** nenhum problema sobra.
-  - As exceções ficam numa lista no próprio teste, cada uma com o elemento, a categoria e o motivo. Exemplo: o `Map` do MapKit, que o app não desenha.
+  - As exceções ficam numa lista no próprio teste (`AuditExceptions.list`), cada uma com o elemento (rótulo, tipo ou classe), a categoria (ou todas, só para o mapa do MapKit e o link legal dele) e o motivo:
+    - o `Map` e o `MKAttributionLabel`, que o MapKit desenha;
+    - os botões de vidro "Done", "Cancel", "Save" e "Can I make it?", e o título "Charging stop", em contraste, porque a auditoria mede o fundo atrás do vidro;
+    - os botões da barra em Dynamic Type, que usam o Large Content Viewer;
+    - o `staticText` em Dynamic Type, porque a auditoria não lê a escala dos nós do SwiftUI, com a prova das capturas AX5.
+  - Achados sem elemento só são aceitos nos testes em que a causa foi vista, com o motivo daquele teste: o mapa atrás de uma folha média ou da lista, a lista atrás da folha Schedule e as prévias de tema escondidas do VoiceOver.
   - Se um problema real aparecer (contraste, alvo menor que 44 pt, texto cortado, elemento sem rótulo), ele é corrigido no código da tela, e o snapshot daquela tela é regravado no mesmo commit.
 - **Capturas da vitrine, pelo CI.**
   - **Given** o job "UI tests (iOS)" do CI
@@ -235,8 +241,7 @@ Feita no iPhone Duo já instalado, reservado pelo `scripts/simulator.sh`, sem cr
 - **CHANGELOG.**
   - **Given** o `CHANGELOG.md`
   - **When** a fase fecha
-  - **Then** o conteúdo de `Unreleased` vira `## [1.0.0] - 2026-11-30`, com o que esta fase acrescenta;
-  - `Unreleased` fica vazio;
+  - **Then** `Unreleased` traz o que esta fase acrescenta e muda, com a nota de que a `1.0.0` sai dali com o ok da tag (constituição, regra 13);
   - `MARKETING_VERSION` continua `1.0.0` em todos os alvos.
 - **Documentos.**
   - `docs/architecture.md` e `docs/validation.md` descrevem os alvos de teste novos e os comandos.
@@ -323,7 +328,7 @@ classDiagram
 
 ## Approach
 
-1. **Snapshots num alvo próprio, com dependência só de teste** (ADR [0010](../../docs/adr/0010-snapshot-tests-on-a-pinned-simulator.md), Proposto).
+1. **Snapshots num alvo próprio, com dependência só de teste** (ADR [0010](../../docs/adr/0010-snapshot-tests-on-a-pinned-simulator.md), Aceito com o ok do canvas).
    - `TaycanCompanionSnapshotTests` depende das features, do `AppShell` (para nada além de tipos públicos), do `TaycanCompanionMock` e do `SnapshotTesting`.
    - Usa `@testable import` só para as views internas das folhas (`ChargerSheet`, `ReachSheet`, `ChargingScheduleSheet`).
    - As referências são gravadas e comparadas só no CI, no aparelho de referência do runner (plano B do ADR 0010, revisado a pedido do Rafael: nada de runtime ou simulador novo na máquina dele). Localmente, a suíte compila e pula.
@@ -359,7 +364,13 @@ classDiagram
    - As capturas usam `XCUIScreen.main.screenshot()` com `lifetime = .keepAlways`. O modo escuro vem de `XCUIDevice.shared.appearance`, sem gancho no app.
 5. **Auditoria** com `performAccessibilityAudit(for: .all)` e um filtro de exceções nomeadas.
    - Cada exceção cita o elemento e o motivo.
-   - Problema real é corrigido na tela, não filtrado.
+   - Problema real é corrigido na tela, não filtrado. Correções que a auditoria e a passada pediram nesta fase:
+     - **título em linha** na Vehicle, Charging e Trips: com o título grande, o menu de carro não era um botão nem para o VoiceOver;
+     - **token `companion`** (contraste médio, 5,0:1 no claro e 6,3:1 no escuro) no lugar do `.secondary` do sistema (cerca de 4,4:1) nos textos secundários e nos rodapés das listas e dos Ajustes;
+     - **fundo do `Chip`** de 20% para 12% (`Chip.backgroundOpacity`), para o texto passar de 4,5:1, com teste em `ConceptColorTests`;
+     - **`IconRow`** empilha o valor sob o título nos tamanhos de acessibilidade, e os rótulos de tema não cortam em uma linha;
+     - **`AdaptiveList`** monta as seções por `ForEach(sections:)` e não cria cabeçalho nem rodapé vazio; o herói da Charging só tem rodapé quando há texto;
+     - **`reset`** também apaga o link de depuração salvo, que fazia o app abrir no Map.
 6. **CI em dois jobs paralelos** no mesmo workflow.
    - O repositório é público, sem custo de minutos de macOS.
    - O job atual pina o aparelho de referência e exige os snapshots. O job novo roda os testes de interface.
@@ -370,7 +381,7 @@ classDiagram
      - [Icon Composer](https://developer.apple.com/icon-composer/) e "Create icons with Icon Composer" ([WWDC25, sessão 361](https://developer.apple.com/videos/play/wwdc2025/361)): SVG em tela cheia, propriedades de vidro por grupo, variações claro, escuro e tingido.
    - A ideia (uma barra de carga horizontal com um corte de raio) repete a linguagem das barras do app e respeita a regra "nunca anéis".
    - Nada lembra o brasão, a silhueta ou o nome da Porsche (ADR 0002).
-8. **Sem Fastlane** (ADR [0011](../../docs/adr/0011-no-fastlane-in-the-demo.md), Proposto, decidido pelo Rafael na análise). As capturas da vitrine saem do teste de interface e do `scripts/screenshots.sh`.
+8. **Sem Fastlane** (ADR [0011](../../docs/adr/0011-no-fastlane-in-the-demo.md), Aceito, decidido pelo Rafael na análise). As capturas da vitrine saem do teste de interface e do `scripts/screenshots.sh`.
 9. **Decisões reversíveis da análise, registradas aqui:**
    - variações em claro, escuro e AX3 só no conteúdo;
    - capturas em inglês;
@@ -387,7 +398,7 @@ classDiagram
 - **`FeatureVehicle/VehicleScreen.swift` e `FeatureCharging/ChargingScreen.swift`:** trocam o `TimelineView` pela `ScreenTimeline`.
 - **`AppShell/LaunchScenario.swift` (novo, `#if DEBUG`) e `AppShell/TaycanCompanionServices.swift`:** aplicam o cenário no `init`.
 - **`FeatureSettings/ReleaseNote.swift`:** as seis notas.
-- **Correções da auditoria:** nos arquivos de tela que ela apontar, sem tela nova.
+- **Correções da auditoria:** `VehicleScreen`, `ChargingScreen` e `TripsScreen` (título), as telas com texto secundário (`.companion`), `Chip.swift`, `IconRow.swift`, `AdaptiveList.swift`, `ChargingHero.swift`, os rodapés dos Ajustes e `ConceptColorTests.swift`, sem tela nova.
 - **`TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/`:**
   - `SnapshotScene.swift`, `SnapshotVariant.swift`, `SnapshotDevice.swift` e `SnapshotStubs.swift`;
   - `VehicleSnapshotTests.swift`, `ChargingSnapshotTests.swift`, `TripsSnapshotTests.swift`, `MapSnapshotTests.swift` e `SettingsSnapshotTests.swift`;
@@ -500,8 +511,8 @@ classDiagram
 
    Verificação: `scripts/ui-test.sh` no iPhone Duo já instalado, verde, e o job de UI do CI no iPhone 17 Pro, verde.
 9. **Auditoria de acessibilidade e correções.** Depende de 8, 6 e 7.
-   - `AccessibilityAuditTests`: um teste por aba e um por folha, cada um chamando `try app.performAccessibilityAudit(for: .all) { issue in AuditExceptions.ignores(issue) }`.
-   - `AuditExceptions` lista elemento, categoria e motivo.
+   - `AccessibilityAuditTests`: um teste por aba e um por folha, cada um chamando `performAccessibilityAudit(for: .all)` com `AuditExceptions.ignores(issue, unmapped:)`.
+   - `AuditExceptions.list` lista elemento, categoria e motivo. O `unmapped` traz o motivo dos achados sem elemento, só nos testes em que a causa foi vista.
    - Corrigir os problemas reais na tela, regravar pelo CI os snapshots afetados e registrar cada achado e a correção em `docs/evidence/TCC-004/qa.md`.
 
    Verificação: `scripts/ui-test.sh -only-testing:TaycanCompanionUITests/AccessibilityAuditTests` verde no Duo, e no CI.
@@ -529,7 +540,7 @@ classDiagram
 12. **Vitrine, documentos e 1.0.0.** Depende de 4, 8 e 11.
     - **Capturas:** `ShowcaseCaptureTests` rodado no job de UI do CI e `scripts/screenshots.sh <run-id>`, que grava as oito capturas em `docs/screenshots/`.
     - **README:** a galeria, "How it is tested", as linhas Testing e CI/CD (com o porquê do Fastlane e o link do ADR 0011) e o status.
-    - **CHANGELOG:** `## [1.0.0] - 2026-11-30`, com `Unreleased` vazio.
+    - **CHANGELOG:** as entradas em `Unreleased`, com a nota da tag.
     - **Documentos:**
       - `docs/architecture.md` e `docs/validation.md`;
       - `docs/roadmap.md` com a fase 4 entregue no fechamento;
@@ -585,8 +596,8 @@ classDiagram
     - nunca dependem da hora real, da rede, do MapKit nem de animação;
     - `flatControls` nunca é ligado fora da cena de snapshot;
     - no CI, nunca passam sem comparar: fora do aparelho de referência, falham.
-  - **Auditoria:** nenhuma categoria é desligada em bloco, e cada exceção tem elemento e motivo.
-  - **Comportamento:** o app não muda de comportamento nesta fase, salvo as correções de acessibilidade e o conteúdo do "What's New". Todo snapshot regravado por correção é citado no PR.
+  - **Auditoria:** nenhuma categoria é desligada em bloco para todos os elementos; cada exceção nomeia o elemento (rótulo, tipo ou classe) e o motivo, e o achado sem elemento só passa nos testes com o motivo daquele teste.
+  - **Comportamento:** o app não muda de comportamento nesta fase, salvo as correções de acessibilidade listadas em Approach e o conteúdo do "What's New". Todo snapshot regravado por correção é citado no PR.
   - **Ícone:** sem texto, sem círculo de progresso, sem brasão e sem forma de carro. Uma barra horizontal em `conceptSuccess` sobre grafite.
 - **Máquina do Rafael:** nenhum simulador criado e nenhum runtime baixado nesta fase. Os testes locais usam só o iPhone Duo já instalado.
 - **Valores desta fase:**
@@ -595,7 +606,7 @@ classDiagram
   - **Data dos snapshots:** 30/11/2026 às 10:00 `America/New_York`, com `en_US@measure=metric`.
   - **Referências:** 43, até 15 MB.
   - **Capturas da vitrine:** 8, em `docs/screenshots/`.
-  - **Esperas:** cada passo de interface até 10 s. O job `ui` até 30 min, e o job atual continua abaixo de 15 min no build.
+  - **Esperas:** cada passo de interface até 10 s. O job `ui` até 30 min; o job atual mantém o limite de 45 min do workflow, com o build abaixo de 15 min.
   - **"What's New":** 6 notas na `1.0.0`, com 5 no herói.
 - **Fora do escopo:**
   - **QUEBRA nenhuma:** não há versão publicada antes da `1.0.0`.

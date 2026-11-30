@@ -5,10 +5,6 @@ final class ShowcaseCaptureTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor private var device: String {
-        XCUIApplication().windowWidth < 700 ? "iphone" : "ipad"
-    }
-
     @MainActor private func capture(_ name: String) {
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "showcase-\(name)"
@@ -20,6 +16,7 @@ final class ShowcaseCaptureTests: XCTestCase {
         -> XCUIApplication
     {
         XCUIDevice.shared.appearance = appearance
+        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
         let app = XCUIApplication.taycanCompanion()
         app.launch()
         XCTAssertTrue(app.waitForSections())
@@ -57,7 +54,6 @@ final class ShowcaseCaptureTests: XCTestCase {
         app.open("Vehicle")
         XCTAssertTrue(app.staticTexts["78%"].waitForExistence(timeout: 10))
         capture("iphone-vehicle-dark")
-        XCUIDevice.shared.appearance = .light
     }
 
     @MainActor func testPadSideBySide() throws {
