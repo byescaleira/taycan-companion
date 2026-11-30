@@ -85,3 +85,19 @@ Cumprido. A fase não trouxe:
 | Detalhes corrigidos | Categorias do gráfico pela data (únicas); `floor` renomeado para `clampedPercent`; `isRefreshing` por `defer`; a releitura ao trocar de carro fica com o `.task(id:)` da tela, sem `Task` solta; folhas só em `.large` em AX; o rótulo que escondia os marcadores do VoiceOver saiu do `Map`; cache de viagens e do mapa com `.completeFileProtection` |
 | Detalhes mantidos | `privacySensitive` na posição do carro (dado de exemplo); o `Picker` do filtro já é do estilo menu, e o `bin/audit` passa |
 | Teste de interface | `LaunchTests` procurava uma aba "Home" do template; agora confere as cinco abas e passa |
+
+## Re-revisão (2026-11-30)
+
+- **Escopo:** `07df779..36226f3`, só o crítico e o delta.
+- **Veredito:** **Ready to Merge** (0 críticos, 0 importantes).
+- **Crítico, sincronia do `TCC-001`:** resolvido.
+  - A `VehicleLocation` está em Entities.
+  - A `location` e o alcance pela carga estão na Operação 6.
+  - A `location` opcional e os arquivos novos do cache estão na Operação 7.
+- **Sincronia do `TCC-003`:** os nomes do canvas batem com o código:
+  - o `Route` com a viagem;
+  - o `ChargerID` `Identifiable`;
+  - o token `.chartHeight`;
+  - os arquivos de teste;
+  - as decisões implícitas.
+- **Delta:** sem acréscimo, omissão ou divergência nova.
