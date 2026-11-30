@@ -35,7 +35,7 @@ Valores fixos para todos os snapshots:
 - **Data:** 30/11/2026 às 10:00, fuso `America/New_York`.
 - **Locale:** `en_US@measure=metric`.
 - **Aparelho de referência:** iPhone 17 Pro, com o runtime iOS 26 do CI (ADR 0010).
-- **Tamanhos:** iPhone em 402 × 874 pt e iPad em 1032 × 1376 pt, os dois em escala 2x.
+- **Tamanho:** iPhone em 402 × 874 pt, na escala 3x do aparelho de referência. O iPad fica com as capturas reais do job de UI, porque a captura sem app hospedeiro desenha o iPad em escala errada.
 - **Dados:** os mesmos fixtures do BFF simulado, com latência zero.
 
 Cenários:
@@ -57,7 +57,7 @@ Cenários:
   - **When** o agente roda `scripts/snapshot.sh --download <run-id>` **Then** o script baixa o artefato com o `gh`, copia as referências para `TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/__Snapshots__/` e lista os arquivos mudados, para o commit.
   - **Given** o script sem o `<run-id>` ou sem o artefato **When** ele roda **Then** ele para com a mensagem do que falta e não copia nada.
 - **Vehicle** (as células da matriz de `TCC-001`, com as mudanças de `TCC-002` e `TCC-003`):
-  - **Conteúdo:** o Taycan 4S a 78% e 452 km, lido 5 min antes da hora da tela, com o herói, "Can I make it?", a linha da carga e os detalhes. Em claro, escuro e AX3 no iPhone, e em claro no iPad.
+  - **Conteúdo:** o Taycan 4S a 78% e 452 km, lido 5 min antes da hora da tela, com o herói, "Can I make it?", a linha da carga e os detalhes. Em claro, escuro e AX3.
   - **Parcial:** a mesma leitura, com a tela 3 h depois, mostra "Last reading 3 h ago" e "Refresh".
   - **Carregando:** o placeholder no cenário "Slow", sem leitura salva.
   - **Erro:** "Couldn't reach your car" com "Try Again", no cenário "Server error", sem leitura salva.
@@ -89,7 +89,8 @@ Cenários:
   - a raiz;
   - Sobre, com o aviso "Unofficial concept made for a job interview, not affiliated with Porsche.";
   - o "What's New" da `1.0.0`.
-- **Contagem:** de 44 a 50 referências no total, em PNG 2x. O repositório ganha no máximo 15 MB com elas.
+- **Contagem:** 43 referências, em PNG 3x, cerca de 9 MB (no máximo 15 MB).
+- **Limitação conhecida:** no iOS 26.5, a captura sem app hospedeiro desenha o título e os botões da barra sem a vibrância do vidro, mais claros que na tela real. A comparação continua valendo para o conteúdo.
 
 #### Testes de interface e auditoria
 
@@ -468,7 +469,7 @@ classDiagram
      - `isReference` quando o modelo do simulador (`SIMULATOR_MODEL_IDENTIFIER` do ambiente) é o do iPhone 17 Pro e a `systemVersion` é a de referência;
      - `isRequired` quando `TAYCANCOMPANION_SNAPSHOTS == "required"`;
      - o trait da suíte pula com o motivo da definição de pronto, ou registra uma falha quando é obrigatória.
-   - **`SnapshotVariant`:** `light`, `dark` e `ax3`, em `iPhone`, mais `iPadLight`, com os tamanhos e a escala da definição de pronto.
+   - **`SnapshotVariant`:** `light`, `dark` e `ax3`, no tamanho do iPhone.
    - **`SnapshotClock`** e **`SnapshotScene`**, como em Approach, com `init(scenario:now:)`, `advance(by:)`, `primeCache()` (lê uma vez em modo normal e troca o modo) e `host(_:variant:)`.
    - **`SnapshotStubs`:** `EmptyTripRepository` e um `ChargerRepository` só com AC.
    - **`scripts/snapshot.sh --download <run-id>`:** baixa o artefato `snapshot-references` do run com `gh run download` (conta `byescaleira`, token só no comando), copia para `__Snapshots__/` e lista os arquivos mudados. Sem `<run-id>` ou sem artefato, para com a mensagem.
@@ -491,7 +492,7 @@ classDiagram
 7. [P] **Snapshots de Trips, Map e Settings.** Depende de 3 e 5.
    - `TripsSnapshotTests`, `MapSnapshotTests` (lista: `model.layout = .list`; folhas pelo `selectedChargerID`, `openReach()` e `choose(_:)`) e `SettingsSnapshotTests` (raiz, Sobre e What's New), nas linhas da definição de pronto.
 
-   Verificação: a contagem de 44 a 50 referências baixadas do CI e a comparação verde no CI.
+   Verificação: as 43 referências baixadas do CI e a comparação verde no CI.
 8. **Testes de interface dos fluxos.** Depende de 2.
    - `XCUIApplication.taycanCompanion(reset: Bool = true, network: String? = nil, speed: String? = nil)` acrescenta os argumentos.
    - Os cinco arquivos de fluxo da definição de pronto, com `waitForExistence(timeout: 10)` em cada passo.
@@ -589,10 +590,10 @@ classDiagram
   - **Ícone:** sem texto, sem círculo de progresso, sem brasão e sem forma de carro. Uma barra horizontal em `conceptSuccess` sobre grafite.
 - **Máquina do Rafael:** nenhum simulador criado e nenhum runtime baixado nesta fase. Os testes locais usam só o iPhone Duo já instalado.
 - **Valores desta fase:**
-  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.5 do runner do CI, escala 2x, `precision` 0,99 e `perceptualPrecision` 0,98.
-  - **Tamanhos:** iPhone em 402 × 874 pt e iPad em 1032 × 1376 pt.
+  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.5 do runner do CI, escala 3x, `precision` 0,99 e `perceptualPrecision` 0,98.
+  - **Tamanho:** iPhone em 402 × 874 pt.
   - **Data dos snapshots:** 30/11/2026 às 10:00 `America/New_York`, com `en_US@measure=metric`.
-  - **Referências:** de 44 a 50, até 15 MB.
+  - **Referências:** 43, até 15 MB.
   - **Capturas da vitrine:** 8, em `docs/screenshots/`.
   - **Esperas:** cada passo de interface até 10 s. O job `ui` até 30 min, e o job atual continua abaixo de 15 min no build.
   - **"What's New":** 6 notas na `1.0.0`, com 5 no herói.

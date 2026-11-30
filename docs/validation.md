@@ -17,7 +17,9 @@ scripts/audit.sh
 
 - Zero warnings do compilador no app e nos testes do pacote, no Xcode do Mac e no do runner do GitHub.
 - `scripts/test.sh` usa o simulador só pelo sim-monitor (`scripts/simulator.sh acquire`, `TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=<udid>"`, `release`).
-- `scripts/ui-test.sh` confere o layout em telas grandes (iPad); os testes de interface entram na fase 4.
+- `TaycanCompanionSnapshotTests` compara as telas com as referências em `__Snapshots__/` só no aparelho de referência do CI, o iPhone 17 Pro com o iOS 26.5 ([ADR 0010](adr/0010-snapshot-tests-on-a-pinned-simulator.md)). Fora dele, a suíte compila e pula. Para regravar, rode o workflow "CI" à mão com `record_snapshots` e traga as imagens com `scripts/snapshot.sh --download <run-id>`.
+- `scripts/ui-test.sh` roda os fluxos de interface e a auditoria de acessibilidade (`performAccessibilityAudit`, com as exceções nomeadas em `AccessibilityAuditTests`). Localmente, use só o iPhone Duo já instalado; no CI, o job "UI tests (iOS)" roda no iPhone 17 Pro e gera as capturas da vitrine no iPad Pro 13", trazidas com `scripts/screenshots.sh <run-id>`.
+- Nunca crie simulador nem baixe runtime na máquina do Rafael: o que precisa de outro aparelho roda no CI.
 - `scripts/audit.sh` só roda quando o pacote tiver o target `TaycanCompanionAudit`.
 
 ## Roteiro manual da fase

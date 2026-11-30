@@ -20,8 +20,8 @@ taycan-companion/
 │   ├── TaycanCompanion/                 TaycanCompanionApp.swift, Info.plist, Assets, ícone, catálogos de texto
 │   ├── TaycanCompanionWidgets/          extensão da Live Activity da carga (WidgetKit, catálogo próprio)
 │   ├── Shared/                          StopChargingIntent, compilado no app e na extensão
-│   └── TaycanCompanionUITests/          testes de interface (fase 4)
-├── TaycanCompanionKit/                  Package.swift, Sources/<Target>, Tests/<Target>Tests
+│   └── TaycanCompanionUITests/          fluxos de interface, auditoria de acessibilidade e capturas da vitrine (XCTest)
+├── TaycanCompanionKit/                  Package.swift, Sources/<Target>, Tests/<Target>Tests e TaycanCompanionSnapshotTests
 ├── .github/workflows/ci.yml             GitHub Actions: lint, geração, build, testes e auditoria
 ├── scripts/                             generate, build, test, lint, format, strings, icons, animations, simulator
 ├── spdd/                                README.md (índice), analysis/, prompt/ (canvases), review/, requirements/
@@ -96,7 +96,7 @@ flowchart TD
 
 ## Integração contínua
 
-GitHub Actions (`.github/workflows/ci.yml`, [ADR 0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)) em pull request para `development` e `main` e em push na `development`: lint (`swift-format` e SwiftLint estrito), geração do projeto pelo XcodeGen 2.46.0, build iOS, a suíte `TaycanCompanionKitTests` num simulador de iPhone e a auditoria. O runner usa o Xcode mais novo instalado nele (26.6 em 2026-11-28); API só do SDK 27 fica atrás de `#if compiler(>=6.4)` e `#available(iOS 27, *)`.
+GitHub Actions (`.github/workflows/ci.yml`, [ADR 0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)) em pull request para `development` e `main` e em push na `development`: lint (`swift-format` e SwiftLint estrito), geração do projeto pelo XcodeGen 2.46.0, build iOS, a suíte `TaycanCompanionKitTests` no iPhone 17 Pro com os snapshots obrigatórios e a auditoria. Um segundo job, "UI tests (iOS)", roda os fluxos de interface e a auditoria de acessibilidade em paralelo e gera as capturas da vitrine no iPhone e no iPad. A entrada `record_snapshots` da execução manual grava as referências de snapshot ([ADR 0010](adr/0010-snapshot-tests-on-a-pinned-simulator.md)). Não há Fastlane ([ADR 0011](adr/0011-no-fastlane-in-the-demo.md)). O runner usa o Xcode mais novo instalado nele (26.6 em 2026-11-28); API só do SDK 27 fica atrás de `#if compiler(>=6.4)` e `#available(iOS 27, *)`.
 
 ## Receita: nova feature
 

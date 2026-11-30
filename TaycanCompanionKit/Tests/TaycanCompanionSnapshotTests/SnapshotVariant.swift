@@ -15,13 +15,10 @@ struct SnapshotVariant: Sendable {
         name: "dark", size: phone, style: .dark, category: .large, idiom: .phone)
     static let ax3 = SnapshotVariant(
         name: "ax3", size: phone, style: .light, category: .accessibilityExtraLarge, idiom: .phone)
-    static let iPadLight = SnapshotVariant(
-        name: "ipad-light", size: pad, style: .light, category: .large, idiom: .pad)
 
     static let content: [SnapshotVariant] = [.light, .dark, .ax3]
 
     private static let phone = CGSize(width: 402, height: 874)
-    private static let pad = CGSize(width: 1032, height: 1376)
 
     var dynamicTypeSize: DynamicTypeSize {
         category == .accessibilityExtraLarge ? .accessibility3 : .large

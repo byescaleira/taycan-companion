@@ -11,8 +11,7 @@ struct VehicleSnapshotTests {
         let model = scene.vehicleModel()
         await model.load()
         assertScreen(
-            VehicleScreen().environment(model), in: scene,
-            variants: SnapshotVariant.content + [.iPadLight])
+            VehicleScreen().environment(model), in: scene, variants: SnapshotVariant.content)
     }
 
     @Test func vehicleStaleReading() async {

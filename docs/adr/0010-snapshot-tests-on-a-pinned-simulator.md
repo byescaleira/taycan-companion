@@ -20,7 +20,7 @@ A constituição pede uma ADR para toda dependência externa nova.
 - **Biblioteca:** [`swift-snapshot-testing`](https://github.com/pointfreeco/swift-snapshot-testing) da Point-Free, a partir da 1.19, que já suporta o Swift Testing e anexa o diff ao resultado.
   - A versão fica fixada no `Package.resolved`.
   - Ela entra só no alvo de teste `TaycanCompanionSnapshotTests`, nunca no app nem nos outros alvos.
-- **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.5 em 2026-11-30, com o Xcode 26.6), em escala 2x, com `precision` 0,99 e `perceptualPrecision` 0,98.
+- **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.5 em 2026-11-30, com o Xcode 26.6), na escala 3x do aparelho, com `precision` 0,99 e `perceptualPrecision` 0,98.
   - O CI escolhe esse aparelho pelo nome e pela versão, não "o primeiro iPhone".
   - **As referências são gravadas e comparadas só no CI.** A máquina do Rafael não ganha runtime nem simulador novo: lá a suíte compila e pula (revisão de 2026-11-30, a pedido dele, porque o simulador a mais pesa no processamento).
 - **Fora do aparelho de referência, a suíte é pulada**, com o motivo no resultado.
@@ -35,7 +35,8 @@ A constituição pede uma ADR para toda dependência externa nova.
   - toda mudança visual sem querer quebra o PR;
   - o diff aparece como anexo no `.xcresult`.
 - **Negativas:**
-  - o repositório ganha cerca de 45 PNGs, alguns MB;
+  - o repositório ganha 43 PNGs, cerca de 9 MB;
+  - o título e os botões da barra saem sem a vibrância do vidro no iOS 26.5, e o iPad fica fora dos snapshots (coberto pelas capturas reais do job de UI);
   - cada referência nova exige uma volta pelo CI, de 10 a 15 minutos.
 - **Quando o runner trocar de Xcode** (26.x para outro, ou para o 27), as referências são regravadas no commit que troca o aparelho de referência. Isso também vale para o item "Xcode 27 no runner" do backlog.
 
