@@ -136,6 +136,8 @@ Cenários:
     - os botões de vidro "Done", "Cancel", "Save" e "Can I make it?", e o título "Charging stop", em contraste, porque a auditoria mede o fundo atrás do vidro;
     - os botões da barra em Dynamic Type, que usam o Large Content Viewer;
     - o `staticText` em Dynamic Type, porque a auditoria não lê a escala dos nós do SwiftUI, com a prova das capturas AX5.
+    - no iOS 26.5 do CI, os rodapés "Sample chargers and destinations for this demo.", "Sample destinations and road distances for this demo.", o rodapé da reserva e o cabeçalho "Help", em contraste, porque ficam sob o desfoque de borda do fim da tela (o token passa 5,0:1, provado em `ConceptColorTests`);
+    - o rodapé da reserva e o título "Charging stop", em texto cortado, porque o snapshot `mapReachMadrid.ax3` mostra os dois inteiros.
   - Achados sem elemento só são aceitos nos testes em que a causa foi vista, com o motivo daquele teste: o mapa atrás de uma folha média ou da lista, a lista atrás da folha Schedule e as prévias de tema escondidas do VoiceOver.
   - Se um problema real aparecer (contraste, alvo menor que 44 pt, texto cortado, elemento sem rótulo), ele é corrigido no código da tela, e o snapshot daquela tela é regravado no mesmo commit.
 - **Capturas da vitrine, pelo CI.**

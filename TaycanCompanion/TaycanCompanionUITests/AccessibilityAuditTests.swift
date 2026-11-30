@@ -28,6 +28,11 @@ enum AuditExceptions {
     static let barButton =
         "System bar button: the toolbar keeps its size at accessibility sizes and shows the Large Content Viewer on long press."
 
+    static let scrollEdge =
+        "Footer or header at the bottom of the screen, under the iOS 26 scroll-edge blur. The companion token is 5.0:1 on the grouped background (ConceptColorTests); the audit measures it against the blur."
+    static let listClipping =
+        "List header or footer: the audit predicts clipping, but the AX3 snapshot mapReachMadrid.ax3 shows the text whole."
+
     static let list: [Exception] = [
         Exception(
             match: .elementType(.map), type: nil,
@@ -54,6 +59,22 @@ enum AuditExceptions {
             reason:
                 "Section title in the primary token on the sheet background, 17:1. The audit samples the sheet's glass edge."
         ),
+        Exception(
+            match: .label("Sample chargers and destinations for this demo."), type: .contrast,
+            reason: scrollEdge),
+        Exception(
+            match: .label("Sample destinations and road distances for this demo."), type: .contrast,
+            reason: scrollEdge),
+        Exception(
+            match: .label(
+                "Keeps a 10% reserve. Uses the car's estimated range, the same as on Vehicle."),
+            type: .contrast, reason: scrollEdge),
+        Exception(match: .label("Help"), type: .contrast, reason: scrollEdge),
+        Exception(
+            match: .label(
+                "Keeps a 10% reserve. Uses the car's estimated range, the same as on Vehicle."),
+            type: .textClipped, reason: listClipping),
+        Exception(match: .label("Charging stop"), type: .textClipped, reason: listClipping),
         Exception(match: .label("Done"), type: .dynamicType, reason: barButton),
         Exception(match: .label("Cancel"), type: .dynamicType, reason: barButton),
         Exception(match: .label("Save"), type: .dynamicType, reason: barButton),

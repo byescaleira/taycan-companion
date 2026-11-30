@@ -66,8 +66,10 @@ final class ShowcaseCaptureTests: XCTestCase {
         trip.tap()
         XCTAssertTrue(app.element(containing: "Distance").waitForExistence(timeout: 5))
         capture("ipad-trips-light")
-        app.open("Map")
-        XCTAssertTrue(app.element(containing: "Glòries Fast Hub").waitForExistence(timeout: 10))
+        app.terminate()
+        let map = launched()
+        map.open("Map")
+        XCTAssertTrue(map.element(containing: "Glòries Fast Hub").waitForExistence(timeout: 10))
         capture("ipad-map-light")
     }
 }
