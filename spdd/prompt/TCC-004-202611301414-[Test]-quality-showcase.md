@@ -46,15 +46,16 @@ Cenários:
   - **Then** o teste passa.
   - **Given** uma mudança que altera um pixel além da tolerância (`precision` 0,99, `perceptualPrecision` 0,98) **When** o teste roda **Then** ele falha e anexa a referência, a imagem nova e o diff ao `.xcresult`.
 - **Fora do aparelho de referência.**
-  - **Given** o `scripts/test.sh` no iPhone 17 com iOS 27 da máquina do Rafael
+  - **Given** o `scripts/test.sh` no iPhone Duo com iOS 27 da máquina do Rafael
   - **When** a suíte de snapshot roda
-  - **Then** ela é pulada com o motivo "Snapshots run on the reference simulator: iPhone 17 Pro, iOS 26.6".
+  - **Then** ela é pulada com o motivo "Snapshots run on the reference simulator: iPhone 17 Pro, iOS 26.6". A máquina do Rafael nunca ganha runtime nem simulador novo para os snapshots.
   - **Given** o CI com `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` **When** o aparelho não é o de referência **Then** a suíte falha com o mesmo motivo, em vez de pular.
-- **Gravação.**
-  - **Given** uma tela mudada de propósito
-  - **When** o Rafael ou o agente roda `scripts/snapshot.sh --record`
-  - **Then** só as referências da suíte são regravadas, no aparelho de referência, e o script lista os arquivos mudados.
-  - **Given** o runtime iOS 26 ausente **When** o script roda **Then** ele para com "Install the iOS 26.6 runtime: xcodebuild -downloadPlatform iOS -buildVersion 26.6" e não grava nada.
+- **Gravação, pelo CI.**
+  - **Given** uma tela mudada de propósito e a branch no GitHub
+  - **When** o agente dispara o workflow "CI" pela `workflow_dispatch` com `record_snapshots: true`
+  - **Then** o job grava as referências no aparelho de referência e sobe a pasta `__Snapshots__` como artefato `snapshot-references`, por 14 dias, sem falhar por causa da gravação.
+  - **When** o agente roda `scripts/snapshot.sh --download <run-id>` **Then** o script baixa o artefato com o `gh`, copia as referências para `TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/__Snapshots__/` e lista os arquivos mudados, para o commit.
+  - **Given** o script sem o `<run-id>` ou sem o artefato **When** ele roda **Then** ele para com a mensagem do que falta e não copia nada.
 - **Vehicle** (as células da matriz de `TCC-001`, com as mudanças de `TCC-002` e `TCC-003`):
   - **Conteúdo:** o Taycan 4S a 78% e 452 km, lido 5 min antes da hora da tela, com o herói, "Can I make it?", a linha da carga e os detalhes. Em claro, escuro e AX3 no iPhone, e em claro no iPad.
   - **Parcial:** a mesma leitura, com a tela 3 h depois, mostra "Last reading 3 h ago" e "Refresh".
@@ -130,10 +131,11 @@ Cenários:
   - **Then** nenhum problema sobra.
   - As exceções ficam numa lista no próprio teste, cada uma com o elemento, a categoria e o motivo. Exemplo: o `Map` do MapKit, que o app não desenha.
   - Se um problema real aparecer (contraste, alvo menor que 44 pt, texto cortado, elemento sem rótulo), ele é corrigido no código da tela, e o snapshot daquela tela é regravado no mesmo commit.
-- **Capturas da vitrine.**
-  - **Given** `scripts/screenshots.sh`
-  - **When** ele roda `ShowcaseCaptureTests` no iPhone 17 Pro e no iPad Pro 13" (M5), com o app limpo
-  - **Then** grava em `docs/screenshots/` estas capturas, sem a barra de status de teste e sem a Porsche Next:
+- **Capturas da vitrine, pelo CI.**
+  - **Given** o job "UI tests (iOS)" do CI
+  - **When** ele roda `ShowcaseCaptureTests` no iPhone 17 Pro e no iPad Pro 13" (M5) do runner, com o app limpo
+  - **Then** as capturas vão no artefato `ui-test-results`.
+  - **When** o agente roda `scripts/screenshots.sh <run-id>` **Then** o script baixa o artefato e grava em `docs/screenshots/` estas capturas, sem a Porsche Next:
     - `iphone-vehicle-light.png`;
     - `iphone-charging-light.png`;
     - `iphone-trips-light.png`;
@@ -153,13 +155,14 @@ Cenários:
 - **Job novo "UI tests (iOS)".**
   - **Given** o mesmo PR
   - **When** o CI roda
-  - **Then** esse job roda em paralelo, executa `scripts/ui-test.sh` no "iPhone 17 Pro" e sobe o `.xcresult` e as capturas como artefato `ui-test-results` por 14 dias.
+  - **Then** esse job roda em paralelo, executa `scripts/ui-test.sh` no "iPhone 17 Pro" e depois só `ShowcaseCaptureTests` no "iPad Pro 13-inch (M5)", e sobe o `.xcresult` e as capturas como artefato `ui-test-results` por 14 dias.
+- **Gravação dos snapshots.** A `workflow_dispatch` ganha a entrada `record_snapshots` (padrão `false`). Com ela, o job atual roda só o alvo de snapshot em modo de gravação e sobe o artefato `snapshot-references`.
   - O tempo do job fica abaixo de 30 min.
 - **Os dois jobs** são obrigatórios para o merge do PR da fase.
 
 #### Passada manual
 
-Feita no simulador reservado pelo `scripts/simulator.sh` e registrada em `docs/evidence/TCC-004/qa.md`. Cada linha termina em `passou`, `corrigido`, `backlog` ou `não executável aqui`, com captura.
+Feita no iPhone Duo já instalado, reservado pelo `scripts/simulator.sh`, sem criar simulador, e registrada em `docs/evidence/TCC-004/qa.md`. O iPad é visto pelas capturas do CI. Cada linha termina em `passou`, `corrigido`, `backlog` ou `não executável aqui`, com captura.
 
 - **AX5.**
   - **Given** o tamanho de texto AX5 no iPhone
@@ -181,9 +184,9 @@ Feita no simulador reservado pelo `scripts/simulator.sh` e registrada em `docs/e
   - **When** o gráfico aparece, a câmera do mapa troca e o guia abre
   - **Then** nada anima além do fade do sistema.
 - **iPad.**
-  - **Given** o iPad Pro 13" em retrato e paisagem
-  - **When** Trips e Map abrem
-  - **Then** o detalhe da viagem fica ao lado da lista, e a lista e o mapa ficam lado a lado.
+  - **Given** as capturas `ipad-*.png` do job de UI do CI, em retrato
+  - **When** Trips e Map aparecem
+  - **Then** o detalhe da viagem fica ao lado da lista, e a lista e o mapa ficam lado a lado. A paisagem do iPad fica "não executável aqui".
 - **Dobrável.**
   - **Given** o iPhone Duo aberto
   - **When** cada aba abre
@@ -321,6 +324,7 @@ classDiagram
 1. **Snapshots num alvo próprio, com dependência só de teste** (ADR [0010](../../docs/adr/0010-snapshot-tests-on-a-pinned-simulator.md), Proposto).
    - `TaycanCompanionSnapshotTests` depende das features, do `AppShell` (para nada além de tipos públicos), do `TaycanCompanionMock` e do `SnapshotTesting`.
    - Usa `@testable import` só para as views internas das folhas (`ChargerSheet`, `ReachSheet`, `ChargingScheduleSheet`).
+   - As referências são gravadas e comparadas só no CI, no aparelho de referência do runner (plano B do ADR 0010, revisado a pedido do Rafael: nada de runtime ou simulador novo na máquina dele). Localmente, a suíte compila e pula.
    - Cada tela é montada pela `SnapshotScene`:
      - um `MockBFF` com o relógio fixo, latência zero e a simulação da carga numa pasta temporária;
      - os repositórios HTTP de verdade, com um `VehicleSnapshotCache` também numa pasta temporária;
@@ -332,7 +336,7 @@ classDiagram
    - Os estados vazios que os fixtures não têm usam um stub de repositório pequeno, no próprio alvo:
      - viagens vazias;
      - só carregadores AC, para o filtro vazio.
-2. **Determinismo por construção:**
+2. **Determinismo por construção, sem peso local:**
    - relógio, fuso (`NSTimeZone.default` no início de cada suíte) e locale fixos;
    - latência zero;
    - pastas temporárias por teste;
@@ -344,7 +348,7 @@ classDiagram
    - O modo de rede e a velocidade usam os mesmos `setNetwork` e `setSpeed` de Ajustes › Demo.
 
    É Debug apenas. O Release é conferido pelo `strings` do binário.
-4. **Testes de interface em XCTest**, a exceção da skill para o alvo de interface.
+4. **Testes de interface em XCTest**, a exceção da skill para o alvo de interface. Localmente, só no iPhone Duo já instalado. No CI, no iPhone 17 Pro, e as capturas também no iPad Pro 13" do runner.
    - Todos abrem pelo auxiliar `XCUIApplication.taycanCompanion(reset:network:speed:)`, em inglês e em `en_US`.
    - Esperam por elemento, nunca por tempo.
    - Leem o estado pelo rótulo e pelo valor de acessibilidade.
@@ -392,13 +396,14 @@ classDiagram
   `LaunchTests.swift` fica.
 - **`TaycanCompanion.xcworkspace/xcshareddata/xcschemes/TaycanCompanionKitTests.xcscheme`:** ganha `TaycanCompanionSnapshotTests`.
 - **Scripts:**
-  - `scripts/snapshot.sh` (novo): roda só o alvo de snapshot no aparelho de referência, com `--record`;
-  - `scripts/screenshots.sh` (novo): roda `ShowcaseCaptureTests` nos dois aparelhos e copia para `docs/screenshots/`;
+  - `scripts/snapshot.sh` (novo): `--download <run-id>` baixa o artefato `snapshot-references` e copia as referências para o alvo;
+  - `scripts/screenshots.sh <run-id>` (novo): baixa o artefato `ui-test-results` e copia as oito capturas para `docs/screenshots/`;
   - `scripts/ui-test.sh`: aceita o destino por variável, como hoje, sem mudar o padrão.
 - **`.github/workflows/ci.yml`:**
   - o passo de escolher o simulador pina o "iPhone 17 Pro" no iOS 26 mais novo e imprime o runtime;
   - `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS: required`;
-  - o job novo "UI tests (iOS)".
+  - o job novo "UI tests (iOS)", com as capturas no iPhone e no iPad;
+  - a entrada `record_snapshots` da `workflow_dispatch`.
 - **Ícone:** `TaycanCompanion/TaycanCompanion/TaycanCompanionIcon.icon/`, com o `icon.json` e as camadas SVG novas no lugar de `Star.svg` e `Rectangle 2.svg`, e o `Media.xcassets/AppIcon` regerado.
 - **Catálogo:** `TaycanCompanion/TaycanCompanion/Localizable.xcstrings`, com as chaves novas do "What's New" nos 10 idiomas.
 - **Documentos:**
@@ -462,14 +467,10 @@ classDiagram
    - **`SnapshotVariant`:** `light`, `dark` e `ax3`, em `iPhone`, mais `iPadLight`, com os tamanhos e a escala da definição de pronto.
    - **`SnapshotClock`** e **`SnapshotScene`**, como em Approach, com `init(scenario:now:)`, `advance(by:)`, `primeCache()` (lê uma vez em modo normal e troca o modo) e `host(_:variant:)`.
    - **`SnapshotStubs`:** `EmptyTripRepository` e um `ChargerRepository` só com AC.
-   - **`scripts/snapshot.sh [--record]`:**
-     - acha o iPhone 17 Pro com o runtime de referência;
-     - se ele não existir, cria um com `xcrun simctl create`;
-     - para com a mensagem da definição de pronto se o runtime faltar;
-     - roda `-only-testing:TaycanCompanionSnapshotTests`, com `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` quando é `--record`.
-   - **Runtime local:** instalar o iOS 26.6 na máquina com `xcodebuild -downloadPlatform iOS -buildVersion 26.6`, a versão confirmada no log do CI antes de gravar. Se não der, vale o plano B do ADR 0010.
+   - **`scripts/snapshot.sh --download <run-id>`:** baixa o artefato `snapshot-references` do run com `gh run download` (conta `byescaleira`, token só no comando), copia para `__Snapshots__/` e lista os arquivos mudados. Sem `<run-id>` ou sem artefato, para com a mensagem.
+   - **Sem runtime nem simulador novo na máquina do Rafael:** localmente, a suíte compila e pula no iPhone Duo.
 
-   Verificação: um snapshot de prova (Settings raiz) gravado e comparado duas vezes, com o mesmo resultado.
+   Verificação: a suíte compila e pula no Duo. A gravação e a comparação de prova ficam com a operação 10, no CI.
 6. **Snapshots de Vehicle e Charging.** Depende de 5.
    - `VehicleSnapshotTests`: as linhas da Vehicle na definição de pronto.
    - `ChargingSnapshotTests`:
@@ -480,25 +481,25 @@ classDiagram
      - interrompida: `start` e `setCharger(.unplugged)`;
      - a folha Schedule;
      - carregando a tela, erro e offline.
-   - Gravar com `--record`, olhar cada imagem e conferir contra os textos dos canvases `TCC-001` e `TCC-002`.
+   - Depois da operação 10, gravar pelo CI, baixar com `scripts/snapshot.sh --download`, olhar cada imagem e conferir contra os textos dos canvases `TCC-001` e `TCC-002`.
 
-   Verificação: `scripts/snapshot.sh` duas vezes, verde.
+   Verificação: a suíte compila e pula no Duo. No CI, a comparação fica verde depois de gravar.
 7. [P] **Snapshots de Trips, Map e Settings.** Depende de 3 e 5.
    - `TripsSnapshotTests`, `MapSnapshotTests` (lista: `model.layout = .list`; folhas pelo `selectedChargerID`, `openReach()` e `choose(_:)`) e `SettingsSnapshotTests` (raiz, Sobre e What's New), nas linhas da definição de pronto.
 
-   Verificação: `scripts/snapshot.sh` duas vezes, verde, e a contagem de 44 a 50 referências.
+   Verificação: a contagem de 44 a 50 referências baixadas do CI e a comparação verde no CI.
 8. **Testes de interface dos fluxos.** Depende de 2.
    - `XCUIApplication.taycanCompanion(reset: Bool = true, network: String? = nil, speed: String? = nil)` acrescenta os argumentos.
    - Os cinco arquivos de fluxo da definição de pronto, com `waitForExistence(timeout: 10)` em cada passo.
    - O `LaunchTests` passa a usar `reset: true`.
 
-   Verificação: `scripts/ui-test.sh` no iPhone 17 Pro iOS 27.2 local e no iPad Pro 13" padrão, verde.
+   Verificação: `scripts/ui-test.sh` no iPhone Duo já instalado, verde, e o job de UI do CI no iPhone 17 Pro, verde.
 9. **Auditoria de acessibilidade e correções.** Depende de 8, 6 e 7.
    - `AccessibilityAuditTests`: um teste por aba e um por folha, cada um chamando `try app.performAccessibilityAudit(for: .all) { issue in AuditExceptions.ignores(issue) }`.
    - `AuditExceptions` lista elemento, categoria e motivo.
-   - Corrigir os problemas reais na tela, regravar os snapshots afetados no mesmo commit (`--record` só da suíte da tela) e registrar cada achado e a correção em `docs/evidence/TCC-004/qa.md`.
+   - Corrigir os problemas reais na tela, regravar pelo CI os snapshots afetados e registrar cada achado e a correção em `docs/evidence/TCC-004/qa.md`.
 
-   Verificação: `scripts/ui-test.sh -only-testing:TaycanCompanionUITests/AccessibilityAuditTests` verde e `scripts/snapshot.sh` verde.
+   Verificação: `scripts/ui-test.sh -only-testing:TaycanCompanionUITests/AccessibilityAuditTests` verde no Duo, e no CI.
 10. **CI.** Depende de 5 e 8.
     - **Job atual:**
       - o passo de simulador escolhe `iPhone 17 Pro` no iOS 26 mais novo e falha se não achar;
@@ -506,20 +507,22 @@ classDiagram
     - **Job novo `ui`** ("UI tests (iOS)"), `macos-26`, `timeout-minutes: 30`, com:
       - checkout, Xcode e simulador como o job atual;
       - o cache das ferramentas;
-      - `scripts/ui-test.sh` com `TAYCANCOMPANION_TEST_DESTINATION`;
+      - `scripts/ui-test.sh` com `TAYCANCOMPANION_TEST_DESTINATION` no iPhone 17 Pro;
+      - `scripts/ui-test.sh -only-testing:TaycanCompanionUITests/ShowcaseCaptureTests` no iPad Pro 13-inch (M5);
       - o upload de `UITests/*.xcresult` e das capturas como `ui-test-results`, por 14 dias.
+    - **Gravação:** a entrada `record_snapshots` da `workflow_dispatch`. Com ela, o passo Test roda só `TaycanCompanionSnapshotTests` com `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`, aceita a falha que a gravação reporta e sobe `__Snapshots__` como `snapshot-references`.
     - As actions continuam pinadas pelo mesmo SHA.
 
     Verificação: os dois jobs verdes no PR da fase, com os tempos anotados no `qa.md`.
 11. **Passada manual e QA.** Depende de 4 a 9.
-    - Reservar o simulador com `scripts/simulator.sh acquire`, no máximo dois ligados.
+    - Reservar o iPhone Duo já instalado com `scripts/simulator.sh acquire`, sem criar simulador nem baixar runtime.
     - Executar as linhas da passada manual e registrar no `qa.md`, com as capturas em `docs/evidence/TCC-004/`.
     - Corrigir o que couber numa tela, com o snapshot regravado. O resto vai para o backlog, declarado no PR.
     - Devolver o simulador.
 
     Verificação: cada linha do `qa.md` com resultado e evidência.
 12. **Vitrine, documentos e 1.0.0.** Depende de 4, 8 e 11.
-    - **Capturas:** `ShowcaseCaptureTests` e `scripts/screenshots.sh`, que gravam as oito capturas em `docs/screenshots/`.
+    - **Capturas:** `ShowcaseCaptureTests` rodado no job de UI do CI e `scripts/screenshots.sh <run-id>`, que grava as oito capturas em `docs/screenshots/`.
     - **README:** a galeria, "How it is tested", as linhas Testing e CI/CD (com o porquê do Fastlane e o link do ADR 0011) e o status.
     - **CHANGELOG:** `## [1.0.0] - 2026-11-30`, com `Unreleased` vazio.
     - **Documentos:**
@@ -528,7 +531,7 @@ classDiagram
       - `docs/backlog.md`;
       - os ADRs 0010 e 0011 Aceitos com o ok do canvas.
 
-    Verificação: `scripts/verify.sh --full`, `scripts/ui-test.sh` e a leitura do README renderizado no GitHub depois do push da branch.
+    Verificação: `scripts/verify.sh --full`, `scripts/ui-test.sh` no Duo e a leitura do README renderizado no GitHub depois do push da branch.
 
 ## Norms
 
@@ -552,10 +555,11 @@ classDiagram
   - as consultas usam o texto visível em inglês ou o rótulo de acessibilidade, sem `accessibilityIdentifier` novo, a menos que a auditoria peça.
 - **Textos:** as chaves novas ficam no catálogo nos 10 idiomas, `translated`. Textos existentes não mudam.
 - **Verificação:**
-  - durante o trabalho, `scripts/verify.sh --quick` e `scripts/snapshot.sh`;
-  - uma vez no fim, `scripts/verify.sh --full`, `scripts/ui-test.sh` e o CI verde;
+  - durante o trabalho, `scripts/verify.sh --quick`;
+  - uma vez no fim, `scripts/verify.sh --full`, `scripts/ui-test.sh` no Duo e o CI verde;
   - um build pesado por vez;
-  - o simulador só pelo `scripts/simulator.sh`.
+  - o simulador só pelo `scripts/simulator.sh`, só os já instalados;
+  - nunca criar simulador nem baixar runtime na máquina do Rafael (pedido dele em 2026-11-30); o que precisa de outro aparelho roda no CI.
 - **Git:**
   - a branch `feature/tcc-004-quality-showcase` sai da `development`;
   - o PR da fase vai para a `development`, aberto e mergeado pelo agente depois dos dois jobs verdes e da revisão;
@@ -578,8 +582,9 @@ classDiagram
   - **Auditoria:** nenhuma categoria é desligada em bloco, e cada exceção tem elemento e motivo.
   - **Comportamento:** o app não muda de comportamento nesta fase, salvo as correções de acessibilidade e o conteúdo do "What's New". Todo snapshot regravado por correção é citado no PR.
   - **Ícone:** sem texto, sem círculo de progresso, sem brasão e sem forma de carro. Uma barra horizontal em `conceptSuccess` sobre grafite.
+- **Máquina do Rafael:** nenhum simulador criado e nenhum runtime baixado nesta fase. Os testes locais usam só o iPhone Duo já instalado.
 - **Valores desta fase:**
-  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.6, escala 2x, `precision` 0,99 e `perceptualPrecision` 0,98.
+  - **Aparelho de referência:** iPhone 17 Pro, iOS 26.6 do runner do CI, escala 2x, `precision` 0,99 e `perceptualPrecision` 0,98.
   - **Tamanhos:** iPhone em 402 × 874 pt e iPad em 1032 × 1376 pt.
   - **Data dos snapshots:** 30/11/2026 às 10:00 `America/New_York`, com `en_US@measure=metric`.
   - **Referências:** de 44 a 50, até 15 MB.

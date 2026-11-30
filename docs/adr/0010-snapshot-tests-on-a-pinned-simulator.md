@@ -1,7 +1,7 @@
 # 0010. Testes de snapshot com o swift-snapshot-testing num simulador fixo
 
 - **Estado:** Aceito
-- **Data:** 2026-11-30
+- **Data:** 2026-11-30 (revisado no mesmo dia: gravação só no CI)
 - **Mudança:** [`TCC-004`](../../spdd/prompt/TCC-004-202611301414-[Test]-quality-showcase.md)
 
 ## Contexto
@@ -22,10 +22,10 @@ A constituição pede uma ADR para toda dependência externa nova.
   - Ela entra só no alvo de teste `TaycanCompanionSnapshotTests`, nunca no app nem nos outros alvos.
 - **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.6 em 2026-11-30), em escala 2x, com `precision` 0,99 e `perceptualPrecision` 0,98.
   - O CI escolhe esse aparelho pelo nome e pela versão, não "o primeiro iPhone".
-  - Na máquina do Rafael, o runtime iOS 26 é baixado uma vez (`xcodebuild -downloadPlatform iOS -buildVersion 26.6`).
+  - **As referências são gravadas e comparadas só no CI.** A máquina do Rafael não ganha runtime nem simulador novo: lá a suíte compila e pula (revisão de 2026-11-30, a pedido dele, porque o simulador a mais pesa no processamento).
 - **Fora do aparelho de referência, a suíte é pulada**, com o motivo no resultado.
   - No CI, a variável `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` faz a suíte falhar em vez de pular, para o CI nunca passar sem comparar.
-- **Gravar é sempre de propósito:** `scripts/snapshot.sh --record`. O commit que regrava diz qual tela mudou.
+- **Gravar é sempre de propósito:** a `workflow_dispatch` do CI com `record_snapshots: true` sobe as referências como artefato, e `scripts/snapshot.sh --download <run-id>` as traz para o repositório. O commit que regrava diz qual tela mudou.
 
 ## Consequências
 
@@ -34,11 +34,11 @@ A constituição pede uma ADR para toda dependência externa nova.
   - o diff aparece como anexo no `.xcresult`.
 - **Negativas:**
   - o repositório ganha cerca de 45 PNGs, alguns MB;
-  - a máquina do Rafael guarda um runtime a mais (cerca de 8 GB).
+  - cada referência nova exige uma volta pelo CI, de 10 a 15 minutos.
 - **Quando o runner trocar de Xcode** (26.x para outro, ou para o 27), as referências são regravadas no commit que troca o aparelho de referência. Isso também vale para o item "Xcode 27 no runner" do backlog.
 
 ## Alternativas consideradas
 
 - **`ImageRenderer` e comparação própria, sem dependência.** O `ImageRenderer` não desenha `List`, `NavigationStack` e material como a tela real, e o diff, a tolerância e a gravação teriam de ser escritos à mão.
-- **Gravar e comparar só no CI**, com as referências baixadas de um artefato. Fica como plano B, se o runtime local não puder ser instalado, porque cada referência nova exige uma volta pelo CI.
+- **Runtime iOS 26 e simulador de referência na máquina do Rafael.** Era a primeira escolha: a iteração seria mais rápida. Saiu na revisão de 2026-11-30, porque o download e o simulador a mais pesam na máquina, e o Xcode 27 não oferece o iOS 26.6 para download.
 - **Aparelho local (iOS 27) como referência e CI pulando a suíte.** Descartada porque o CI deixaria de proteger o PR.
