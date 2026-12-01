@@ -18,14 +18,17 @@ public struct Vehicle: Identifiable, Hashable, Sendable {
     public let modelLine: String
     public let modelYear: Int
     public let spec: VehicleSpec
+    public let paint: PaintColor
 
     public init(
-        id: VehicleID, displayName: String, modelLine: String, modelYear: Int, spec: VehicleSpec
+        id: VehicleID, displayName: String, modelLine: String, modelYear: Int, spec: VehicleSpec,
+        paint: PaintColor = .neutral
     ) {
         self.id = id
         self.displayName = displayName
         self.modelLine = modelLine
         self.modelYear = modelYear
         self.spec = spec
+        self.paint = paint
     }
 }

@@ -22,7 +22,7 @@ Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um 
 | ADR | Título | Estado |
 | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | Registrar decisões em ADRs | Aceito |
-| [0002](0002-porsche-inspired-visual-without-porsche-assets.md) | Visual inspirado no Porsche Design System, sem os assets da Porsche | Aceito |
+| [0002](0002-porsche-inspired-visual-without-porsche-assets.md) | Visual inspirado no Porsche Design System, sem os assets da Porsche | Substituído em parte por 0012 |
 | [0003](0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md) | GitHub Actions e XcodeGen no lugar do Xcode Cloud e do projeto commitado | Aceito |
 | [0004](0004-trim-template-to-demo-scope.md) | Aparar o template ao escopo da demo | Aceito |
 | [0005](0005-simulated-bff-for-vehicle-data.md) | Dados do carro por uma API REST simulada dentro do app | Aceito |
@@ -32,3 +32,4 @@ Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um 
 | [0009](0009-sample-chargers-and-destinations-in-the-simulated-bff.md) | Viagens, carregadores e destinos de exemplo no BFF simulado, com o MapKit só para o mapa | Aceito |
 | [0010](0010-snapshot-tests-on-a-pinned-simulator.md) | Testes de snapshot com o swift-snapshot-testing num simulador fixo | Aceito |
 | [0011](0011-no-fastlane-in-the-demo.md) | Sem Fastlane na demo | Aceito |
+| [0012](0012-porsche-brand-materials-and-3d-model.md) | Marca da Porsche, materiais em Metal e carro 3D no repositório | Aceito |

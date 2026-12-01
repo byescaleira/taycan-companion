@@ -10,6 +10,11 @@
         "usable_battery_kwh": 97,
         "max_dc_charging_kw": 320,
         "max_ac_charging_kw": 11
+      },
+      "paint": {
+        "name": "Ice Blue",
+        "light": "#5B8FB9",
+        "dark": "#8DB8DA"
       }
     },
     {
@@ -22,6 +27,11 @@
         "usable_battery_kwh": 95,
         "max_dc_charging_kw": 270,
         "max_ac_charging_kw": 11
+      },
+      "paint": {
+        "name": "Acid Green",
+        "light": "#5E8C1F",
+        "dark": "#A6D85A"
       }
     }
   ]

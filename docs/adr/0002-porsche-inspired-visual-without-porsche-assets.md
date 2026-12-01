@@ -1,6 +1,6 @@
 # 0002. Visual inspirado no Porsche Design System, sem os assets da Porsche
 
-- **Estado:** Aceito
+- **Estado:** Substituído em parte por [0012](0012-porsche-brand-materials-and-3d-model.md) (marca e visual; a regra da fonte Porsche Next continua)
 - **Data:** 2026-11-28
 - **Mudança:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
 

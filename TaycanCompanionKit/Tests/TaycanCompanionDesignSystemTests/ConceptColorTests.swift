@@ -47,6 +47,19 @@ struct ConceptColorTests {
         }
     }
 
+    @Test(arguments: [(0x5B8FB9, 0x8DB8DA), (0x5E8C1F, 0xA6D85A)])
+    func paintSegmentsReachThreeToOneOnThePlate(light: Int, dark: Int) {
+        let paint = Color(paint: UInt32(light), dark: UInt32(dark))
+        let plates: [(dark: Bool, background: Color)] = [
+            (false, .conceptBackground), (true, .conceptSurface),
+        ]
+        for (isDark, plate) in plates {
+            let ratio = contrast(
+                hex(paint, dark: isDark, high: false), hex(plate, dark: isDark, high: false))
+            #expect(ratio >= 3, "paint contrast \(ratio) in \(isDark ? "dark" : "light")")
+        }
+    }
+
     private func blend(_ top: Int, over bottom: Int, alpha: Double) -> Int {
         let channel = { (shift: Int) -> Int in
             let upper = Double((top >> shift) & 0xFF)

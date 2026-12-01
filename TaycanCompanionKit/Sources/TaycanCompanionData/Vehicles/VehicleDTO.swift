@@ -13,11 +13,18 @@ struct VehicleDTO: Codable, Sendable {
         let maxAcChargingKw: Double
     }
 
+    struct Paint: Codable, Sendable {
+        let name: String
+        let light: String
+        let dark: String
+    }
+
     let id: String
     let displayName: String
     let modelLine: String
     let modelYear: Int
     let spec: Spec
+    let paint: Paint?
 
     init(_ vehicle: Vehicle) {
         id = vehicle.id.rawValue
@@ -29,6 +36,23 @@ struct VehicleDTO: Codable, Sendable {
             usableBatteryKwh: vehicle.spec.usableBatteryKWh,
             maxDcChargingKw: vehicle.spec.maxDCChargingKW,
             maxAcChargingKw: vehicle.spec.maxACChargingKW)
+        paint =
+            vehicle.paint.isNeutral
+            ? nil
+            : Paint(
+                name: vehicle.paint.name, light: Self.hex(vehicle.paint.light),
+                dark: Self.hex(vehicle.paint.dark))
+    }
+
+    static func hex(_ value: UInt32) -> String {
+        "#" + String(format: "%06X", value)
+    }
+
+    var paintColor: PaintColor {
+        guard let paint, let light = PaintColor.hex(paint.light),
+            let dark = PaintColor.hex(paint.dark)
+        else { return .neutral }
+        return PaintColor(name: paint.name, light: light, dark: dark)
     }
 
     var vehicle: Vehicle {
@@ -37,6 +61,7 @@ struct VehicleDTO: Codable, Sendable {
             modelYear: modelYear,
             spec: VehicleSpec(
                 grossBatteryKWh: spec.grossBatteryKwh, usableBatteryKWh: spec.usableBatteryKwh,
-                maxDCChargingKW: spec.maxDcChargingKw, maxACChargingKW: spec.maxAcChargingKw))
+                maxDCChargingKW: spec.maxDcChargingKw, maxACChargingKW: spec.maxAcChargingKw),
+            paint: paintColor)
     }
 }

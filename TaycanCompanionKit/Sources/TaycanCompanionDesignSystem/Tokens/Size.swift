@@ -10,6 +10,10 @@ extension CGFloat {
     public static let barHeight: CGFloat = 10
     public static let rowHeight: CGFloat = 44
     public static let chartHeight: CGFloat = 160
+    public static let ledSpacing: CGFloat = 3
+    public static let ledMarker: CGFloat = 3
+    public static let stageHeight: CGFloat = 220
+    public static let stageHeightLarge: CGFloat = 320
     #if os(tvOS)
         public static let readableColumn: CGFloat = 1100
     #else

@@ -24,7 +24,7 @@ let package = Package(
     targets: [
         .target(name: "TaycanCompanionDomain"),
         .target(name: "TaycanCompanionData", dependencies: ["TaycanCompanionDomain"]),
-        .target(name: "TaycanCompanionDesignSystem"),
+        .target(name: "TaycanCompanionDesignSystem", resources: [.process("Shaders")]),
         .target(name: "TaycanCompanionResource", resources: [.process("Assets")]),
         .target(
             name: "TaycanCompanionMock", dependencies: ["TaycanCompanionDomain"],
