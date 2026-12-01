@@ -20,7 +20,9 @@ struct GroupedSection: View {
                     .foregroundStyle(.companion)
                     .padding(.horizontal, GroupedMetrics.rowInset)
             }
-            if !section.content.isEmpty {
+            if !section.content.isEmpty, section.containerValues.isHeroSection {
+                VStack(spacing: 0) { section.content }
+            } else if !section.content.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(section.content) { row in
                         row

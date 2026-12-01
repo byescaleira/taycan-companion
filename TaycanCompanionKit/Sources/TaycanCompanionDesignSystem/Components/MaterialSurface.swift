@@ -53,5 +53,5 @@ public struct MaterialSurface<S: InsettableShape>: View {
 }
 
 extension Color {
-    static let materialBase = Color(light: 0xDCDFE3, dark: 0x2B2E33)
+    static let materialBase = Color(light: 0xAEB4BC, dark: 0x2B2E33)
 }

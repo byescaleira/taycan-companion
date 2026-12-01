@@ -1,50 +1,50 @@
+import FeatureCore
 import SwiftUI
 import TaycanCompanionDesignSystem
 
 struct VehicleHero: View {
     @Environment(VehicleModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.appTint) private var appTint
-    @State private var shownFraction = 0.0
     let display: VehicleDisplay
     let date: Date
 
     var body: some View {
         Section {
-            VStack(spacing: .spaceM) {
-                VStack(spacing: .spaceM) {
-                    VStack(spacing: .space2XS) {
-                        Text(display.percent)
-                            .font(.amountHero)
-                            .contentTransition(
-                                reduceMotion ? .identity : .numericText(value: display.fraction))
-                        Text("Estimated range \(display.range)")
-                            .font(.title3)
-                            .foregroundStyle(.companion)
+            MaterialTiltReader {
+                HeroCard(material: .brushedAluminum, tint: model.paint.color) {
+                    VStack(spacing: .spaceM) {
+                        VStack(spacing: .spaceM) {
+                            VStack(spacing: .space2XS) {
+                                if let name = model.selectedVehicle?.displayName {
+                                    Text(name)
+                                        .font(.rowTitle)
+                                        .foregroundStyle(.companion)
+                                }
+                                Text(display.percent)
+                                    .font(.amountHero)
+                                    .contentTransition(
+                                        reduceMotion
+                                            ? .identity : .numericText(value: display.fraction))
+                                Text("Estimated range \(display.range)")
+                                    .font(.title3)
+                                    .foregroundStyle(.companion)
+                            }
+                            LightBar(
+                                fraction: display.fraction, limit: nil,
+                                state: model.chargeLight.barState, color: model.paint.color)
+                            VehicleChips(chips: display.chips)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(display.accessibilityLabel)
+                        VehicleFreshness(date: date)
                     }
-                    ProgressBar(value: shownFraction, color: appTint)
-                    VehicleChips(chips: display.chips)
+                    .multilineTextAlignment(.center)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(display.accessibilityLabel)
-                VehicleFreshness(date: date)
             }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, .spaceL)
         } footer: {
             Text(model.heroFooter)
         }
-        .onAppear { fill(display.fraction) }
-        .onChange(of: display.fraction) { _, value in fill(value) }
-    }
-
-    private func fill(_ value: Double) {
-        if reduceMotion {
-            shownFraction = value
-        } else {
-            withAnimation(.smooth(duration: 1)) { shownFraction = value }
-        }
+        .containerValue(\.isHeroSection, true)
     }
 }
 

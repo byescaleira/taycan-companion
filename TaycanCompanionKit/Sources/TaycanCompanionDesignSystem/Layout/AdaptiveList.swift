@@ -37,8 +37,11 @@ public struct AdaptiveList<SelectionValue: Hashable, Content: View>: View {
             } else {
                 List(selection: selection) {
                     ForEach(sections: content) { section in
+                        let isHero = section.containerValues.isHeroSection
                         Section {
                             section.content
+                                .listRowInsets(isHero ? EdgeInsets() : nil)
+                                .listRowBackground(isHero ? Color.clear : nil)
                         } header: {
                             if !section.header.isEmpty { section.header }
                         } footer: {
@@ -76,4 +79,8 @@ extension GroupedMetrics {
         let fit = (available + columnSpacing) / (columnWidth + columnSpacing)
         return max(1, Int(fit))
     }
+}
+
+extension ContainerValues {
+    @Entry public var isHeroSection = false
 }

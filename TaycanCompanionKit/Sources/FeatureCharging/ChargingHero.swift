@@ -9,40 +9,46 @@ struct ChargingHero: View {
 
     var body: some View {
         Section {
-            VStack(spacing: .spaceM) {
-                VStack(spacing: .spaceM) {
-                    VStack(spacing: .space2XS) {
-                        Text(display.percent)
-                            .font(.amountHero)
-                            .contentTransition(
-                                reduceMotion ? .identity : .numericText(value: display.fraction))
-                        Text(display.limit)
-                            .font(.title3)
-                            .foregroundStyle(.companion)
-                    }
-                    ProgressBar(value: display.fraction, color: .conceptSuccess)
-                        .animation(
-                            reduceMotion ? nil : .smooth(duration: 1), value: display.fraction)
-                    VStack(spacing: .space2XS) {
-                        Text(display.status)
-                            .font(.footnote)
-                            .foregroundStyle(.companion)
-                        Text(display.headline)
-                            .font(.rowTitle)
-                        if let result = display.result {
-                            Text(result)
-                                .font(.footnote)
-                                .foregroundStyle(.companion)
+            MaterialTiltReader {
+                HeroCard(material: .titanium, tint: model.paint.color) {
+                    VStack(spacing: .spaceM) {
+                        VStack(spacing: .spaceM) {
+                            VStack(spacing: .space2XS) {
+                                Text(display.name)
+                                    .font(.rowTitle)
+                                    .foregroundStyle(.companion)
+                                Text(display.percent)
+                                    .font(.amountHero)
+                                    .contentTransition(
+                                        reduceMotion
+                                            ? .identity : .numericText(value: display.fraction))
+                                Text(display.limit)
+                                    .font(.title3)
+                                    .foregroundStyle(.companion)
+                            }
+                            LightBar(
+                                fraction: display.fraction, limit: model.limitFraction,
+                                state: model.chargeLight.barState, color: model.paint.color)
+                            VStack(spacing: .space2XS) {
+                                Text(display.status)
+                                    .font(.footnote)
+                                    .foregroundStyle(.companion)
+                                Text(display.headline)
+                                    .font(.rowTitle)
+                                if let result = display.result {
+                                    Text(result)
+                                        .font(.footnote)
+                                        .foregroundStyle(.companion)
+                                }
+                            }
                         }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(display.accessibilityLabel)
+                        ChargingActionButton(action: display.action)
                     }
+                    .multilineTextAlignment(.center)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(display.accessibilityLabel)
-                ChargingActionButton(action: display.action)
             }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, .spaceL)
         } footer: {
             if model.footer != nil || model.activitiesNotice != nil {
                 VStack(alignment: .leading, spacing: .spaceS) {
@@ -55,6 +61,7 @@ struct ChargingHero: View {
                 }
             }
         }
+        .containerValue(\.isHeroSection, true)
     }
 }
 
