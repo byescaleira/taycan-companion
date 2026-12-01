@@ -10,13 +10,17 @@ struct VehicleStage: View {
     static let idleSpeed: Float = .pi / 30
     static let actionStep: Float = .pi / 12
     nonisolated static let paintNames = ["paint", "body", "carpaint"]
+    nonisolated static let paintParts: Set<String> = [
+        "Object_6", "Object_15", "Object_17", "Object_18", "Object_24", "Object_33", "Object_34",
+        "Object_35", "Object_36", "Object_37", "Object_38", "Object_47",
+    ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     @State private var yaw = Self.threeQuarter
     @State private var dragStart: Float?
-    @State private var model: Entity?
+    @State private var stage: Stage?
     @State private var failed = false
     let vehicleName: String
     let paint: Color
@@ -28,16 +32,17 @@ struct VehicleStage: View {
             MaterialSurface(
                 material: .titanium, tint: paint,
                 shape: RoundedRectangle(cornerRadius: .radiusGroup, style: .continuous))
-            if let model {
+            if let stage {
                 TimelineView(.animation(paused: !spins)) { context in
                     RealityView { content in
-                        content.add(Self.scene(model))
+                        content.camera = .virtual
+                        content.add(stage.root)
                     } update: { _ in
                         let angle =
                             spins
                             ? yaw + Float(context.date.timeIntervalSinceReferenceDate)
                                 .truncatingRemainder(dividingBy: 2 * .pi) * Self.idleSpeed : yaw
-                        model.orientation = simd_quatf(angle: angle, axis: SIMD3(0, 1, 0))
+                        stage.pivot.orientation = simd_quatf(angle: angle, axis: SIMD3(0, 1, 0))
                     }
                 }
                 .gesture(rotation)
@@ -71,7 +76,7 @@ struct VehicleStage: View {
     }
 
     private func load() async {
-        guard model == nil, !failed else { return }
+        guard stage == nil, !failed else { return }
         guard TaycanCompanionResourceImage.hasModel(TaycanCompanionResourceImage.taycanModel)
         else {
             failed = true
@@ -83,13 +88,14 @@ struct VehicleStage: View {
                 in: TaycanCompanionResourceImage.bundle)
             Self.applyPaint(UIColor(paint), to: entity)
             entity.components.set(GroundingShadowComponent(castsShadow: true))
-            model = entity
+            stage = Self.scene(entity)
         } catch {
             failed = true
         }
     }
 
     nonisolated static func isPaintable(_ name: String) -> Bool {
+        if paintParts.contains(name) { return true }
         let lowered = name.lowercased()
         return paintNames.contains { lowered.contains($0) }
     }
@@ -99,6 +105,9 @@ struct VehicleStage: View {
             component.materials = component.materials.map { material in
                 guard var physical = material as? PhysicallyBasedMaterial else { return material }
                 physical.baseColor = .init(tint: color)
+                physical.metallic = .init(floatLiteral: 0.7)
+                physical.roughness = .init(floatLiteral: 0.25)
+                physical.clearcoat = .init(floatLiteral: 1)
                 return physical
             }
             entity.components.set(component)
@@ -108,21 +117,29 @@ struct VehicleStage: View {
         }
     }
 
-    static func scene(_ model: Entity) -> Entity {
-        let root = Entity()
+    static func scene(_ model: Entity) -> Stage {
         let bounds = model.visualBounds(relativeTo: nil)
-        let size = max(bounds.extents.x, bounds.extents.z, 0.001)
-        model.scale = SIMD3(repeating: 1.6 / size)
-        model.position = -bounds.center * model.scale
-        root.addChild(model)
+        let factor = 1.6 / max(bounds.extents.x, bounds.extents.z, 0.001)
+        let holder = Entity()
+        holder.addChild(model)
+        holder.scale = SIMD3(repeating: factor)
+        holder.position = -bounds.center * factor
+        let pivot = Entity()
+        pivot.addChild(holder)
+        let root = Entity()
+        root.addChild(pivot)
         let light = DirectionalLight()
         light.light.intensity = 3000
         light.shadow = DirectionalLightComponent.Shadow()
         light.look(at: .zero, from: SIMD3(1, 2, 1.5), relativeTo: nil)
         root.addChild(light)
-        let camera = PerspectiveCamera()
-        camera.look(at: SIMD3(0, 0, 0), from: SIMD3(0, 0.45, 2.1), relativeTo: nil)
-        root.addChild(camera)
-        return root
+        root.position = SIMD3(0, 0.1, 0.65)
+        root.orientation = simd_quatf(angle: 0.22, axis: SIMD3(1, 0, 0))
+        return Stage(root: root, pivot: pivot)
     }
+}
+
+struct Stage {
+    let root: Entity
+    let pivot: Entity
 }
