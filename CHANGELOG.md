@@ -4,7 +4,7 @@ Todas as mudanças relevantes do Taycan Companion Concept. O formato segue o [Ke
 
 ## [Unreleased]
 
-A versão `1.0.0` sai desta seção quando o Rafael der o ok da tag `v1.0.0` na `main`.
+## [1.0.0] - 2026-12-01
 
 ### Added
 
