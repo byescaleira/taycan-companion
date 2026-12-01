@@ -61,11 +61,21 @@ private struct ReachButton: View {
     @Environment(MapModel.self) private var model
 
     var body: some View {
-        Button("Can I make it?", systemImage: "map") { model.openReach() }
-            .primaryButton()
-            .disabled(model.map == nil)
-            .padding(.horizontal, .spaceL)
-            .padding(.bottom, .spaceS)
+        VStack(spacing: .spaceXS) {
+            Button("Can I make it?", systemImage: "map") { model.openReach() }
+                .primaryButton()
+                .disabled(model.map == nil)
+                .accessibilityHint(
+                    model.map == nil ? Text("Needs the chargers. Pull to refresh.") : Text(""))
+            if model.map == nil {
+                Text("Needs the chargers. Pull to refresh.")
+                    .font(.footnote)
+                    .foregroundStyle(.companion)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, .spaceL)
+        .padding(.bottom, .spaceS)
     }
 }
 
