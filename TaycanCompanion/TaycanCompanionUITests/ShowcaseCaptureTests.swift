@@ -28,7 +28,11 @@ final class ShowcaseCaptureTests: XCTestCase {
         try XCTSkipIf(app.windowWidth >= 700, "Phone captures only")
         app.open("Vehicle")
         XCTAssertTrue(app.staticTexts["78%"].waitForExistence(timeout: 10))
+        let stage = app.descendants(matching: .any)["3D model of the Taycan 4S"]
+        XCTAssertTrue(stage.waitForExistence(timeout: 10))
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "The 3D model loads")], timeout: 4)
         capture("iphone-vehicle-light", of: app)
+        capture("iphone-vehicle-stage-light", of: app)
         app.open("Charging")
         XCTAssertTrue(app.buttons["Start charging"].firstMatch.waitForExistence(timeout: 10))
         capture("iphone-charging-light", of: app)

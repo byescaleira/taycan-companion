@@ -134,6 +134,8 @@ final class SnapshotScene {
         .environment(\.dynamicTypeSize, variant.dynamicTypeSize)
         .environment(\.colorScheme, variant.colorScheme)
         .environment(\.flatControls, true)
+        .environment(\.materialTime, 0)
+        .environment(\.materialTilt, .zero)
         .transaction { $0.disablesAnimations = true }
         let controller = UIHostingController(rootView: root)
         controller.overrideUserInterfaceStyle = variant.style

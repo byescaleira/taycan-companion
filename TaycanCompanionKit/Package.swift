@@ -110,7 +110,7 @@ let package = Package(
             dependencies: [
                 "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
                 "TaycanCompanionDesignSystem", "FeatureCore", "FeatureVehicle", "FeatureCharging",
-                "FeatureTrips", "FeatureMap", "FeatureSettings",
+                "FeatureTrips", "FeatureMap", "FeatureSettings", "AppShell",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]),
         .testTarget(

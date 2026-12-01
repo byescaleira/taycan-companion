@@ -42,6 +42,7 @@ public struct SplashScreen<Footer: View>: View {
     @Environment(SettingsModel.self) private var settings: SettingsModel?
     @Environment(\.appTint) private var appTint
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.materialTime) private var fixedTime
     @State private var ignition = IgnitionSequence()
     private let progress: Double?
     private let status: LocalizedStringKey?
@@ -102,7 +103,7 @@ public struct SplashScreen<Footer: View>: View {
         .background(.groupedBackground)
         .contentShape(.rect)
         .onTapGesture { ignition.cut() }
-        .task { await ignition.run(reduceMotion: reduceMotion) }
+        .task { await ignition.run(reduceMotion: reduceMotion || fixedTime != nil) }
         .sensoryFeedback(.impact(weight: .light), trigger: ignition.phase == .sweeping)
         .sensoryFeedback(.success, trigger: ignition.phase == .lit)
         .accessibilityElement(children: .combine)
