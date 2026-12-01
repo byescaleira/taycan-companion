@@ -8,17 +8,18 @@ struct AboutValuesSection: View {
     var body: some View {
         Section {
             IconRow(
-                "Private by design", detail: "No servers of its own and no account to create.",
-                symbol: "lock", color: .enxameCyan)
+                "Unofficial concept",
+                detail: "Unofficial concept made for a job interview, not affiliated with Porsche.",
+                symbol: "info.circle", color: .conceptPrimary)
             IconRow(
-                "Your iCloud, your call",
-                detail: "Sync goes only through your own iCloud account.", symbol: "icloud",
-                color: .enxameCyan)
+                "Sample data",
+                detail: "Vehicle data is sample data served by a simulated API inside the app.",
+                symbol: "server.rack", color: .conceptInfo)
             IconRow(
-                "No ads, no tracking", detail: "Nothing about you is sold, shared or measured.",
-                symbol: "hand.raised", color: .enxamePositive)
+                "Nothing leaves this device", detail: "No account, no tracking, no network calls.",
+                symbol: "hand.raised", color: .conceptSuccess)
         } header: {
-            Text("What TaycanCompanion Stands For").sectionTitle()
+            Text("About This Concept").sectionTitle()
         }
     }
 }
@@ -29,9 +30,9 @@ struct AboutValuesSection: View {
             Section {
                 VStack(spacing: .spaceM) {
                     VStack(spacing: .spaceXS) {
-                        Text("Know someone who'd like TaycanCompanion?").font(.titleMedium)
-                        Text("TaycanCompanion grows by word of mouth, one friend at a time.")
-                            .foregroundStyle(.secondary)
+                        Text("Know someone who'd like this concept?").font(.titleMedium)
+                        Text("It was built in the open, with an AI spec-driven process.")
+                            .foregroundStyle(.companion)
                     }
                     TaycanCompanionAnimationView(.launch)
                         .frame(maxWidth: 200)
@@ -54,7 +55,7 @@ struct AboutValuesSection: View {
                 ShareLink(
                     item: url, message: Text(about.shareMessage),
                     preview: SharePreview(
-                        "TaycanCompanion",
+                        "Taycan Companion Concept",
                         image: TaycanCompanionResourceImage.appIcon(settings.appIcon.previewName))
                 ) {
                     label
@@ -67,7 +68,7 @@ struct AboutValuesSection: View {
         }
 
         private var label: some View {
-            Label("Share TaycanCompanion with a friend", systemImage: "square.and.arrow.up")
+            Label("Share the concept", systemImage: "square.and.arrow.up")
         }
     }
 #endif
@@ -124,7 +125,7 @@ private struct AboutRateRow: View {
     }
 
     private var label: some View {
-        AboutLinkLabel(title: "Rate TaycanCompanion", symbol: "star", color: appTint)
+        AboutLinkLabel(title: "Rate the Concept", symbol: "star", color: appTint)
     }
 }
 
@@ -134,20 +135,21 @@ struct AboutCreditsSection: View {
     var body: some View {
         Section {
             IconRow(
-                "Made by one person in Brazil",
-                detail: "Every message reaches the person who writes the code.", symbol: "person",
-                color: .enxameWarning)
+                "Made by Rafael Escaleira",
+                detail: "An iOS engineer's take on an EV companion app.", symbol: "person",
+                color: .conceptWarning)
             if let url = about.lottieURL {
                 Link(destination: url) {
                     AboutLinkLabel(
                         title: "Lottie by Airbnb", detail: "Animations · Apache License 2.0",
-                        symbol: "wand.and.sparkles", color: .enxameTint)
+                        symbol: "wand.and.sparkles", color: .conceptPrimary)
                 }
             }
         } header: {
             Text("Credits").sectionTitle()
         } footer: {
-            Text("Thank you for trusting TaycanCompanion.")
+            Text("Unofficial concept made for a job interview, not affiliated with Porsche.")
+                .foregroundStyle(.companion)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
                 .padding(.top, .spaceL)

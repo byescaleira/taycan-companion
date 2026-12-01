@@ -53,7 +53,7 @@ private struct GuideStepRow: View {
             SymbolBadge(step.symbol, color: step.color, size: .badgeM, style: .filled)
             VStack(alignment: .leading, spacing: .spaceHairline) {
                 Text(step.title).font(.rowTitle)
-                Text(step.detail).font(.rowDetail).foregroundStyle(.secondary)
+                Text(step.detail).font(.rowDetail).foregroundStyle(.companion)
             }
             .fixedSize(horizontal: false, vertical: true)
         }

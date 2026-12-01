@@ -1,0 +1,24 @@
+{
+  "vehicle_id": "macan-4-electric",
+  "read_at": "2026-11-28T09:42:00Z",
+  "state_of_charge_percent": 18,
+  "estimated_range_km": 98,
+  "plug_state": "unplugged",
+  "lock_state": "unlocked",
+  "cabin": {
+    "temperature_celsius": 19,
+    "climate_on": false
+  },
+  "odometer_km": 5210,
+  "tires_bar": {
+    "front_left": 2.5,
+    "front_right": 2.5,
+    "rear_left": 2.5,
+    "rear_right": null
+  },
+  "location": {
+    "latitude": 41.3917,
+    "longitude": 2.1649,
+    "name": "Home · Eixample"
+  }
+}

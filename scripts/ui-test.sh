@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
+"$project_root/scripts/generate.sh"
 build_root="${TAYCANCOMPANION_BUILD_ROOT:-$HOME/Library/Developer/TaycanCompanionBuild}"
 destination="${TAYCANCOMPANION_TEST_DESTINATION:-platform=iOS Simulator,name=iPad Pro 13-inch (M5),OS=27.0}"
 results="$build_root/UITests/$(date +%Y%m%d-%H%M%S).xcresult"

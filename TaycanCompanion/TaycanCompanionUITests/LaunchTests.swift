@@ -5,12 +5,14 @@ final class LaunchTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor func testLaunchShowsHomeAndOpensSettings() {
-        let app = XCUIApplication.taycanCompanion()
+    @MainActor func testLaunchShowsEveryTabAndOpensSettings() {
+        let app = XCUIApplication.taycanCompanion(reset: true)
         app.launch()
         XCTAssertTrue(app.waitForSections())
-        XCTAssertTrue(app.buttons["Home"].firstMatch.exists)
-        capture(app, "home")
+        for tab in ["Vehicle", "Charging", "Trips", "Map", "Settings"] {
+            XCTAssertTrue(app.buttons[tab].firstMatch.exists, tab)
+        }
+        capture(app, "vehicle")
         #if !os(tvOS)
             XCTAssertTrue(app.openSettings())
             capture(app, "settings")

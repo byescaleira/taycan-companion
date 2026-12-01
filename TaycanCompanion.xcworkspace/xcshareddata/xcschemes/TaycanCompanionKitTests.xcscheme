@@ -26,6 +26,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "TaycanCompanionSnapshotTests"
+               BuildableName = "TaycanCompanionSnapshotTests"
+               BlueprintName = "TaycanCompanionSnapshotTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "TaycanCompanionDataTests"
                BuildableName = "TaycanCompanionDataTests"
                BlueprintName = "TaycanCompanionDataTests"
@@ -56,6 +66,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "TaycanCompanionMockTests"
+               BuildableName = "TaycanCompanionMockTests"
+               BlueprintName = "TaycanCompanionMockTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "FeatureCoreTests"
                BuildableName = "FeatureCoreTests"
                BlueprintName = "FeatureCoreTests"
@@ -76,9 +96,39 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FeatureHomeTests"
-               BuildableName = "FeatureHomeTests"
-               BlueprintName = "FeatureHomeTests"
+               BlueprintIdentifier = "FeatureVehicleTests"
+               BuildableName = "FeatureVehicleTests"
+               BlueprintName = "FeatureVehicleTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FeatureChargingTests"
+               BuildableName = "FeatureChargingTests"
+               BlueprintName = "FeatureChargingTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FeatureTripsTests"
+               BuildableName = "FeatureTripsTests"
+               BlueprintName = "FeatureTripsTests"
+               ReferencedContainer = "container:TaycanCompanionKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FeatureMapTests"
+               BuildableName = "FeatureMapTests"
+               BlueprintName = "FeatureMapTests"
                ReferencedContainer = "container:TaycanCompanionKit">
             </BuildableReference>
          </TestableReference>

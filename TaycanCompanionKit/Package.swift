@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "TaycanCompanionKit",
     defaultLocalization: "en",
-    platforms: [.iOS("26.0"), .macOS("26.0"), .visionOS("26.0")],
+    platforms: [.iOS("26.0")],
     products: [
         .library(
             name: "TaycanCompanionWidgetKit",
@@ -12,18 +12,23 @@ let package = Package(
         .library(
             name: "TaycanCompanionKit",
             targets: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
-                "AppShell",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "FeatureCore",
+                "FeatureSettings", "AppShell",
             ]),
     ],
     dependencies: [
-        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.0")
+        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.0"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.0"),
     ],
     targets: [
         .target(name: "TaycanCompanionDomain"),
         .target(name: "TaycanCompanionData", dependencies: ["TaycanCompanionDomain"]),
-        .target(name: "TaycanCompanionDesignSystem", resources: [.copy("Fonts")]),
+        .target(name: "TaycanCompanionDesignSystem"),
         .target(name: "TaycanCompanionResource", resources: [.process("Assets")]),
+        .target(
+            name: "TaycanCompanionMock", dependencies: ["TaycanCompanionDomain"],
+            resources: [.copy("Resources/Fixtures")]),
         .target(
             name: "FeatureCore",
             dependencies: [
@@ -34,7 +39,16 @@ let package = Package(
             name: "FeatureGuides",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
-            name: "FeatureHome",
+            name: "FeatureVehicle",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureCharging",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureTrips",
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+        .target(
+            name: "FeatureMap",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
             name: "FeatureSettings",
@@ -45,18 +59,19 @@ let package = Package(
         .target(
             name: "AppShell",
             dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionDesignSystem",
-                "FeatureCore",
-                "FeatureGuides", "FeatureHome", "FeatureSettings",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "TaycanCompanionDesignSystem", "FeatureCore", "FeatureGuides", "FeatureSettings",
+                "FeatureVehicle", "FeatureCharging", "FeatureTrips", "FeatureMap",
             ]),
         .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
         .testTarget(
             name: "TaycanCompanionDataTests",
-            dependencies: ["TaycanCompanionDomain", "TaycanCompanionData"]),
+            dependencies: ["TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock"]),
         .testTarget(
             name: "TaycanCompanionDesignSystemTests", dependencies: ["TaycanCompanionDesignSystem"]),
         .testTarget(
             name: "TaycanCompanionResourceTests", dependencies: ["TaycanCompanionResource"]),
+        .testTarget(name: "TaycanCompanionMockTests", dependencies: ["TaycanCompanionMock"]),
         .testTarget(
             name: "FeatureCoreTests",
             dependencies: [
@@ -70,19 +85,36 @@ let package = Package(
                 "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureGuides",
             ]),
         .testTarget(
-            name: "FeatureHomeTests",
-            dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureHome",
-            ]),
+            name: "FeatureVehicleTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureVehicle"]),
+        .testTarget(
+            name: "FeatureChargingTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureCharging"]),
+        .testTarget(
+            name: "FeatureTripsTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureTrips"]),
+        .testTarget(
+            name: "FeatureMapTests",
+            dependencies: ["TaycanCompanionDomain", "FeatureCore", "FeatureMap"]),
         .testTarget(
             name: "FeatureSettingsTests",
             dependencies: [
                 "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
             ]),
         .testTarget(
+            name: "TaycanCompanionSnapshotTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "TaycanCompanionDesignSystem", "FeatureCore", "FeatureVehicle", "FeatureCharging",
+                "FeatureTrips", "FeatureMap", "FeatureSettings",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]),
+        .testTarget(
             name: "AppShellTests",
             dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "AppShell",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "FeatureCore",
+                "AppShell",
             ]),
     ]
 )

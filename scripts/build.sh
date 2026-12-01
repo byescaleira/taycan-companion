@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
+"$project_root/scripts/generate.sh"
 build_root="${TAYCANCOMPANION_BUILD_ROOT:-$HOME/Library/Developer/TaycanCompanionBuild}"
 configuration="${1:-Debug}"
-platforms="${2:-ios macos visionos}"
+platforms="${2:-ios}"
 build() {
   xcodebuild -workspace "$project_root/TaycanCompanion.xcworkspace" -scheme Production \
     -configuration "$configuration" -destination "$1" -derivedDataPath "$2" \

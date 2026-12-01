@@ -3,7 +3,6 @@ included:
   - TaycanCompanion/Shared
   - TaycanCompanion/TaycanCompanionWidgets
   - TaycanCompanion/TaycanCompanionUITests
-  - TaycanCompanion/TaycanCompanionStoreTests
   - TaycanCompanionKit/Sources
   - TaycanCompanionKit/Tests
   - TaycanCompanionKit/Package.swift

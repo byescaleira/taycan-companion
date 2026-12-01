@@ -41,7 +41,7 @@ private struct WhatsNewHero: View {
         VStack(spacing: .spaceM) {
             HStack(spacing: -.spaceS) {
                 ForEach(Array(release.heroNotes.enumerated()), id: \.element.id) { index, note in
-                    SymbolBadge(note.symbol, color: note.color.color, size: .badgeL, style: .filled)
+                    SymbolBadge(note.symbol, color: note.color, size: .badgeL, style: .filled)
                         .overlay(Circle().stroke(Color.groupedBackground, lineWidth: 3))
                         .releaseCascade(index)
                 }
@@ -50,7 +50,7 @@ private struct WhatsNewHero: View {
             Chip("Current Version", color: appTint, shape: .capsule).textCase(.uppercase)
             VStack(spacing: .spaceXS) {
                 Text(verbatim: release.title).font(.titleLarge)
-                Text(verbatim: release.headline).font(.body).foregroundStyle(.secondary)
+                Text(verbatim: release.headline).font(.body).foregroundStyle(.companion)
             }
         }
         .multilineTextAlignment(.center)
@@ -76,10 +76,10 @@ private struct ReleaseNoteCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: .spaceM) {
-            SymbolBadge(note.symbol, color: note.color.color, size: .badgeL, style: .filled)
+            SymbolBadge(note.symbol, color: note.color, size: .badgeL, style: .filled)
             VStack(alignment: .leading, spacing: .space2XS) {
                 Text(verbatim: note.title).font(.rowTitle)
-                Text(verbatim: note.detail).font(.rowDetail).foregroundStyle(.secondary)
+                Text(verbatim: note.detail).font(.rowDetail).foregroundStyle(.companion)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -100,7 +100,7 @@ private struct EarlierRelease: View {
                 ForEach(release.notes) { note in
                     IconRow(
                         verbatim: note.title, detail: note.detail, symbol: note.symbol,
-                        color: note.color.color)
+                        color: note.color)
                 }
             }
             .padding(.spaceL)

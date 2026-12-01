@@ -1,0 +1,101 @@
+{
+  "vehicle_id": "taycan-4s",
+  "trips": [
+    {
+      "id": "taycan-1",
+      "days_ago": 0,
+      "start_time": "08:10",
+      "duration_minutes": 32,
+      "origin": "Home",
+      "destination": "Office",
+      "distance_km": 18.4,
+      "energy_kwh": 3.9,
+      "start_percent": 82,
+      "end_percent": 78
+    },
+    {
+      "id": "taycan-2",
+      "days_ago": 1,
+      "start_time": "18:05",
+      "duration_minutes": 35,
+      "origin": "Office",
+      "destination": "Home",
+      "distance_km": 19.0,
+      "energy_kwh": 3.7,
+      "start_percent": 86,
+      "end_percent": 82
+    },
+    {
+      "id": "taycan-3",
+      "days_ago": 2,
+      "start_time": "10:00",
+      "duration_minutes": 41,
+      "origin": "Home",
+      "destination": "Sitges",
+      "distance_km": 42.0,
+      "energy_kwh": 8.6,
+      "start_percent": 90,
+      "end_percent": 81
+    },
+    {
+      "id": "taycan-4",
+      "days_ago": 2,
+      "start_time": "18:30",
+      "duration_minutes": 44,
+      "origin": "Sitges",
+      "destination": "Home",
+      "distance_km": 41.6,
+      "energy_kwh": 8.1,
+      "start_percent": 81,
+      "end_percent": 73
+    },
+    {
+      "id": "taycan-5",
+      "days_ago": 5,
+      "start_time": "09:00",
+      "duration_minutes": 68,
+      "origin": "Home",
+      "destination": "Girona",
+      "distance_km": 102.0,
+      "energy_kwh": 21.4,
+      "start_percent": 92,
+      "end_percent": 70
+    },
+    {
+      "id": "taycan-6",
+      "days_ago": 5,
+      "start_time": "19:00",
+      "duration_minutes": 70,
+      "origin": "Girona",
+      "destination": "Home",
+      "distance_km": 101.4,
+      "energy_kwh": 20.9,
+      "start_percent": 70,
+      "end_percent": 48
+    },
+    {
+      "id": "taycan-7",
+      "days_ago": 9,
+      "start_time": "09:30",
+      "duration_minutes": 58,
+      "origin": "Home",
+      "destination": "Montserrat",
+      "distance_km": 61.8,
+      "energy_kwh": 13.6,
+      "start_percent": 88,
+      "end_percent": 74
+    },
+    {
+      "id": "taycan-8",
+      "days_ago": 9,
+      "start_time": "16:00",
+      "duration_minutes": 55,
+      "origin": "Montserrat",
+      "destination": "Home",
+      "distance_km": 62.0,
+      "energy_kwh": 12.2,
+      "start_percent": 74,
+      "end_percent": 61
+    }
+  ]
+}

@@ -29,7 +29,7 @@ public struct ExampleRow: View {
 
     public init(
         _ title: String, detail: String? = nil, value: String, valueColor: Color = .primary,
-        symbol: String? = nil, color: Color = .secondary
+        symbol: String? = nil, color: Color = .companion
     ) {
         self.title = title
         self.detail = detail
@@ -47,7 +47,7 @@ public struct ExampleRow: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).font(.subheadline.weight(.semibold))
                 if let detail {
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                    Text(detail).font(.caption).foregroundStyle(.companion)
                 }
             }
             .lineLimit(1)
@@ -111,7 +111,7 @@ public struct ExampleHeadline: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let detail {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(.companion)
             }
         }
         .frame(maxWidth: .infinity)

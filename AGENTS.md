@@ -1,16 +1,17 @@
-# TaycanCompanion
+# Taycan Companion Concept
 
 Guia para qualquer agente de código (Claude Code, Codex, Cursor e afins) e para quem chega ao repositório. É a fonte compartilhada das regras, dos comandos e da estrutura; o `CLAUDE.md` importa este arquivo e acrescenta só o que é do Claude Code.
 
-App SwiftUI para iOS, iPadOS, macOS e visionOS 27, com SwiftData local e sincronização CloudKit (`iCloud.taycancompanion`) em aparelhos assinados, site público em `taycancompanion.byescaleira.com` e o TaycanCompanion na Web em `/app`.
+App demo SwiftUI para iPhone e iPad (iOS 26 ou mais novo): um conceito não oficial de app companheiro de carro elétrico, feito para uma entrevista de iOS Engineer na Porsche Digital Barcelona. Dados de exemplo do Taycan 4S e do Macan 4 Electric vêm de uma API REST simulada dentro do app; nada sai do aparelho. Problema, público e promessa em [docs/brief.md](docs/brief.md).
 
 ## Regras
 
 - **Constituição:** [docs/constitution.md](docs/constitution.md) traz as regras inegociáveis (processo, arquitetura, código, design, textos, verificação, git, aprovação humana). Ela vence qualquer outro texto do repositório, inclusive os canvases.
 - **Idioma:** responda em pt-BR, inclusive nas notas de andamento; código, chaves de texto, nomes de tipos e commits em inglês.
 - **Código:** zero comentários, zero warnings, Swift Testing para toda lógica nova, tokens do design system em vez de números soltos.
-- **Aprovação humana:** push para `main`, push direto na `development` (o PR da fase é a exceção: o agente o abre e mergeia depois dos checks e dos revisores), merge na `main`, envio para a App Store ou o TestFlight, publicação do site e deploy na VPS só com o ok explícito do usuário, pedido a cada vez.
-- **CI:** Xcode Cloud (`ci_scripts/`). O repositório não usa GitHub Actions.
+- **Aprovação humana:** push para `main`, push direto na `development` (o PR da fase é a exceção: o agente o abre e mergeia depois dos checks e dos revisores), merge na `main`, tag de versão e mudança de visibilidade do repositório só com o ok explícito do usuário, pedido a cada vez. O app nunca vai para a App Store nem para o TestFlight.
+- **Marca e licença:** a fonte Porsche Next, os ícones e o brasão da Porsche nunca são baixados nem commitados; a fonte só entra se existir em `Assets/Porsche/Fonts/` (fora do git). Todo lugar público traz "Unofficial concept made for a job interview, not affiliated with Porsche." ([ADR 0002](docs/adr/0002-porsche-inspired-visual-without-porsche-assets.md)).
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) e o projeto gerado pelo XcodeGen a partir do `project.yml`, com o `.xcodeproj` fora do git ([ADR 0003](docs/adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)). Rode `scripts/generate.sh` antes de abrir o workspace.
 - **Simulador:** só pelo sim-monitor ou por `scripts/simulator.sh acquire/release <udid>`, no máximo dois ligados na máquina; verificação visual no iPhone físico quando houver.
 - **Cache de build:** `~/Library/Developer/TaycanCompanionBuild`, ou `TAYCANCOMPANION_BUILD_ROOT` próprio por agente em paralelo; um build pesado por vez.
 
@@ -37,52 +38,47 @@ O repositório segue o SPDD (Structured-Prompt-Driven Development, do [open-spdd
 
 | Comando | Para quê |
 | --- | --- |
-| `scripts/verify.sh --quick [ios\|macos\|visionos]` | Durante o trabalho: build da plataforma (iOS por padrão), testes dos alvos afetados e checagens da web |
-| `scripts/verify.sh --full` | Uma vez, antes do merge da fase: lint, build das três plataformas, suíte inteira, web, admin e auditoria |
+| `scripts/generate.sh` | Gera o `TaycanCompanion.xcodeproj` pelo XcodeGen fixado (2.46.0); os scripts de build e teste já chamam |
+| `scripts/verify.sh --quick` | Durante o trabalho: build iOS e testes dos alvos afetados |
+| `scripts/verify.sh --full` | Uma vez, antes do merge da fase: lint, build iOS, suíte inteira e auditoria |
 | `scripts/format.sh` | Formata o Swift (`--check` só confere) |
 | `scripts/lint.sh` | Formatação e SwiftLint estrito (`.swiftlint.yml`) |
-| `scripts/build.sh Debug [ios\|macos\|visionos]` | Build das três plataformas, ou de uma |
+| `scripts/build.sh Debug [ios]` | Build do app |
 | `scripts/test.sh [--affected]` | Suíte `TaycanCompanionKitTests` no simulador (só os alvos afetados com `--affected`) |
-| `scripts/store-test.sh` | `TaycanCompanionStoreTests` com o `TaycanCompanion.storekit` |
 | `scripts/ui-test.sh` | `TaycanCompanionUITests` |
 | `scripts/strings.sh` | Sincroniza o `Localizable.xcstrings` com os textos do último `scripts/build.sh Debug`; depois traduza os 10 idiomas |
 | `scripts/audit.sh` | Auditoria do pacote (pula enquanto não houver o `TaycanCompanionAudit`) |
 | `scripts/simulator.sh acquire\|release <udid>`, `status` | Reserva, devolve e lista simuladores (limite de 2) |
 | `scripts/icons.sh`, `python3 scripts/animations.py`, `node scripts/animation-sheet.mjs <pasta>` | Ícone, animações Lottie em loop e a folha de quadros |
-| `python3 scripts/sandbox-tester.py` | Testadores da sandbox da App Store |
-| `node scripts/site-server.mjs` | Site e ponte em `http://127.0.0.1:4173` |
-| `python3 scripts/site-i18n.py extract\|check` | Textos do site nos 10 idiomas |
-| `node --test bridge/server.test.mjs site/web-crypto.test.mjs` | Testes da ponte e da cifra |
-| `cd admin && npm ci --ignore-scripts && node --test test/*.test.mjs` | Testes do admin |
 
-Durante o trabalho e antes de cada commit, `scripts/verify.sh --quick`; uma vez antes do merge da fase, `scripts/verify.sh --full` (`scripts/store-test.sh` e `scripts/ui-test.sh` quando a mudança tocar compras ou fluxos de interface). Nunca diga que verificou o que não verificou.
+Durante o trabalho e antes de cada commit, `scripts/verify.sh --quick`; uma vez antes do merge da fase, `scripts/verify.sh --full` (`scripts/ui-test.sh` quando a mudança tocar fluxos de interface) e o CI do GitHub verde no PR. Nunca diga que verificou o que não verificou.
 
 ## Estrutura
 
 ```text
-taycancompanion/
+taycan-companion/
 ├── AGENTS.md, CLAUDE.md           regras para agentes (este arquivo e as notas do Claude Code)
-├── .claude/                       settings.json (permissões e plugin) e launch.json (preview do site)
-├── .byescaleira-sdd.json                configuração da auditoria do plugin
-├── TaycanCompanion.xcworkspace            projeto + pacote; scheme compartilhado TaycanCompanionKitTests
-├── TaycanCompanion/                       projeto Xcode fino, app, TaycanCompanionUITests e TaycanCompanionStoreTests
-├── TaycanCompanionKit/                    pacote com um target por feature (Sources/<Target>, Tests/<Target>Tests)
-├── site/, bridge/, admin/         site público com o TaycanCompanion na Web, ponte cifrada e painel na VPS
-├── scripts/, ci_scripts/          ferramentas locais e Xcode Cloud
+├── project.yml                    projeto do app para o XcodeGen; o .xcodeproj é gerado e fica fora do git
+├── .github/workflows/ci.yml       CI no GitHub Actions
+├── .claude/                       settings.json (permissões e plugin)
+├── .byescaleira-sdd.json          configuração da auditoria do plugin
+├── TaycanCompanion.xcworkspace    projeto gerado + pacote; scheme compartilhado TaycanCompanionKitTests
+├── TaycanCompanion/               app fino e TaycanCompanionUITests
+├── TaycanCompanionKit/            pacote com um target por feature (Sources/<Target>, Tests/<Target>Tests)
+├── scripts/                       ferramentas locais e do CI
 ├── spdd/                          índice, análises, canvases, revisões e histórias (SPDD)
-└── docs/                          constituição, ADRs, evidências dos PRs e guias
+└── docs/                          brief, constituição, ADRs, evidências dos PRs e guias
 ```
 
 ## Documentação
 
-- [Constituição](docs/constitution.md), [SPDD: análises e canvases](spdd/README.md), [ADRs](docs/adr/README.md) e o [histórico de decisões](docs/decisions.md).
-- [Arquitetura](docs/architecture.md), [design system](docs/design-system.md), [backlog](docs/backlog.md) e [roadmap](docs/roadmap.md).
-- [Atualização obrigatória](docs/force-update.md), [compras e sandbox](docs/subscription-sandbox.md), [site e web](docs/web.md), [admin](docs/admin.md), [validação antes de distribuir](docs/validation.md) e [App Store](docs/app-store/README.md).
-- Padrão completo dos apps (processo, arquitetura, design, textos, testes, release): skill `byescaleira-sdd` do plugin `byescaleira-workspace`.
+- [Brief](docs/brief.md), [constituição](docs/constitution.md), [SPDD: análises e canvases](spdd/README.md), [ADRs](docs/adr/README.md) e o [histórico de decisões](docs/decisions.md).
+- [Arquitetura](docs/architecture.md), [design system](docs/design-system.md), [validação](docs/validation.md), [backlog](docs/backlog.md) e [roadmap](docs/roadmap.md).
+- Padrão completo dos apps (processo, arquitetura, design, textos, testes): skill `byescaleira-sdd` do plugin `byescaleira-workspace`; onde esta demo foge dele, valem os ADRs 0002 a 0007.
 
 ## Versão
 
-Mínimo de sistema 26, tudo do 27 por `#available`; `MARKETING_VERSION` SemVer igual em todos os alvos; [CHANGELOG.md](CHANGELOG.md) com `Unreleased` atualizado em todo PR; tag `vX.Y.Z` em cada versão da loja, com o ok do usuário ([constituição](docs/constitution.md), regra 13).
+Mínimo iOS e iPadOS 26, tudo do 27 por `#available` (e `#if compiler(>=6.4)` quando a API só existe no SDK 27, porque o runner do GitHub ainda usa o Xcode 26); `MARKETING_VERSION` SemVer igual em todos os alvos; [CHANGELOG.md](CHANGELOG.md) com `Unreleased` atualizado em todo PR; tag `vX.Y.Z` em cada versão da demo na `main`, com o ok do usuário ([constituição](docs/constitution.md), regra 13).
 
 ## Git flow
 

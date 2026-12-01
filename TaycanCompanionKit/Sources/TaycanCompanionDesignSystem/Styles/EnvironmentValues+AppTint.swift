@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry public var appTint: Color = .enxameTint
+    @Entry public var appTint: Color = .conceptPrimary
 }
 
 extension View {

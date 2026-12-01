@@ -35,7 +35,19 @@ public struct AdaptiveList<SelectionValue: Hashable, Content: View>: View {
                 .background(.groupedBackground)
                 .environment(\.isGroupedColumn, true)
             } else {
-                List(selection: selection) { content }
+                List(selection: selection) {
+                    ForEach(sections: content) { section in
+                        Section {
+                            section.content
+                        } header: {
+                            if !section.header.isEmpty { section.header }
+                        } footer: {
+                            if !section.footer.isEmpty {
+                                section.footer.foregroundStyle(.companion)
+                            }
+                        }
+                    }
+                }
             }
         }
         .onGeometryChange(for: Int.self) { [columnWidth] proxy in

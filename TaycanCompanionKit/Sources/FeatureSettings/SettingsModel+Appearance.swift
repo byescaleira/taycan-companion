@@ -1,12 +1,14 @@
 import FeatureCore
 import Foundation
+import SwiftUI
+import TaycanCompanionDesignSystem
 import TaycanCompanionDomain
 
 struct ThemeSample {
     struct Row: Identifiable {
         let symbol: String
         let title: String
-        let color: RetroColor
+        let color: Color
         let detail: String
         let fraction: Double
 
@@ -20,29 +22,31 @@ struct ThemeSample {
 }
 
 extension SettingsModel {
-    var tintName: String { RetroColor.name(for: tint) }
-
     var themeFooter: String {
         switch appearance {
         case .system:
             String(
-                appLocalized: "TaycanCompanion follows the light and dark setting of your device.")
+                appLocalized:
+                    "Taycan Companion Concept follows the light and dark setting of your device.")
         case .light, .dark:
-            String(appLocalized: "TaycanCompanion keeps this look whatever your device uses.")
+            String(
+                appLocalized: "Taycan Companion Concept keeps this look whatever your device uses.")
         }
     }
 
     var themeSample: ThemeSample {
         ThemeSample(
-            title: String(appLocalized: "Home"),
-            caption: String(appLocalized: "Your Items"),
+            title: String(appLocalized: "Vehicle"),
+            caption: String(appLocalized: "Taycan 4S"),
             headline: 12.formatted(.number.locale(.app)),
             rows: [
                 ThemeSample.Row(
-                    symbol: "lightbulb", title: String(appLocalized: "First idea"), color: .mustard,
+                    symbol: "bolt", title: String(appLocalized: "Battery"),
+                    color: .conceptWarning,
                     detail: String(appLocalized: "Today"), fraction: 0.64),
                 ThemeSample.Row(
-                    symbol: "calendar", title: String(appLocalized: "Weekend plan"), color: .teal,
+                    symbol: "road.lanes", title: String(appLocalized: "Range"),
+                    color: .conceptInfo,
                     detail: String(appLocalized: "Yesterday"), fraction: 0.3),
             ])
     }
@@ -50,7 +54,7 @@ extension SettingsModel {
     var languageFooter: String {
         String(
             appLocalized:
-                "TaycanCompanion changes language right away. System texts, such as the keyboard and date pickers, follow the next time the app opens."
+                "Taycan Companion Concept changes language right away. System texts, such as the keyboard and date pickers, follow the next time the app opens."
         )
     }
 }

@@ -7,8 +7,12 @@ public struct TaycanCompanionWindow {
     public let session: SessionModel
     public let navigation: TaycanCompanionNavigation
 
-    public init(provider: any RepositoryProvider) {
-        session = SessionModel(repositories: provider.repositories)
+    public init(
+        vehicles: any VehicleRepository, charging: any ChargingRepository,
+        trips: any TripRepository, chargers: any ChargerRepository
+    ) {
+        session = SessionModel(
+            vehicles: vehicles, charging: charging, trips: trips, chargers: chargers)
         navigation = TaycanCompanionNavigation()
     }
 }

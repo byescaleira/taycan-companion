@@ -58,7 +58,7 @@ public struct SplashScreen<Footer: View>: View {
         VStack(spacing: .spaceL) {
             AppIconImage(icon: settings?.appIcon ?? .standard, size: .badgeXL * 2)
                 .shadow(color: .black.opacity(.opacityFill), radius: .spaceM, y: .spaceS)
-            Text(verbatim: "TaycanCompanion")
+            Text(verbatim: "Taycan Companion Concept")
                 .font(.titleLarge)
             VStack(spacing: .spaceS) {
                 if let progress {
@@ -68,7 +68,7 @@ public struct SplashScreen<Footer: View>: View {
                 if let status {
                     Text(status)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                         .contentTransition(.opacity)
                 }
             }
@@ -78,7 +78,7 @@ public struct SplashScreen<Footer: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.groupedBackground)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Opening TaycanCompanion")
+        .accessibilityLabel("Opening Taycan Companion Concept")
     }
 }
 

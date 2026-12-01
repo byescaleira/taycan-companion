@@ -31,7 +31,7 @@ public struct GuidePage<Artwork: View, Content: View>: View {
         VStack(spacing: .spaceXL) {
             VStack(spacing: .spaceS) {
                 title.font(.titleLarge)
-                message.font(.body).foregroundStyle(.secondary)
+                message.font(.body).foregroundStyle(.companion)
             }
             .multilineTextAlignment(.center)
             artwork
