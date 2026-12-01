@@ -64,6 +64,8 @@ public struct SplashScreen<Footer: View>: View {
                     .resizable()
                     .scaledToFit()
                     .frame(height: .badgeXL * 2)
+                    .clipShape(.rect(cornerRadius: .radiusL, style: .continuous))
+                    .iconShadow()
                     .opacity(ignition.phase == .dark ? 0 : 1)
                     .animation(
                         reduceMotion ? nil : .easeIn(duration: IgnitionSequence.crestFade),
