@@ -3,6 +3,7 @@ import FeatureSettings
 import Observation
 import SwiftUI
 import TaycanCompanionDesignSystem
+import TaycanCompanionResource
 
 @MainActor @Observable
 public final class LaunchProgress {
@@ -41,6 +42,7 @@ public struct SplashScreen<Footer: View>: View {
     @Environment(SettingsModel.self) private var settings: SettingsModel?
     @Environment(\.appTint) private var appTint
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var ignition = IgnitionSequence()
     private let progress: Double?
     private let status: LocalizedStringKey?
     private let footer: Footer
@@ -56,27 +58,51 @@ public struct SplashScreen<Footer: View>: View {
 
     public var body: some View {
         VStack(spacing: .spaceL) {
-            AppIconImage(icon: settings?.appIcon ?? .standard, size: .badgeXL * 2)
-                .shadow(color: .black.opacity(.opacityFill), radius: .spaceM, y: .spaceS)
+            Spacer()
+            if let crest = TaycanCompanionResourceImage.brand(TaycanCompanionResourceImage.crest) {
+                crest
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: .badgeXL * 2)
+                    .opacity(ignition.phase == .dark ? 0 : 1)
+                    .animation(
+                        reduceMotion ? nil : .easeIn(duration: IgnitionSequence.crestFade),
+                        value: ignition.phase
+                    )
+                    .accessibilityHidden(true)
+            } else {
+                AppIconImage(icon: settings?.appIcon ?? .standard, size: .badgeXL * 2)
+                    .iconShadow()
+            }
             Text(verbatim: "Taycan Companion Concept")
                 .font(.titleLarge)
-            VStack(spacing: .spaceS) {
-                if let progress {
-                    ProgressBar(value: progress, color: appTint)
-                        .frame(maxWidth: .ring * 2)
-                }
-                if let status {
-                    Text(status)
-                        .font(.footnote)
-                        .foregroundStyle(.companion)
-                        .contentTransition(.opacity)
-                }
+            TimelineView(.animation(paused: ignition.phase != .sweeping)) { context in
+                LightBar(
+                    fraction: ignition.fraction(at: context.date), limit: nil,
+                    state: ignition.phase == .lit ? .on : .pulsing, color: appTint)
             }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: progress)
+            .frame(maxWidth: .ring * 3)
+            if let status {
+                Text(status)
+                    .font(.footnote)
+                    .foregroundStyle(.companion)
+                    .contentTransition(.opacity)
+            }
+            Spacer()
+            Text("Unofficial concept made for a job interview, not affiliated with Porsche.")
+                .font(.footnote)
+                .foregroundStyle(.companion)
+                .multilineTextAlignment(.center)
             footer
         }
+        .padding(.spaceInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.groupedBackground)
+        .contentShape(.rect)
+        .onTapGesture { ignition.cut() }
+        .task { await ignition.run(reduceMotion: reduceMotion) }
+        .sensoryFeedback(.impact(weight: .light), trigger: ignition.phase == .sweeping)
+        .sensoryFeedback(.success, trigger: ignition.phase == .lit)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Opening Taycan Companion Concept")
     }

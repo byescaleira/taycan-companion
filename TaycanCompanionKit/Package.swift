@@ -60,8 +60,9 @@ let package = Package(
             name: "AppShell",
             dependencies: [
                 "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
-                "TaycanCompanionDesignSystem", "FeatureCore", "FeatureGuides", "FeatureSettings",
-                "FeatureVehicle", "FeatureCharging", "FeatureTrips", "FeatureMap",
+                "TaycanCompanionDesignSystem", "TaycanCompanionResource", "FeatureCore",
+                "FeatureGuides", "FeatureSettings", "FeatureVehicle", "FeatureCharging",
+                "FeatureTrips", "FeatureMap",
             ]),
         .testTarget(name: "TaycanCompanionDomainTests", dependencies: ["TaycanCompanionDomain"]),
         .testTarget(

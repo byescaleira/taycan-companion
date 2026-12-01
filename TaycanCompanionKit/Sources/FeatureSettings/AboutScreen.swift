@@ -31,7 +31,7 @@ private struct AboutHeroSection: View {
         Section {
             VStack(spacing: .spaceM) {
                 AppIconImage(icon: settings.appIcon, size: .badgeXL * 1.5)
-                    .shadow(color: .black.opacity(.opacityTint), radius: 10, y: 4)
+                    .iconShadow()
                     .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
                     .opacity(isShown || reduceMotion ? 1 : 0)
                 VStack(spacing: .space2XS) {
