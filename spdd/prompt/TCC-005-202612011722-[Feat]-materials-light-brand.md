@@ -150,12 +150,17 @@ Fica de fora:
   - **When** a aba abre
   - **Then** acima do herói fica um palco de 220 pt de altura:
     - fundo de metal;
-    - o modelo do Taycan em vista três quartos;
+    - o modelo do Taycan em vista três quartos, com iluminação por imagem (IBL) e sombra no chão;
     - uma faixa da barra de luz no chão, na cor da pintura.
+- **O 3D mostra o estado, não só enfeita** (crítica dos donos da Lucid, prêmio da Rivian; `docs/research/2026-12-01-car-app-design-references.md`).
+  - **Given** o carro carregando **Then** a faixa de luz no chão pulsa como a `LightBar`.
+  - **Given** o carro conectado e parado **Then** a faixa fica acesa.
+  - **Given** o carro desconectado **Then** a faixa fica apagada.
+  - A pintura vai na carroceria.
 - **Girar com o dedo.**
   - **Given** o palco
   - **When** a pessoa arrasta na horizontal
-  - **Then** o carro gira no próprio eixo;
+  - **Then** o carro gira no próprio eixo vertical, sempre preso ao chão (o eixo y travado, como no exemplo de carro da Apple);
   - **When** ela solta **Then** ele desacelera até parar.
   - Um toque duplo volta à vista três quartos.
 - **Giro lento sozinho.** Sem toque, o carro gira 6° por segundo, só em primeiro plano e sem `MotionBudget` restrito nem Reduzir movimento.
@@ -324,7 +329,15 @@ classDiagram
    - o `materialTime` fixa o tempo;
    - o palco 3D sai quando `flatControls` é verdadeiro;
    - as referências do herói, da Charging e da splash são regravadas pelo CI (ADR 0010).
-10. **Referências** (análise `TCC-005`):
+10. **Referências** (análise `TCC-005` e a pesquisa [`docs/research/2026-12-01-car-app-design-references.md`](../../docs/research/2026-12-01-car-app-design-references.md)):
+    - Apple Design Awards 2024 a 2026:
+      - Tide Guide e Moonlitt, com Liquid Glass nos controles e paleta de contexto;
+      - Taobao, com modelo 3D na posição e no tamanho certos;
+      - PBJ, com háptico como momento narrativo;
+      - Rytmos e Sago Mini, com gestos sem instrução;
+      - o shader na interface aparece só em jogos, então o metal é um diferencial;
+    - o render na cor do carro da Rivian (MotorTrend Best Tech 2025 e 2026), e a crítica de que o 3D da Lucid é "divertido, mas não útil";
+    - o RealityKit com IBL e sombra no chão (WWDC23, 10095; WWDC26, 279);
     - o app da Rivian (MotorTrend Best Tech 2025) e o painel dela em Unreal Engine;
     - o Apple Design Award 2025 de Visuals and Graphics;
     - a Communication Light de 56 LEDs do Macan Electric e a boas-vindas do Taycan MY2027;
