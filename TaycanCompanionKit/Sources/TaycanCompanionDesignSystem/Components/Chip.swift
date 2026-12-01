@@ -1,6 +1,8 @@
 import SwiftUI
 
 public struct Chip: View {
+    public static let backgroundOpacity: Double = .opacityFill
+
     public enum Shape: Sendable {
         case capsule, tag
     }
@@ -48,8 +50,10 @@ public struct Chip: View {
             .padding(.horizontal, .spaceM)
             .padding(.vertical, shape == .capsule ? .spaceS : .space2XS)
         switch shape {
-        case .capsule: label.background(color.opacity(.opacityTint), in: .capsule)
-        case .tag: label.background(color.opacity(.opacityTint), in: .rect(cornerRadius: .radiusS))
+        case .capsule: label.background(color.opacity(Self.backgroundOpacity), in: .capsule)
+        case .tag:
+            label.background(
+                color.opacity(Self.backgroundOpacity), in: .rect(cornerRadius: .radiusS))
         }
     }
 }

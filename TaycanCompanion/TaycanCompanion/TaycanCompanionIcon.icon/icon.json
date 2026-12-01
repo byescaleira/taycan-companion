@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.96471,0.92157,0.82745,1.00000",
-          "srgb:0.92157,0.85098,0.71373,1.00000"
+          "srgb:0.18431,0.19608,0.21569,1.00000",
+          "srgb:0.10980,0.11765,0.13333,1.00000"
         ]
       }
     },
@@ -12,8 +12,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "srgb:0.16471,0.12549,0.10588,1.00000",
-          "srgb:0.10980,0.08235,0.07059,1.00000"
+          "srgb:0.10980,0.11765,0.13333,1.00000",
+          "srgb:0.04314,0.04706,0.05490,1.00000"
         ]
       }
     }
@@ -25,22 +25,21 @@
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:0.98431,0.95686,0.90196,1.00000"
+                "solid": "srgb:0.24706,0.79608,0.41961,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.95294,0.90196,0.80000,1.00000"
+                "solid": "srgb:0.24706,0.79608,0.41961,1.00000"
               }
             }
           ],
-          "glass": false,
-          "image-name": "Star.svg",
-          "name": "Star",
-          "opacity": 1,
+          "glass": true,
+          "image-name": "ChargeFill.svg",
+          "name": "ChargeFill",
           "position": {
-            "scale": 0.5,
+            "scale": 1,
             "translation-in-points": [
               0,
               0
@@ -48,10 +47,10 @@
           }
         }
       ],
-      "name": "Star",
+      "name": "Charge",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.4
       },
       "translucency": {
         "enabled": false,
@@ -64,19 +63,19 @@
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:0.78431,0.39216,0.16863,1.00000"
+                "solid": "srgb:0.60392,0.61961,0.65098,0.45000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.85098,0.45098,0.22745,1.00000"
+                "solid": "srgb:0.60392,0.61961,0.65098,0.35000"
               }
             }
           ],
           "glass": true,
-          "image-name": "Rectangle 2.svg",
-          "name": "Rectangle 2",
+          "image-name": "ChargeTrack.svg",
+          "name": "ChargeTrack",
           "position": {
             "scale": 1,
             "translation-in-points": [
@@ -86,14 +85,14 @@
           }
         }
       ],
-      "name": "Card",
+      "name": "Track",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.3
       },
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.4
       }
     }
   ],

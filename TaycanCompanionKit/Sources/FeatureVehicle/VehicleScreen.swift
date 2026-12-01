@@ -10,10 +10,11 @@ public struct VehicleScreen: View {
 
     public var body: some View {
         @Bindable var model = model
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            VehicleContent(date: context.date)
+        ScreenTimeline { date in
+            VehicleContent(date: date)
         }
         .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Vehicle"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu { VehicleTitleMenu() }
         .toolbar { VehicleToolbar() }
         .refreshable { await model.refresh() }

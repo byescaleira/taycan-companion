@@ -38,6 +38,7 @@ struct DemoSection: View {
             Text(
                 "Simulates the car's connection, the charger and time. Fast charges 60 times faster so you can watch a whole session. No data leaves this device."
             )
+            .foregroundStyle(.companion)
         }
     }
 }

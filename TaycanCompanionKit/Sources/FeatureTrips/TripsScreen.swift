@@ -12,6 +12,7 @@ public struct TripsScreen: View {
         @Bindable var model = model
         TripsContent()
             .navigationTitle(model.selectedVehicle?.displayName ?? String(appLocalized: "Trips"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarTitleMenu { TripsTitleMenu() }
             .toolbar { TripsToolbar() }
             .refreshable { await model.refresh() }

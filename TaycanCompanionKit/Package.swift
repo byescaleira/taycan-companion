@@ -18,7 +18,8 @@ let package = Package(
             ]),
     ],
     dependencies: [
-        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.0")
+        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.0"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.0"),
     ],
     targets: [
         .target(name: "TaycanCompanionDomain"),
@@ -101,9 +102,19 @@ let package = Package(
                 "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "FeatureSettings",
             ]),
         .testTarget(
+            name: "TaycanCompanionSnapshotTests",
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "TaycanCompanionDesignSystem", "FeatureCore", "FeatureVehicle", "FeatureCharging",
+                "FeatureTrips", "FeatureMap", "FeatureSettings",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]),
+        .testTarget(
             name: "AppShellTests",
             dependencies: [
-                "TaycanCompanionDomain", "TaycanCompanionData", "FeatureCore", "AppShell",
+                "TaycanCompanionDomain", "TaycanCompanionData", "TaycanCompanionMock",
+                "FeatureCore",
+                "AppShell",
             ]),
     ]
 )

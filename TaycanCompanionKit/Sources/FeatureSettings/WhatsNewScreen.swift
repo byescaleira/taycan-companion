@@ -50,7 +50,7 @@ private struct WhatsNewHero: View {
             Chip("Current Version", color: appTint, shape: .capsule).textCase(.uppercase)
             VStack(spacing: .spaceXS) {
                 Text(verbatim: release.title).font(.titleLarge)
-                Text(verbatim: release.headline).font(.body).foregroundStyle(.secondary)
+                Text(verbatim: release.headline).font(.body).foregroundStyle(.companion)
             }
         }
         .multilineTextAlignment(.center)
@@ -79,7 +79,7 @@ private struct ReleaseNoteCard: View {
             SymbolBadge(note.symbol, color: note.color, size: .badgeL, style: .filled)
             VStack(alignment: .leading, spacing: .space2XS) {
                 Text(verbatim: note.title).font(.rowTitle)
-                Text(verbatim: note.detail).font(.rowDetail).foregroundStyle(.secondary)
+                Text(verbatim: note.detail).font(.rowDetail).foregroundStyle(.companion)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

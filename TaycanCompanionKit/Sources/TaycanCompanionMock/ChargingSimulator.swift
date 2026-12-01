@@ -18,8 +18,12 @@ public actor ChargingSimulator {
         }
     }
 
+    public static var applicationSupportFolder: URL {
+        URL.applicationSupportDirectory.appending(path: "MockBFF")
+    }
+
     public static func applicationSupport() -> ChargingSimulator {
-        ChargingSimulator(folder: URL.applicationSupportDirectory.appending(path: "MockBFF"))
+        ChargingSimulator(folder: applicationSupportFolder)
     }
 
     public var speed: ChargingSpeed { state.speed }

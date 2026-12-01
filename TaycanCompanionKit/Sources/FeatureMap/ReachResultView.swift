@@ -20,7 +20,7 @@ struct ReachResultView: View {
                             .font(.title2.weight(.semibold))
                             .foregroundStyle(Self.color(display.tone))
                         Text(display.detail)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.companion)
                     }
                     .padding(.vertical, .spaceS)
                     .accessibilityElement(children: .combine)
@@ -39,8 +39,8 @@ struct ReachResultView: View {
                         NavigationLink(value: stop.chargerID) {
                             VStack(alignment: .leading, spacing: .space2XS) {
                                 Text(stop.title).font(.headline)
-                                Text(stop.arrival).foregroundStyle(.secondary)
-                                Text(stop.charge).foregroundStyle(.secondary)
+                                Text(stop.arrival).foregroundStyle(.companion)
+                                Text(stop.charge).foregroundStyle(.companion)
                             }
                             .accessibilityElement(children: .combine)
                         }
@@ -59,7 +59,7 @@ struct ReachResultView: View {
         switch tone {
         case .success: .conceptSuccess
         case .warning: .conceptWarning
-        case .neutral: .secondary
+        case .neutral: .companion
         }
     }
 }

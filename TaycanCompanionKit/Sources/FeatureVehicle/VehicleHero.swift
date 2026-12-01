@@ -20,7 +20,7 @@ struct VehicleHero: View {
                                 reduceMotion ? .identity : .numericText(value: display.fraction))
                         Text("Estimated range \(display.range)")
                             .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.companion)
                     }
                     ProgressBar(value: shownFraction, color: appTint)
                     VehicleChips(chips: display.chips)
@@ -55,7 +55,7 @@ private struct VehicleFreshness: View {
     var body: some View {
         AdaptiveRow(spacing: .spaceS) {
             if let text = model.freshnessText(at: date) {
-                Text(text).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(text).font(.footnote).foregroundStyle(.companion).accessibilityHidden(true)
             }
             if model.showsRefreshInHero(at: date) {
                 Button("Refresh") { Task { await model.refresh() } }

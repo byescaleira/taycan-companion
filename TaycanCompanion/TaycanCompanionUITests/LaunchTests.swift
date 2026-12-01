@@ -6,7 +6,7 @@ final class LaunchTests: XCTestCase {
     }
 
     @MainActor func testLaunchShowsEveryTabAndOpensSettings() {
-        let app = XCUIApplication.taycanCompanion()
+        let app = XCUIApplication.taycanCompanion(reset: true)
         app.launch()
         XCTAssertTrue(app.waitForSections())
         for tab in ["Vehicle", "Charging", "Trips", "Map", "Settings"] {

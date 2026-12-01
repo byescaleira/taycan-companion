@@ -8,9 +8,12 @@ public actor VehicleSnapshotCache {
         self.folder = folder
     }
 
+    public static var applicationSupportFolder: URL {
+        URL.applicationSupportDirectory.appending(path: "VehicleSnapshots")
+    }
+
     public static func applicationSupport() -> VehicleSnapshotCache {
-        VehicleSnapshotCache(
-            folder: URL.applicationSupportDirectory.appending(path: "VehicleSnapshots"))
+        VehicleSnapshotCache(folder: applicationSupportFolder)
     }
 
     public func save(_ status: VehicleStatus) throws {

@@ -29,7 +29,7 @@ struct VehicleRowView: View {
             }
             Spacer(minLength: .spaceS)
             Text(row.value)
-                .foregroundStyle(row.isAvailable ? Color.secondary : Color.conceptWarning)
+                .foregroundStyle(row.isAvailable ? Color.companion : Color.conceptWarning)
         }
         .accessibilityElement(children: .combine)
     }

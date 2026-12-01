@@ -6,6 +6,11 @@ on:
   push:
     branches: [development]
   workflow_dispatch:
+    inputs:
+      record_snapshots:
+        description: Record the snapshot references and upload them as an artifact
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,18 +35,10 @@ jobs:
           sudo xcode-select --switch "$xcode/Contents/Developer"
           xcodebuild -version
 
-      - name: Pick an iPhone simulator
+      - name: Pick the reference iPhone
         run: |
-          udid="$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
-          runtimes = json.load(sys.stdin)["devices"]
-          ios = sorted((r for r in runtimes if "iOS" in r), reverse=True)
-          for runtime in ios:
-              for device in runtimes[runtime]:
-                  if device["name"].startswith("iPhone"):
-                      print(device["udid"])
-                      raise SystemExit
-          ')"
+          xcrun simctl list runtimes | grep iOS
+          udid="$(scripts/ci-simulator.py "iPhone 17 Pro")"
           echo "TAYCANCOMPANION_TEST_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep "$udid"
 
@@ -59,11 +56,38 @@ jobs:
       - name: Generate the project
         run: scripts/generate.sh
 
+      - name: Resolve packages
+        run: |
+          xcodebuild -resolvePackageDependencies -workspace TaycanCompanion.xcworkspace \
+            -scheme Production -derivedDataPath "$TAYCANCOMPANION_BUILD_ROOT/Debug"
+
       - name: Build
         run: scripts/build.sh Debug ios
 
       - name: Test
+        if: ${{ !inputs.record_snapshots }}
+        env:
+          TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS: required
         run: scripts/test.sh
+
+      - name: Record snapshots
+        if: ${{ inputs.record_snapshots }}
+        env:
+          TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS: required
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: all
+        run: |
+          scripts/test.sh TaycanCompanionSnapshotTests || true
+          count="$(find TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/__Snapshots__ -name '*.png' -newer TaycanCompanionKit/Package.swift | wc -l)"
+          echo "Recorded $count references"
+          test "$count" -gt 0
+
+      - name: Upload snapshot references
+        if: ${{ inputs.record_snapshots }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: snapshot-references
+          path: TaycanCompanionKit/Tests/TaycanCompanionSnapshotTests/__Snapshots__
+          retention-days: 14
 
       - name: Audit
         run: scripts/audit.sh
@@ -74,5 +98,56 @@ jobs:
         with:
           name: test-results
           path: .build-ci/Test/Logs/Test/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ui:
+    name: UI tests (iOS)
+    if: ${{ !inputs.record_snapshots }}
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      TAYCANCOMPANION_BUILD_ROOT: ${{ github.workspace }}/.build-ci
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select --switch "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .tools
+            .build-ci/UITest/SourcePackages
+          key: ui-tools-${{ runner.os }}-${{ hashFiles('scripts/install-*.sh', 'TaycanCompanion.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Generate the project and resolve packages
+        run: |
+          scripts/generate.sh
+          xcodebuild -resolvePackageDependencies -workspace TaycanCompanion.xcworkspace \
+            -scheme Production -derivedDataPath "$TAYCANCOMPANION_BUILD_ROOT/UITest"
+
+      - name: UI tests on iPhone
+        run: |
+          udid="$(scripts/ci-simulator.py "iPhone 17 Pro")"
+          TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=$udid" \
+            scripts/ui-test.sh -skip-testing:TaycanCompanionUITests/AccessibilityAuditTests
+
+      - name: Showcase captures on iPad
+        if: always()
+        run: |
+          udid="$(scripts/ci-simulator.py "iPad Pro 13-inch (M5)")"
+          TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=$udid" \
+            scripts/ui-test.sh -only-testing:TaycanCompanionUITests/ShowcaseCaptureTests
+
+      - name: Upload UI test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-test-results
+          path: .build-ci/UITests
           if-no-files-found: ignore
           retention-days: 14

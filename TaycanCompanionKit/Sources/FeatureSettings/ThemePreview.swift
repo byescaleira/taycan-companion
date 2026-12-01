@@ -44,7 +44,7 @@ private struct ThemeCanvas: View {
             VStack(alignment: .leading, spacing: .spaceM) {
                 Text(sample.title).font(.titleLarge)
                 VStack(alignment: .leading, spacing: .space2XS) {
-                    Text(sample.caption).font(.rowDetail).foregroundStyle(.secondary)
+                    Text(sample.caption).font(.rowDetail).foregroundStyle(.companion)
                     Text(sample.headline).font(.amountTitle).amountLine()
                 }
                 VStack(spacing: .spaceM) {
@@ -80,7 +80,7 @@ private struct ThemeCanvasRow: View {
                 Spacer(minLength: 0)
             }
             ProgressBar(value: row.fraction, color: appTint)
-            Text(row.detail).font(.rowDetail).foregroundStyle(.secondary)
+            Text(row.detail).font(.rowDetail).foregroundStyle(.companion)
         }
     }
 }
@@ -93,7 +93,7 @@ private struct ThemeCanvasTabBar: View {
             HStack(spacing: .spaceM) {
                 ForEach(AppSection.allCases) { section in
                     Image(systemName: section.systemImage)
-                        .foregroundStyle(section == .vehicle ? appTint : Color.secondary)
+                        .foregroundStyle(section == .vehicle ? appTint : Color.companion)
                 }
             }
             .padding(.horizontal, .spaceM)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct IconRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let title: Text
     private let detail: Text?
     private let symbol: String
@@ -43,12 +44,15 @@ public struct IconRow: View {
             VStack(alignment: .leading, spacing: .spaceHairline) {
                 title.foregroundStyle(titleColor)
                 if let detail {
-                    detail.font(.footnote).foregroundStyle(Color.secondary)
+                    detail.font(.footnote).foregroundStyle(Color.companion)
+                }
+                if let value, dynamicTypeSize.isAccessibilitySize {
+                    Text(value).foregroundStyle(Color.companion)
                 }
             }
             Spacer(minLength: .spaceS)
-            if let value {
-                Text(value).foregroundStyle(Color.secondary).lineLimit(1)
+            if let value, !dynamicTypeSize.isAccessibilitySize {
+                Text(value).foregroundStyle(Color.companion).lineLimit(1)
             }
         }
         .contentShape(.rect)

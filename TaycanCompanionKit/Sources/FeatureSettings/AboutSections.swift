@@ -32,7 +32,7 @@ struct AboutValuesSection: View {
                     VStack(spacing: .spaceXS) {
                         Text("Know someone who'd like this concept?").font(.titleMedium)
                         Text("It was built in the open, with an AI spec-driven process.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.companion)
                     }
                     TaycanCompanionAnimationView(.launch)
                         .frame(maxWidth: 200)
@@ -149,6 +149,7 @@ struct AboutCreditsSection: View {
             Text("Credits").sectionTitle()
         } footer: {
             Text("Unofficial concept made for a job interview, not affiliated with Porsche.")
+                .foregroundStyle(.companion)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
                 .padding(.top, .spaceL)

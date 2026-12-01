@@ -57,7 +57,7 @@ private struct ChargingScheduleFields: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: .spaceS) {
-                Text(model.estimateText(for: draft))
+                Text(model.estimateText(for: draft)).foregroundStyle(.companion)
                 if let warning = model.warning(for: draft) {
                     Label {
                         Text(warning)

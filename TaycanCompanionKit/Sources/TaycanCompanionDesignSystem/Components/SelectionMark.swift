@@ -11,7 +11,7 @@ public struct SelectionMark: View {
     public var body: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.icon(.m))
-            .foregroundStyle(isSelected ? appTint : Color.secondary)
+            .foregroundStyle(isSelected ? appTint : Color.companion)
             .contentTransition(.symbolEffect(.replace))
             .accessibilityHidden(true)
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import TaycanCompanionDesignSystem
 import TaycanCompanionDomain
 
 struct LanguageSection: View {
@@ -13,7 +14,7 @@ struct LanguageSection: View {
             .labelsHidden()
             .pickerStyle(.inline)
         } footer: {
-            Text(settings.languageFooter)
+            Text(settings.languageFooter).foregroundStyle(.companion)
         }
     }
 }

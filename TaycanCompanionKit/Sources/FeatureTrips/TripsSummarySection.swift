@@ -12,11 +12,11 @@ struct TripsSummarySection: View {
                 VStack(alignment: .leading, spacing: .space2XS) {
                     Text("Last 30 days")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                     Text(display.average)
                         .font(.amountTitle)
                     Text(display.totals)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.companion)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(display.accessibilityLabel)

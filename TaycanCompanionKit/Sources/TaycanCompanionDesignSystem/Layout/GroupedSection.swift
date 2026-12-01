@@ -17,7 +17,7 @@ struct GroupedSection: View {
             if !section.header.isEmpty {
                 VStack(alignment: .leading) { section.header }
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.companion)
                     .padding(.horizontal, GroupedMetrics.rowInset)
             }
             if !section.content.isEmpty {
@@ -39,7 +39,7 @@ struct GroupedSection: View {
             if !section.footer.isEmpty {
                 VStack(alignment: .leading) { section.footer }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.companion)
                     .padding(.horizontal, GroupedMetrics.rowInset)
             }
         }

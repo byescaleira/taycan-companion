@@ -17,29 +17,39 @@ extension View {
 }
 
 private struct ClearSurface<S: InsettableShape>: ViewModifier {
+    @Environment(\.flatControls) private var flatControls
     let shape: S
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
         #if os(visionOS)
             content.glassBackgroundEffect(in: shape)
         #else
-            content.glassEffect(.clear, in: shape)
+            if flatControls {
+                content.background(.subtleFill, in: shape)
+            } else {
+                content.glassEffect(.clear, in: shape)
+            }
         #endif
     }
 }
 
 private struct GlassSurface<S: InsettableShape>: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.flatControls) private var flatControls
     let tint: Color?
     let shape: S
     let interactive: Bool
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
         #if os(visionOS)
             content.background(tint ?? .clear, in: shape).glassBackgroundEffect(in: shape)
         #else
-            content.glassEffect(
-                .regular.tint(tint).interactive(interactive && isEnabled), in: shape)
+            if flatControls {
+                content.background(tint ?? .subtleFill, in: shape)
+            } else {
+                content.glassEffect(
+                    .regular.tint(tint).interactive(interactive && isEnabled), in: shape)
+            }
         #endif
     }
 }

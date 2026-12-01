@@ -14,7 +14,7 @@ struct ThemeSection: View {
         } header: {
             Text("Theme").sectionTitle()
         } footer: {
-            Text(settings.themeFooter)
+            Text(settings.themeFooter).foregroundStyle(.companion)
         }
     }
 }
@@ -38,8 +38,7 @@ private struct ThemeChoice: View {
                     }
                 Text(appearance.title)
                     .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
                 SelectionMark(isSelected: isSelected)
             }
             .frame(maxWidth: .infinity)

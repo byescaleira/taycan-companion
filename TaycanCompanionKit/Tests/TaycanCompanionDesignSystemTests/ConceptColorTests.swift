@@ -34,6 +34,28 @@ struct ConceptColorTests {
         }
     }
 
+    @Test(arguments: [Color.conceptSuccess, .conceptWarning, .conceptError, .conceptInfo])
+    func chipTextPassesAAOnItsOwnTint(color: Color) {
+        let rows: [(dark: Bool, background: Color)] = [
+            (false, .conceptBackground), (true, .conceptBackground), (true, .conceptSurface),
+        ]
+        for (dark, background) in rows {
+            let text = hex(color, dark: dark, high: false)
+            let base = hex(background, dark: dark, high: false)
+            let ratio = contrast(text, blend(text, over: base, alpha: Chip.backgroundOpacity))
+            #expect(ratio >= 4.5, "chip contrast \(ratio) in \(dark ? "dark" : "light")")
+        }
+    }
+
+    private func blend(_ top: Int, over bottom: Int, alpha: Double) -> Int {
+        let channel = { (shift: Int) -> Int in
+            let upper = Double((top >> shift) & 0xFF)
+            let lower = Double((bottom >> shift) & 0xFF)
+            return Int((upper * alpha + lower * (1 - alpha)).rounded())
+        }
+        return channel(16) << 16 | channel(8) << 8 | channel(0)
+    }
+
     private func hex(_ color: Color, dark: Bool, high: Bool) -> Int {
         let traits = UITraitCollection {
             $0.userInterfaceStyle = dark ? .dark : .light

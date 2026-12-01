@@ -40,10 +40,10 @@ private struct TripRowView: View {
                     .font(.headline)
                 Text(row.date)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.companion)
                 Text(row.detail)
                     .foregroundStyle(
-                        row.consumption == nil ? Color.conceptWarning : Color.secondary)
+                        row.consumption == nil ? Color.conceptWarning : Color.companion)
             }
             Spacer(minLength: .spaceS)
             Image(systemName: "chevron.forward")
