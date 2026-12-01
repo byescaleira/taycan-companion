@@ -145,6 +145,14 @@ struct AboutCreditsSection: View {
                         symbol: "wand.and.sparkles", color: .conceptPrimary)
                 }
             }
+            if let url = about.modelURL {
+                Link(destination: url) {
+                    AboutLinkLabel(
+                        title: "Taycan 3D model by David_Holiday",
+                        detail: "Sketchfab · Creative Commons Attribution 4.0",
+                        symbol: "cube", color: .conceptInfo)
+                }
+            }
         } header: {
             Text("Credits").sectionTitle()
         } footer: {

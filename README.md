@@ -1,6 +1,6 @@
 # Taycan Companion Concept
 
-> **Unofficial concept made for a job interview, not affiliated with Porsche.** "Porsche", "Taycan" and "Macan" are trademarks of Dr. Ing. h.c. F. Porsche AG. This repository contains no Porsche fonts, icons, crests or logos, and no real vehicle data.
+> **Unofficial concept made for a job interview, not affiliated with Porsche.** "Porsche", "Taycan" and "Macan" are trademarks of Dr. Ing. h.c. F. Porsche AG. The Porsche crest and wordmark appear only on the splash and in About, always next to this notice ([ADR 0012](docs/adr/0012-porsche-brand-materials-and-3d-model.md)); the repository contains no Porsche fonts and no real vehicle data.
 
 An EV companion app for iPhone and iPad, written in Swift 6 and SwiftUI by [Rafael Escaleira](https://github.com/byescaleira) for an iOS Engineer interview at Porsche Digital Barcelona. It is also a working example of building an app with AI agents through a structured, spec-first process (SPDD).
 
@@ -81,6 +81,11 @@ The app was written by Claude Code agents, directed and reviewed by me, through 
 6. **Generation and review.** Agents generate one operation at a time, following the build, lint and test ladder. Then reviewer agents check the whole diff once: the canvas reviewer for drift between intent and code, plus code, UI and accessibility reviewers. Each phase lands through a pull request with the evidence attached.
 
 The process rules live in [`AGENTS.md`](AGENTS.md), and the plugin that drives them is [`byescaleira-workspace`](https://github.com/byescaleira/byescaleira-workspace).
+
+## Credits
+
+- **3D model:** ["2019 porsche taycan"](https://sketchfab.com/3d-models/2019-porsche-taycan-010308f940c342ae919abc776dac13e9) by David_Holiday on Sketchfab, licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The app recolours the body with each car's paint and scales it for the stage.
+- **Animations:** [Lottie](https://github.com/airbnb/lottie-ios) by Airbnb, Apache License 2.0.
 
 ## Status
 
