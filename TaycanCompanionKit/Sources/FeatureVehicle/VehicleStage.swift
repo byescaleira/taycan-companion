@@ -32,7 +32,7 @@ struct VehicleStage: View {
                 TimelineView(.animation(paused: !spins)) { context in
                     RealityView { content in
                         content.add(Self.scene(model))
-                    } update: { content in
+                    } update: { _ in
                         let angle =
                             spins
                             ? yaw + Float(context.date.timeIntervalSinceReferenceDate)
