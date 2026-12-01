@@ -40,7 +40,10 @@ let package = Package(
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
         .target(
             name: "FeatureVehicle",
-            dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),
+            dependencies: [
+                "TaycanCompanionDomain", "TaycanCompanionDesignSystem", "TaycanCompanionResource",
+                "FeatureCore",
+            ]),
         .target(
             name: "FeatureCharging",
             dependencies: ["TaycanCompanionDomain", "TaycanCompanionDesignSystem", "FeatureCore"]),

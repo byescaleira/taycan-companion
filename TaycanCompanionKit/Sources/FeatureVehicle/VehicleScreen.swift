@@ -33,6 +33,7 @@ private struct VehicleContent: View {
         default:
             if let display = model.display(at: date) {
                 AdaptiveList {
+                    VehicleStageSection(display: display)
                     VehicleHero(display: display, date: date)
                     VehicleReachSection()
                     VehicleChargingSection()
@@ -134,6 +135,23 @@ private struct VehicleChargingSection: View {
                 }
                 .tint(.primary)
             }
+        }
+    }
+}
+
+private struct VehicleStageSection: View {
+    @Environment(VehicleModel.self) private var model
+    @Environment(\.flatControls) private var flatControls
+    let display: VehicleDisplay
+
+    var body: some View {
+        if !flatControls, let vehicle = model.selectedVehicle, vehicle.modelLine == "Taycan" {
+            Section {
+                VehicleStage(
+                    vehicleName: vehicle.displayName, paint: model.paint.color,
+                    light: model.chargeLight.barState, fraction: display.fraction)
+            }
+            .containerValue(\.isHeroSection, true)
         }
     }
 }
