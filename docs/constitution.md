@@ -6,7 +6,7 @@ Revised on 2026-11-28 by ADRs [0002](adr/0002-porsche-inspired-visual-without-po
 
 ## Rules
 
-1. **Language.** Answer in pt-BR, including progress notes. Code, text keys and commits in English.
+1. **Language.** Answer in pt-BR, including progress notes. Documents, code, text keys and commits in English.
 2. **Process.** A behavior change goes through SPDD: analysis and REASONS Canvas in `spdd/`, the user's ok on the canvas before the code, canvas corrected before the code when reality diverges, `spdd-sync` after refactoring. For an existing screen, **honest critique before redesigning**, in the analysis. "In stages" = stop and wait for the ok between stages.
 3. **Architecture.** Thin app + `TaycanCompanionKit` package with one target per feature; features do not import each other (navigation by `Route`); `@MainActor @Observable` models injected by `@Environment(Tipo.self)`, `@Bindable var model = model` inside the `body`; logic, calculation, formatting and actions only in the model; short views, one subview per section. Network and cache behind domain protocols; types that cross an isolation boundary are `Sendable`, shared mutable state outside the main actor lives in an `actor`.
 4. **Code.** Zero comments; zero warnings in Swift 6 with strict concurrency; Swift Testing for all new logic; `TaycanCompanionDesignSystem` tokens instead of loose numbers.
