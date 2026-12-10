@@ -1,27 +1,27 @@
-# 0006. iPhone e iPad na 1.0 da demo
+# 0006. iPhone and iPad in the demo's 1.0
 
-- **Estado:** Aceito
-- **Data:** 2026-11-28
-- **Mudança:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
+- **Status:** Accepted
+- **Date:** 2026-11-28
+- **Change:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
 
-## Contexto
+## Context
 
-O padrão dos apps do Rafael é um código só para iPhone, iPad, Mac e Apple Vision Pro, com build das três plataformas antes de cada merge (constituição, regras 5 e 7; skill `sdd`, `defaults.md`, "Plataformas"). A vaga é de iOS Engineer; a Live Activity da carga (fase 2) e o MapKit dos carregadores (fase 3) são do iPhone; e cada plataforma a mais custa minutos de CI e uma rodada de verificação visual. Por decisão do Rafael em 2026-11-28, na parada da análise da fase 1, a 1.0 da demo fica no iPhone e no iPad.
+The standard for Rafael's apps is a single codebase for iPhone, iPad, Mac and Apple Vision Pro, with a build of the three platforms before each merge (constitution, rules 5 and 7; `sdd` skill, `defaults.md`, "Platforms"). The job is for an iOS Engineer; the charging Live Activity (phase 2) and the chargers' MapKit (phase 3) belong to the iPhone; and each extra platform costs CI minutes and a round of visual verification. By Rafael's decision on 2026-11-28, at the phase 1 analysis stop, the demo's 1.0 stays on iPhone and iPad.
 
-## Decisão
+## Decision
 
-- **Compile e verifique só iOS e iPadOS:** `SUPPORTED_PLATFORMS = iphoneos iphonesimulator`, `TARGETED_DEVICE_FAMILY = 1,2` no `project.yml`, `platforms: [.iOS("26.0")]` no `Package.swift`, e `scripts/build.sh` e o CI só com `ios`.
-- **O layout continua adaptativo dentro do iOS:** iPhone em retrato e paisagem, iPad em todas as orientações, Split View e Slide Over, e o iPhone dobrável aberto, fechado e meio aberto, como manda a regra 5.
-- **Os `#if os(macOS)` e `#if os(visionOS)` do template saem** quando a fase mexe no arquivo; não se escreve código novo para essas plataformas.
-- Mac e visionOS voltam por um ADR novo, se o Rafael pedir depois da 1.0.
+- **Build and verify only iOS and iPadOS:** `SUPPORTED_PLATFORMS = iphoneos iphonesimulator`, `TARGETED_DEVICE_FAMILY = 1,2` in `project.yml`, `platforms: [.iOS("26.0")]` in `Package.swift`, and `scripts/build.sh` and CI with only `ios`.
+- **The layout stays adaptive within iOS:** iPhone in portrait and landscape, iPad in all orientations, Split View and Slide Over, and the foldable iPhone open, closed and half open, as rule 5 requires.
+- **The template's `#if os(macOS)` and `#if os(visionOS)` leave** when the phase touches the file; no new code is written for those platforms.
+- Mac and visionOS come back by a new ADR, if Rafael asks after 1.0.
 
-## Consequências
+## Consequences
 
-- Build e CI mais curtos (uma plataforma), verificação visual focada no iPhone e no iPad.
-- A constituição, regras 5 e 7 ("3 plataformas"), muda no mesmo commit que aceita este ADR; `AGENTS.md`, `scripts/verify.sh` e `scripts/build.sh` mudam junto.
-- O app perde a vitrine de Mac e visionOS, que a vaga não pede.
+- Shorter build and CI (one platform), visual verification focused on iPhone and iPad.
+- The constitution, rules 5 and 7 ("3 platforms"), changes in the same commit that accepts this ADR; `AGENTS.md`, `scripts/verify.sh` and `scripts/build.sh` change along with it.
+- The app loses the Mac and visionOS showcase, which the job does not ask for.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **As quatro plataformas do template:** mostra alcance, mas dobra o custo de CI e de verificação numa demo de iOS, e a Live Activity e o mapa ficariam com alternativas de plataforma para escrever.
-- **Só iPhone:** mais simples ainda, mas o iPad custa pouco com o layout adaptativo do template e mostra a regra de layout em ação.
+- **The four template platforms:** it shows reach, but doubles the cost of CI and verification in an iOS demo, and the Live Activity and the map would have platform alternatives to write.
+- **iPhone only:** simpler still, but the iPad costs little with the template's adaptive layout and shows the layout rule in action.

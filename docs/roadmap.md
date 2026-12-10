@@ -1,51 +1,51 @@
 # Roadmap
 
-O que o Taycan Companion Concept entrega até a 1.0 da demo, em quatro fases. O porquê está no [brief](brief.md), as regras na [constituição](constitution.md) e as decisões em [adr/](adr/README.md); cada fase vira uma mudança em [spdd/](../spdd/README.md), com análise, canvas e ID próprios, e o que não cabe numa fase vai para o [backlog](backlog.md).
+What Taycan Companion Concept delivers up to the demo's 1.0, in four phases. The why is in the [brief](brief.md), the rules in the [constitution](constitution.md) and the decisions in [adr/](adr/README.md); each phase becomes a change in [spdd/](../spdd/README.md), with its own analysis, canvas and ID, and what does not fit in a phase goes to the [backlog](backlog.md).
 
-## Onde o app está
+## Where the app is
 
-- **Já tem (template, fase 0):** pacote `TaycanCompanionKit` com um target por feature, design system, Ajustes (Aparência, Idioma, Guias, Sobre), guias com Lottie, flags locais, deep links, dez idiomas, lint estrito, auditoria e scripts de build e teste.
-- **Ainda não tem:** nenhuma tela de carro, nenhum dado de veículo, nenhuma rede, nenhum CI no GitHub; o projeto Xcode é commitado e o visual é o magenta da byescaleira com a Bricolage.
-- **Sobra do template:** loja e assinatura, CloudKit, atualização obrigatória, site, ponte, admin e o exemplo `Item`, que a fase 1 tira (ADR [0004](adr/0004-trim-template-to-demo-scope.md)).
+- **Already has (template, phase 0):** `TaycanCompanionKit` package with one target per feature, design system, Settings (Appearance, Language, Guides, About), guides with Lottie, local flags, deep links, ten languages, strict lint, audit and build and test scripts.
+- **Does not have yet:** no car screen, no vehicle data, no network, no CI on GitHub; the Xcode project is committed and the look is the byescaleira magenta with Bricolage.
+- **Left over from the template:** store and subscription, CloudKit, forced update, site, bridge, admin and the `Item` example, which phase 1 removes (ADR [0004](adr/0004-trim-template-to-demo-scope.md)).
 
-## Eixos
+## Axes
 
-- **Fundação técnica (fase 1):** XcodeGen e GitHub Actions (ADR [0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)), template aparado, design system inspirado no PDS (ADR [0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md)), BFF simulado com `URLSession`, `Codable`, `actor` e cache (ADR [0005](adr/0005-simulated-bff-for-vehicle-data.md)), README com o processo SPDD.
-- **Carro e bateria (fase 1):** a tela Vehicle com carga, alcance, estado e detalhes do Taycan 4S e do Macan 4 Electric, com os estados de carregamento, dado velho, erro e offline.
-- **Carga (fase 2):** iniciar e parar, programar (hora de saída e limite de carga), tempo até cheio por uma curva de carga simples, e a Live Activity com a Dynamic Island.
-- **Viagens e carregadores (fase 3):** viagens recentes com consumo, carregadores próximos no mapa (MapKit) e "dá para chegar?" com o alcance atual; dados de exemplo ou API pública, decidido na análise da fase 3.
-- **Qualidade e vitrine (fase 4):** testes de snapshot e de interface no CI, auditoria de acessibilidade das telas com as correções, ícone próprio, capturas no README e a versão `1.0.0` na `main`. Sem Fastlane ([ADR 0011](adr/0011-no-fastlane-in-the-demo.md)).
+- **Technical foundation (phase 1):** XcodeGen and GitHub Actions (ADR [0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)), trimmed template, design system inspired by the PDS (ADR [0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md)), simulated BFF with `URLSession`, `Codable`, `actor` and cache (ADR [0005](adr/0005-simulated-bff-for-vehicle-data.md)), README with the SPDD process.
+- **Car and battery (phase 1):** the Vehicle screen with charge, range, state and details of the Taycan 4S and the Macan 4 Electric, with the loading, stale data, error and offline states.
+- **Charging (phase 2):** start and stop, schedule (departure time and charge limit), time to full by a simple charging curve, and the Live Activity with the Dynamic Island.
+- **Trips and chargers (phase 3):** recent trips with consumption, nearby chargers on the map (MapKit) and "can I make it?" with the current range; sample data or a public API, decided in the phase 3 analysis.
+- **Quality and showcase (phase 4):** snapshot and interface tests in CI, accessibility audit of the screens with the fixes, own icon, captures in the README and version `1.0.0` on `main`. No Fastlane ([ADR 0011](adr/0011-no-fastlane-in-the-demo.md)).
 
-## Fases
+## Phases
 
-| Fase | Entrega | Tecnologia | Tamanho | Mudança | Estado |
+| Phase | Delivery | Technology | Size | Change | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Base do template: estrutura por feature, design system, Ajustes, guias, flags, deep links, dez idiomas, lint, scripts | Template `byescaleira-workspace` | S | nenhuma | pronta |
-| 1 | Fundação e estado do carro: XcodeGen, GitHub Actions, template aparado, design system inspirado no PDS, BFF simulado com cache, tela Vehicle e troca de carro, README | XcodeGen, GitHub Actions, Swift 6 estrito, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (fase de fundação) | `TCC-001` | entregue ([PR #1](https://github.com/byescaleira/taycan-companion/pull/1)) |
-| 2 | Carga: iniciar e parar, programar, tempo até cheio, Live Activity e Dynamic Island | ActivityKit, WidgetKit (extensão no `project.yml`), App Intents | M | `TCC-002` | entregue ([PR #2](https://github.com/byescaleira/taycan-companion/pull/2)) |
-| 3 | Viagens e carregadores: viagens recentes, mapa de carregadores, alcance até o destino | MapKit, Swift Charts, fixtures no BFF (sem Core Location, ADR 0009) | M | `TCC-003` | entregue ([PR #3](https://github.com/byescaleira/taycan-companion/pull/3)) |
-| 4 | Qualidade e vitrine: snapshot e UI tests no CI, acessibilidade, ícone, capturas, `1.0.0` | Swift Testing, XCUITest, swift-snapshot-testing (ADR 0010), sem Fastlane (ADR 0011) | M | `TCC-004` | entregue ([PR #4](https://github.com/byescaleira/taycan-companion/pull/4)) |
+| 0 | Template base: structure by feature, design system, Settings, guides, flags, deep links, ten languages, lint, scripts | `byescaleira-workspace` template | S | none | done |
+| 1 | Foundation and car state: XcodeGen, GitHub Actions, trimmed template, design system inspired by the PDS, simulated BFF with cache, Vehicle screen and car switching, README | XcodeGen, GitHub Actions, strict Swift 6, SwiftUI, `URLSession`, `URLProtocol`, Swift Testing | M (foundation phase) | `TCC-001` | delivered ([PR #1](https://github.com/byescaleira/taycan-companion/pull/1)) |
+| 2 | Charging: start and stop, schedule, time to full, Live Activity and Dynamic Island | ActivityKit, WidgetKit (extension in `project.yml`), App Intents | M | `TCC-002` | delivered ([PR #2](https://github.com/byescaleira/taycan-companion/pull/2)) |
+| 3 | Trips and chargers: recent trips, chargers map, range to the destination | MapKit, Swift Charts, fixtures in the BFF (no Core Location, ADR 0009) | M | `TCC-003` | delivered ([PR #3](https://github.com/byescaleira/taycan-companion/pull/3)) |
+| 4 | Quality and showcase: snapshot and UI tests in CI, accessibility, icon, captures, `1.0.0` | Swift Testing, XCUITest, swift-snapshot-testing (ADR 0010), no Fastlane (ADR 0011) | M | `TCC-004` | delivered ([PR #4](https://github.com/byescaleira/taycan-companion/pull/4)) |
 
-Cada fase começa por uma análise nova, só depois da anterior mergeada na `development` pelo PR e com o ok do Rafael.
+Each phase starts with a new analysis, only after the previous one is merged into `development` by the PR and with Rafael's ok.
 
-## O que fica com o Rafael
+## What stays with Rafael
 
-- O ok de cada canvas antes do código.
-- Instalar no iPhone dele para a verificação visual e para a entrevista.
-- Se tiver a licença, pôr a Porsche Next em `Assets/Porsche/Fonts/` na máquina dele; nunca no git.
-- O merge na `main` e a tag `v1.0.0` no fim da fase 4.
+- The ok of each canvas before the code.
+- Installing on his iPhone for the visual verification and for the interview.
+- If he has the license, putting Porsche Next in `Assets/Porsche/Fonts/` on his machine; never in git.
+- The merge to `main` and the `v1.0.0` tag at the end of phase 4.
 
-## Ordem sugerida
+## Suggested order
 
-| Fase | Entrega | Por quê |
+| Phase | Delivery | Why |
 | --- | --- | --- |
-| 1 | Fundação e estado do carro | Sem CI, projeto gerado e BFF, nenhuma fase seguinte se sustenta; a tela Vehicle já dá o que mostrar |
-| 2 | Carga e Live Activity | É a tela mais "Porsche" da demo e a que mais mostra concorrência (estado que muda com o tempo) |
-| 3 | Viagens e carregadores | Usa o alcance e a carga das fases 1 e 2; é a mais opcional se o prazo apertar |
-| 4 | Qualidade e vitrine | Fecha os itens da vaga que faltam (snapshot, UI tests, Fastlane) e deixa o repositório pronto para mostrar |
+| 1 | Foundation and car state | Without CI, generated project and BFF, no following phase holds up; the Vehicle screen already gives something to show |
+| 2 | Charging and Live Activity | It is the most "Porsche" screen of the demo and the one that shows concurrency the most (state that changes over time) |
+| 3 | Trips and chargers | It uses the range and the charge from phases 1 and 2; it is the most optional if the deadline tightens |
+| 4 | Quality and showcase | It closes the job items that are missing (snapshot, UI tests, Fastlane) and leaves the repository ready to show |
 
-## Depois da 1.0
+## After 1.0
 
-- Mac e visionOS, se o Rafael pedir (ADR novo, ADR [0006](adr/0006-iphone-and-ipad-only.md)).
-- Widgets na tela de início e controles da Central de Controle.
-- Trancar e destrancar, climatização remota.
+- Mac and visionOS, if Rafael asks (new ADR, ADR [0006](adr/0006-iphone-and-ipad-only.md)).
+- Home screen widgets and Control Center controls.
+- Lock and unlock, remote climate control.

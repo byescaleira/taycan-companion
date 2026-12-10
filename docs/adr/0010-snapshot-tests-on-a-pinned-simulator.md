@@ -1,47 +1,47 @@
-# 0010. Testes de snapshot com o swift-snapshot-testing num simulador fixo
+# 0010. Snapshot tests with swift-snapshot-testing on a pinned simulator
 
-- **Estado:** Aceito
-- **Data:** 2026-11-30 (revisado no mesmo dia: gravação só no CI)
-- **Mudança:** [`TCC-004`](../../spdd/prompt/TCC-004-202611301414-[Test]-quality-showcase.md)
+- **Status:** Accepted
+- **Date:** 2026-11-30 (revised the same day: recording only in CI)
+- **Change:** [`TCC-004`](../../spdd/prompt/TCC-004-202611301414-[Test]-quality-showcase.md)
 
-## Contexto
+## Context
 
-A fase 4 fecha a 1.0 com testes de snapshot das telas, como pedem o roadmap e a vaga.
+Phase 4 closes 1.0 with snapshot tests of the screens, as the roadmap and the job ask.
 
-Uma imagem de referência só vale quando é comparada no mesmo ambiente em que foi gravada: mesmo modelo de aparelho, mesma versão de iOS e mesma escala.
-- O CI roda no `macos-26`, com o Xcode 26.6 e o iOS 26.
-- A máquina do Rafael tem o Xcode 27.2 e só os runtimes iOS 27.1 e 27.2.
-- O iOS 26 e o iOS 27 desenham o vidro, as fontes e as barras de forma diferente, então uma referência gravada num quebra no outro.
+A reference image is only valid when it is compared in the same environment in which it was recorded: same device model, same iOS version and same scale.
+- CI runs on `macos-26`, with Xcode 26.6 and iOS 26.
+- Rafael's machine has Xcode 27.2 and only the iOS 27.1 and 27.2 runtimes.
+- iOS 26 and iOS 27 draw glass, fonts and bars differently, so a reference recorded on one breaks on the other.
 
-A constituição pede uma ADR para toda dependência externa nova.
+The constitution asks for an ADR for every new external dependency.
 
-## Decisão
+## Decision
 
-- **Biblioteca:** [`swift-snapshot-testing`](https://github.com/pointfreeco/swift-snapshot-testing) da Point-Free, a partir da 1.19, que já suporta o Swift Testing e anexa o diff ao resultado.
-  - A versão fica fixada no `Package.resolved`.
-  - Ela entra só no alvo de teste `TaycanCompanionSnapshotTests`, nunca no app nem nos outros alvos.
-- **Aparelho de referência:** iPhone 17 Pro com o runtime iOS 26 que o Xcode do CI traz (26.5 em 2026-11-30, com o Xcode 26.6), na escala 3x do aparelho, com `precision` 0,99 e `perceptualPrecision` 0,98.
-  - O CI escolhe esse aparelho pelo nome e pela versão, não "o primeiro iPhone".
-  - **As referências são gravadas e comparadas só no CI.** A máquina do Rafael não ganha runtime nem simulador novo: lá a suíte compila e pula (revisão de 2026-11-30, a pedido dele, porque o simulador a mais pesa no processamento).
-- **Fora do aparelho de referência, a suíte é pulada**, com o motivo no resultado.
-  - No CI, a variável `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` faz a suíte falhar em vez de pular, para o CI nunca passar sem comparar.
-- **Vidro desenhado chapado nos snapshots:** a captura de um teste de pacote (sem app hospedeiro) não desenha o Liquid Glass, e os botões e superfícies de vidro saem pretos. O design system lê o valor de ambiente `flatControls` (padrão `false`), e só a cena de snapshot o liga: o botão principal vira uma cápsula no token primário, e as superfícies, um fundo sólido. O vidro real fica coberto pelos testes de interface e pelas capturas da vitrine.
-- **Prévia local:** com `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=preview`, a suíte desenha as imagens no simulador já ligado (o iPhone Duo) numa pasta temporária, sem comparar, para conferir uma tela antes de gravar pelo CI.
-- **Gravar é sempre de propósito:** a `workflow_dispatch` do CI com `record_snapshots: true` sobe as referências como artefato, e `scripts/snapshot.sh --download <run-id>` as traz para o repositório. O commit que regrava diz qual tela mudou.
+- **Library:** Point-Free's [`swift-snapshot-testing`](https://github.com/pointfreeco/swift-snapshot-testing), from 1.19, which already supports Swift Testing and attaches the diff to the result.
+  - The version is pinned in `Package.resolved`.
+  - It enters only the `TaycanCompanionSnapshotTests` test target, never the app or the other targets.
+- **Reference device:** iPhone 17 Pro with the iOS 26 runtime that CI's Xcode brings (26.5 on 2026-11-30, with Xcode 26.6), at the device's 3x scale, with `precision` 0.99 and `perceptualPrecision` 0.98.
+  - CI picks this device by name and version, not "the first iPhone".
+  - **The references are recorded and compared only in CI.** Rafael's machine gets no new runtime or simulator: there the suite builds and skips (revision of 2026-11-30, at his request, because the extra simulator weighs on processing).
+- **Outside the reference device, the suite is skipped**, with the reason in the result.
+  - In CI, the `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=required` variable makes the suite fail instead of skipping, so CI never passes without comparing.
+- **Glass drawn flat in the snapshots:** the capture of a package test (without a host app) does not draw Liquid Glass, and the glass buttons and surfaces come out black. The design system reads the `flatControls` environment value (default `false`), and only the snapshot scene turns it on: the primary button becomes a capsule in the primary token, and the surfaces, a solid background. The real glass is covered by the interface tests and by the showcase captures.
+- **Local preview:** with `TEST_RUNNER_TAYCANCOMPANION_SNAPSHOTS=preview`, the suite draws the images on the already booted simulator (the iPhone Duo) in a temporary folder, without comparing, to check a screen before recording through CI.
+- **Recording is always on purpose:** the CI `workflow_dispatch` with `record_snapshots: true` uploads the references as an artifact, and `scripts/snapshot.sh --download <run-id>` brings them to the repository. The commit that re-records says which screen changed.
 
-## Consequências
+## Consequences
 
-- **Positivas:**
-  - toda mudança visual sem querer quebra o PR;
-  - o diff aparece como anexo no `.xcresult`.
-- **Negativas:**
-  - o repositório ganha 43 PNGs, cerca de 9 MB;
-  - o título e os botões da barra saem sem a vibrância do vidro no iOS 26.5, e o iPad fica fora dos snapshots (coberto pelas capturas reais do job de UI);
-  - cada referência nova exige uma volta pelo CI, de 10 a 15 minutos.
-- **Quando o runner trocar de Xcode** (26.x para outro, ou para o 27), as referências são regravadas no commit que troca o aparelho de referência. Isso também vale para o item "Xcode 27 no runner" do backlog.
+- **Positive:**
+  - every unintended visual change breaks the PR;
+  - the diff shows up as an attachment in the `.xcresult`.
+- **Negative:**
+  - the repository gains 43 PNGs, about 9 MB;
+  - the title and the bar buttons come out without the glass vibrancy on iOS 26.5, and the iPad stays out of the snapshots (covered by the real captures of the UI job);
+  - each new reference needs a trip through CI, 10 to 15 minutes.
+- **When the runner changes Xcode** (26.x to another, or to 27), the references are re-recorded in the commit that changes the reference device. This also holds for the "Xcode 27 on the runner" item in the backlog.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **`ImageRenderer` e comparação própria, sem dependência.** O `ImageRenderer` não desenha `List`, `NavigationStack` e material como a tela real, e o diff, a tolerância e a gravação teriam de ser escritos à mão.
-- **Runtime iOS 26 e simulador de referência na máquina do Rafael.** Era a primeira escolha: a iteração seria mais rápida. Saiu na revisão de 2026-11-30, porque o download e o simulador a mais pesam na máquina, e o Xcode 27 não oferece o iOS 26.5 para download.
-- **Aparelho local (iOS 27) como referência e CI pulando a suíte.** Descartada porque o CI deixaria de proteger o PR.
+- **`ImageRenderer` and own comparison, no dependency.** `ImageRenderer` does not draw `List`, `NavigationStack` and material like the real screen, and the diff, the tolerance and the recording would have to be written by hand.
+- **iOS 26 runtime and reference simulator on Rafael's machine.** It was the first choice: iteration would be faster. It left in the revision of 2026-11-30, because the download and the extra simulator weigh on the machine, and Xcode 27 does not offer iOS 26.5 for download.
+- **Local device (iOS 27) as reference and CI skipping the suite.** Discarded because CI would stop protecting the PR.

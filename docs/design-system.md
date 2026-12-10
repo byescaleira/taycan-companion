@@ -1,51 +1,51 @@
 # Design system
 
-O `TaycanCompanionDesignSystem` é o único lugar com valores visuais. As features usam só os tokens; número solto de espaçamento, raio, opacidade ou fonte nas features, no `AppShell` e no target do app é erro de lint (`design_token_*` em `.swiftlint.yml`). A direção é a do [ADR 0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md): linguagem inspirada no Porsche Design System, com tokens próprios e sem nenhum asset da Porsche. Neste projeto o ADR 0002 vence o `DESIGN.md` da raiz, que é o contrato geral da byescaleira (magenta e Bricolage) sincronizado do workspace.
+`TaycanCompanionDesignSystem` is the only place with visual values. Features use only the tokens; a loose number for spacing, radius, opacity or font in the features, in `AppShell` and in the app target is a lint error (`design_token_*` in `.swiftlint.yml`). The direction is that of [ADR 0002](adr/0002-porsche-inspired-visual-without-porsche-assets.md): a language inspired by the Porsche Design System, with own tokens and no Porsche asset. In this project ADR 0002 wins over the root `DESIGN.md`, which is byescaleira's general contract (magenta and Bricolage) synced from the workspace.
 
-## Cores
+## Colors
 
-`Styles/Color+Concept.swift`, cada token com claro, escuro e, nos de texto e estado, as variantes de contraste aumentado. Todos os tokens de texto passam no contraste WCAG AA (4,5:1) sobre o fundo e a superfície, conferido em `ConceptColorTests`.
+`Styles/Color+Concept.swift`, each token with light, dark and, for the text and state ones, the increased-contrast variants. All text tokens pass WCAG AA contrast (4.5:1) on the background and the surface, checked in `ConceptColorTests`.
 
-| Token | Claro | Escuro | Uso |
+| Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `conceptPrimary` | `#0E0F12` | `#F7F8FA` | `tint` do app (`\.appTint`), barra de carga, ícones dos Ajustes |
-| `conceptBackground` | `#FFFFFF` | `#0B0C0E` | Fundo de referência |
-| `conceptSurface` | `#EEF0F3` | `#1C1E22` | Superfície e o "neutral-2" das animações |
-| `conceptContrastLow` | `#D5D8DD` | `#3A3D43` | Fios e trilhos |
-| `conceptContrastMedium` | `#62666E` | `#9A9EA6` | Texto e ícone secundários (`.companion`) |
-| `conceptContrastHigh` | `#2F3237` | `#D9DCE1` | Chip neutro (tranca) |
-| `conceptSuccess` | `#137A36` | `#3FCB6B` | `.positive`, chip "Charging", barra da carga, Live Activity e Dynamic Island |
-| `conceptWarning` | `#8F5400` | `#F2A73B` | `.warning`, chip "Low battery", valor indisponível |
+| `conceptPrimary` | `#0E0F12` | `#F7F8FA` | The app's `tint` (`\.appTint`), charge bar, Settings icons |
+| `conceptBackground` | `#FFFFFF` | `#0B0C0E` | Reference background |
+| `conceptSurface` | `#EEF0F3` | `#1C1E22` | Surface and the animations' "neutral-2" |
+| `conceptContrastLow` | `#D5D8DD` | `#3A3D43` | Hairlines and tracks |
+| `conceptContrastMedium` | `#62666E` | `#9A9EA6` | Secondary text and icon (`.companion`) |
+| `conceptContrastHigh` | `#2F3237` | `#D9DCE1` | Neutral chip (lock) |
+| `conceptSuccess` | `#137A36` | `#3FCB6B` | `.positive`, "Charging" chip, charge bar, Live Activity and Dynamic Island |
+| `conceptWarning` | `#8F5400` | `#F2A73B` | `.warning`, "Low battery" chip, unavailable value |
 | `conceptError` | `#C0112D` | `#FF6B7D` | `.negative` |
-| `conceptInfo` | `#1D5CB8` | `#74AEFF` | `.info`, chip "Plugged in" |
+| `conceptInfo` | `#1D5CB8` | `#74AEFF` | `.info`, "Plugged in" chip |
 
-A estrutura (fundos agrupados, linhas, texto principal) continua sendo a do sistema. Não há cor de destaque escolhida pela pessoa: Aparência tem só o tema (sistema, claro, escuro).
+The structure (grouped backgrounds, rows, main text) stays the system's. There is no accent color chosen by the person: Appearance has only the theme (system, light, dark).
 
-## Tipografia
+## Typography
 
-- `Font.concept(_:weight:)` (`Tokens/ConceptFont.swift`) devolve a Porsche Next quando ela foi registrada e a fonte do sistema no resto dos casos, sempre relativa ao estilo de texto (Dynamic Type).
-- `ConceptFont.register()` roda no lançamento (`TaycanCompanionAppearance.install()`) e procura `PorscheNext*.otf` ou `.ttf` na pasta `Fonts` do bundle do app. A pasta só existe no bundle quando `Assets/Porsche/Fonts/` existe na máquina (fora do git; `scripts/generate.sh` inclui o `project-porsche-fonts.yml`). No repositório e no CI ela não existe, e o app usa a SF Pro.
-- Tokens: `.amountHero`, `.amountTitle`, `.amountRow`, `.amountInput`, `.titleLarge`, `.titleMedium` (todos por `Font.concept`), e `.chipLabel`, `.rowTitle`, `.buttonLabel`, `.rowDetail` (fonte do sistema).
+- `Font.concept(_:weight:)` (`Tokens/ConceptFont.swift`) returns Porsche Next when it was registered and the system font in all other cases, always relative to the text style (Dynamic Type).
+- `ConceptFont.register()` runs at launch (`TaycanCompanionAppearance.install()`) and looks for `PorscheNext*.otf` or `.ttf` in the app bundle's `Fonts` folder. The folder only exists in the bundle when `Assets/Porsche/Fonts/` exists on the machine (outside git; `scripts/generate.sh` includes `project-porsche-fonts.yml`). In the repository and in CI it does not exist, and the app uses SF Pro.
+- Tokens: `.amountHero`, `.amountTitle`, `.amountRow`, `.amountInput`, `.titleLarge`, `.titleMedium` (all through `Font.concept`), and `.chipLabel`, `.rowTitle`, `.buttonLabel`, `.rowDetail` (system font).
 
-## Outros tokens
+## Other tokens
 
-| Grupo | Arquivo | Tokens |
+| Group | File | Tokens |
 | --- | --- | --- |
-| Espaçamento | `Tokens/Spacing.swift` | `.spaceHairline` 2, `.space2XS` 4, `.spaceXS` 6, `.spaceS` 8, `.spaceM` 12, `.spaceL` 16, `.spaceInset` 20, `.spaceXL` 24, `.space2XL` 32 |
-| Raio | `Tokens/Radius.swift` | `.radiusS` 8, `.radiusM` 16, `.radiusL` 22, `.radiusGroup` 26 |
-| Opacidade | `Tokens/Opacity.swift` | `.opacityHidden` 0,02, `.opacityFill` 0,12, `.opacityTint` 0,2, `.opacitySoft` 0,35, `.opacityStrong` 0,8 |
-| Tamanho | `Tokens/Size.swift` | `.badgeS` 28, `.badgeM` 36, `.badgeL` 44, `.badgeXL` 56, `.barHeight` 10, `.rowHeight` 44, `.chartHeight` 160 |
-| Ícone | `Tokens/IconSize.swift` | `.icon(.xs/.s/.m/.l/.xl/.hero, weight:)` |
+| Spacing | `Tokens/Spacing.swift` | `.spaceHairline` 2, `.space2XS` 4, `.spaceXS` 6, `.spaceS` 8, `.spaceM` 12, `.spaceL` 16, `.spaceInset` 20, `.spaceXL` 24, `.space2XL` 32 |
+| Radius | `Tokens/Radius.swift` | `.radiusS` 8, `.radiusM` 16, `.radiusL` 22, `.radiusGroup` 26 |
+| Opacity | `Tokens/Opacity.swift` | `.opacityHidden` 0.02, `.opacityFill` 0.12, `.opacityTint` 0.2, `.opacitySoft` 0.35, `.opacityStrong` 0.8 |
+| Size | `Tokens/Size.swift` | `.badgeS` 28, `.badgeM` 36, `.badgeL` 44, `.badgeXL` 56, `.barHeight` 10, `.rowHeight` 44, `.chartHeight` 160 |
+| Icon | `Tokens/IconSize.swift` | `.icon(.xs/.s/.m/.l/.xl/.hero, weight:)` |
 
-## Regras que continuam
+## Rules that stay
 
-- Barras, nunca anéis: carga e progresso pelo `ProgressBar` (um `Gauge` `.linearCapacity`). A variante `ProgressBar(start:end:color:)` anda sozinha pelo tempo (`ProgressView(timerInterval:)` linear) e serve só para o que não recebe atualização, como a Live Activity da carga.
-- Live Activity e Dynamic Island: só tokens `concept*` (`conceptSuccess` no raio e no `keylineTint`), texto de peso médio ou maior, "—" sem número, atenuada quando a leitura fica velha (`isStale`), hora de fim arredondada para cima ao minuto.
-- Mapa: marcadores com `bolt.fill` e `conceptSuccess` no DC, `powerplug` e `conceptInfo` no AC, o carro com `car.side` em `conceptPrimary`; o mapa sempre interativo, com a mesma informação numa lista.
-- Veredito do "Can I make it?": texto e símbolo, nunca só cor (`checkmark.circle` em `conceptSuccess`, `exclamationmark.triangle` em `conceptWarning`), sem medidor.
-- Gráfico de consumo: `BarMark` em `conceptPrimary` e a média em `RuleMark` tracejada em `conceptContrastHigh`, com `accessibilityChartDescriptor` e sem animação com Reduzir movimento.
-- Toolbar sem símbolos `.fill`.
-- Herói com a informação principal, chips de estado e rodapés que explicam.
-- Reduzir movimento: a barra aparece já no valor e os números trocam sem `numericText`.
-- `MotionBudget.isConstrained` (Modo Pouca Energia ou aparelho quente) para as animações que repetem.
-- Animações Lottie de `scripts/animations.py`, com as camadas mapeadas para os tokens `concept*` em `TaycanCompanionAnimationView`.
+- Bars, never rings: charge and progress through `ProgressBar` (a `Gauge` `.linearCapacity`). The `ProgressBar(start:end:color:)` variant moves by itself with time (linear `ProgressView(timerInterval:)`) and serves only what receives no updates, like the charging Live Activity.
+- Live Activity and Dynamic Island: only `concept*` tokens (`conceptSuccess` on the radius and on the `keylineTint`), text of medium weight or heavier, "—" with no number, dimmed when the reading gets old (`isStale`), end time rounded up to the minute.
+- Map: markers with `bolt.fill` and `conceptSuccess` for DC, `powerplug` and `conceptInfo` for AC, the car with `car.side` in `conceptPrimary`; the map always interactive, with the same information in a list.
+- "Can I make it?" verdict: text and symbol, never color alone (`checkmark.circle` in `conceptSuccess`, `exclamationmark.triangle` in `conceptWarning`), no gauge.
+- Consumption chart: `BarMark` in `conceptPrimary` and the average in a dashed `RuleMark` in `conceptContrastHigh`, with `accessibilityChartDescriptor` and no animation with Reduce Motion.
+- Toolbar without `.fill` symbols.
+- Hero with the main information, status chips and footers that explain.
+- Reduce Motion: the bar appears already at the value and the numbers change without `numericText`.
+- `MotionBudget.isConstrained` (Low Power Mode or a hot device) for the animations that repeat.
+- Lottie animations from `scripts/animations.py`, with the layers mapped to the `concept*` tokens in `TaycanCompanionAnimationView`.

@@ -1,10 +1,10 @@
-# Validação
+# Validation
 
-Como verificar o Taycan Companion Concept, do automático ao que depende do simulador e do iPhone. O app não vai para a App Store nem para o TestFlight ([ADR 0004](adr/0004-trim-template-to-demo-scope.md)); a validação serve à demo e aos PRs de cada fase. As evidências de cada fase ficam em `docs/evidence/<ID>/`.
+How to verify Taycan Companion Concept, from the automatic to what depends on the simulator and the iPhone. The app does not go to the App Store or TestFlight ([ADR 0004](adr/0004-trim-template-to-demo-scope.md)); validation serves the demo and each phase's PRs. The evidence of each phase stays in `docs/evidence/<ID>/`.
 
-## Automático
+## Automatic
 
-Rode antes de cada commit; o GitHub Actions repete os mesmos passos em cada PR ([ADR 0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)).
+Run before each commit; GitHub Actions repeats the same steps on each PR ([ADR 0003](adr/0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md)).
 
 ```sh
 scripts/format.sh
@@ -15,61 +15,61 @@ scripts/test.sh
 scripts/audit.sh
 ```
 
-- Zero warnings do compilador no app e nos testes do pacote, no Xcode do Mac e no do runner do GitHub.
-- `scripts/test.sh` usa o simulador só pelo sim-monitor (`scripts/simulator.sh acquire`, `TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=<udid>"`, `release`).
-- `TaycanCompanionSnapshotTests` compara as telas com as referências em `__Snapshots__/` só no aparelho de referência do CI, o iPhone 17 Pro com o iOS 26.5 ([ADR 0010](adr/0010-snapshot-tests-on-a-pinned-simulator.md)). Fora dele, a suíte compila e pula. Para regravar, rode o workflow "CI" à mão com `record_snapshots` e traga as imagens com `scripts/snapshot.sh --download <run-id>`.
-- `scripts/ui-test.sh` roda os fluxos de interface e a auditoria de acessibilidade (`performAccessibilityAudit`, com as exceções nomeadas em `AccessibilityAuditTests`). Localmente, use só o iPhone Duo já instalado: é lá que a auditoria de acessibilidade é o portão da fase. No CI, o job "UI tests (iOS)" roda os fluxos no iPhone 17 Pro, sem a auditoria (o iOS 26.5 do runner dá falso positivo de contraste), e gera as capturas da vitrine no iPad Pro 13", trazidas com `scripts/screenshots.sh <run-id>`.
-- Nunca crie simulador nem baixe runtime na máquina do Rafael: o que precisa de outro aparelho roda no CI.
-- `scripts/audit.sh` só roda quando o pacote tiver o target `TaycanCompanionAudit`.
+- Zero compiler warnings in the app and in the package tests, in the Mac's Xcode and in the GitHub runner's.
+- `scripts/test.sh` uses the simulator only through the sim-monitor (`scripts/simulator.sh acquire`, `TAYCANCOMPANION_TEST_DESTINATION="platform=iOS Simulator,id=<udid>"`, `release`).
+- `TaycanCompanionSnapshotTests` compares the screens with the references in `__Snapshots__/` only on CI's reference device, the iPhone 17 Pro with iOS 26.5 ([ADR 0010](adr/0010-snapshot-tests-on-a-pinned-simulator.md)). Outside it, the suite builds and skips. To re-record, run the "CI" workflow by hand with `record_snapshots` and bring the images with `scripts/snapshot.sh --download <run-id>`.
+- `scripts/ui-test.sh` runs the interface flows and the accessibility audit (`performAccessibilityAudit`, with the exceptions named in `AccessibilityAuditTests`). Locally, use only the iPhone Duo already installed: that is where the accessibility audit is the phase gate. In CI, the "UI tests (iOS)" job runs the flows on the iPhone 17 Pro, without the audit (the runner's iOS 26.5 gives a contrast false positive), and generates the showcase captures on the 13" iPad Pro, brought with `scripts/screenshots.sh <run-id>`.
+- Never create a simulator or download a runtime on Rafael's machine: what needs another device runs in CI.
+- `scripts/audit.sh` only runs when the package has the `TaycanCompanionAudit` target.
 
-## Roteiro manual da fase
+## Manual script for the phase
 
-Marque na build da fase e registre o resultado em `docs/evidence/<ID>/qa.md`.
+Check it on the phase's build and record the result in `docs/evidence/<ID>/qa.md`.
 
-### Aparelhos
+### Devices
 
-- [ ] Simulador de iPhone e de iPad pelo sim-monitor.
-- [ ] iPhone físico do Rafael, quando estiver disponível.
+- [ ] iPhone and iPad simulator through the sim-monitor.
+- [ ] Rafael's physical iPhone, when it is available.
 
 ### Vehicle
 
-- [ ] Taycan 4S e Macan 4 Electric: herói, chips, detalhes e pneus com os valores de exemplo.
-- [ ] Trocar de carro pelo menu do título; o carro escolhido volta depois de fechar e abrir o app.
-- [ ] Ajustes › Demo › Network em "Slow", "Offline" e "Server error": placeholder, offline com o cache, erro na tela com "Try Again", e o rodapé "Couldn't refresh. Showing the last reading." quando havia leitura.
-- [ ] Localidade en-US (mi, °F, psi) e de-DE (km, °C, bar).
+- [ ] Taycan 4S and Macan 4 Electric: hero, chips, details and tires with the sample values.
+- [ ] Switch cars through the title menu; the chosen car comes back after closing and opening the app.
+- [ ] Settings › Demo › Network on "Slow", "Offline" and "Server error": placeholder, offline with the cache, error on the screen with "Try Again", and the footer "Couldn't refresh. Showing the last reading." when there was a reading.
+- [ ] en-US locale (mi, °F, psi) and de-DE (km, °C, bar).
 
 ### Charging
 
-- [ ] Taycan em casa: "Start charging", a carga andando, "Full in … · …", potência e energia; "Stop charging" volta a "Plugged in".
-- [ ] Macan com "Unplugged": "Plug in to charge"; com "Fast charger": "Charges to 80% in 18 min".
-- [ ] Folha "Schedule": hora de saída, limite, "Starts at … · Ready by …", o aviso "Can't reach …", salvar e "Remove schedule".
-- [ ] Ajustes › Demo › "Speed" em "Fast": uma carga inteira em minutos.
-- [ ] Live Activity na tela bloqueada e na Dynamic Island (compacta, mínima, expandida), "Stop" pela atividade, atividade atenuada sem atualização e encerrada no fim.
-- [ ] Live Activities desligadas nos Ajustes do sistema: a carga começa e a aba mostra o aviso.
+- [ ] Taycan at home: "Start charging", the charge moving, "Full in … · …", power and energy; "Stop charging" goes back to "Plugged in".
+- [ ] Macan with "Unplugged": "Plug in to charge"; with "Fast charger": "Charges to 80% in 18 min".
+- [ ] "Schedule" sheet: departure time, limit, "Starts at … · Ready by …", the notice "Can't reach …", save and "Remove schedule".
+- [ ] Settings › Demo › "Speed" on "Fast": a whole charge in minutes.
+- [ ] Live Activity on the lock screen and in the Dynamic Island (compact, minimal, expanded), "Stop" through the activity, activity dimmed without an update and ended at the end.
+- [ ] Live Activities turned off in the system Settings: the charge starts and the tab shows the notice.
 
-### Trips e Map
+### Trips and Map
 
-- [ ] Trips: "20.6 kWh/100 km", "448 km · 8 trips", o gráfico e as viagens; o detalhe na pilha no iPhone e ao lado no iPad e no dobrável aberto.
-- [ ] Map: o carro e os carregadores no mapa; "List" troca para a lista e "Map" volta; o filtro "Fast (DC)" muda os dois.
-- [ ] Folha do carregador: "80% in … here", "Open in Maps" abre o Mapas da Apple.
-- [ ] "Can I make it?": Valencia "Reachable", Montserrat com o Macan "Tight", Madrid com a parada em Zaragoza.
-- [ ] Ajustes › Demo › Network em "Offline": o Map abre na lista com o aviso.
-- [ ] Vehicle: "Can I make it?" abre o Map na folha; Charging desconectada: "Find a charger".
+- [ ] Trips: "20.6 kWh/100 km", "448 km · 8 trips", the chart and the trips; the detail in the stack on the iPhone and beside it on the iPad and the open foldable.
+- [ ] Map: the car and the chargers on the map; "List" switches to the list and "Map" goes back; the "Fast (DC)" filter changes both.
+- [ ] Charger sheet: "80% in … here", "Open in Maps" opens Apple Maps.
+- [ ] "Can I make it?": Valencia "Reachable", Montserrat with the Macan "Tight", Madrid with the stop in Zaragoza.
+- [ ] Settings › Demo › Network on "Offline": the Map opens on the list with the notice.
+- [ ] Vehicle: "Can I make it?" opens the Map on the sheet; Charging disconnected: "Find a charger".
 
 ### Interface
 
-- [ ] iPhone retrato e paisagem, iPhone dobrável aberto e fechado, iPad em Split View e Slide Over.
-- [ ] Tema claro e escuro e os 10 idiomas (textos longos em alemão e russo, sem corte).
+- [ ] iPhone portrait and landscape, foldable iPhone open and closed, iPad in Split View and Slide Over.
+- [ ] Light and dark theme and the 10 languages (long texts in German and Russian, without clipping).
 
-### Acessibilidade
+### Accessibility
 
-- [ ] VoiceOver: o herói é um elemento só ("Taycan 4S. Battery, 78 percent. Estimated range, …"); chips lidos pelo texto; ordem de leitura faz sentido.
-- [ ] VoiceOver na Charging: "Taycan 4S. Charging, 78 percent. Limit 80 percent. Full in …, at …." e o botão de carga à parte.
-- [ ] Dynamic Type até AX5, sem texto cortado nem sobreposto.
-- [ ] Reduzir movimento: a barra de carga aparece já no valor; as animações Lottie ficam no pôster.
-- [ ] Contraste aumentado e Diferenciar sem cor: o estado não depende só da cor (chips com símbolo e texto).
+- [ ] VoiceOver: the hero is a single element ("Taycan 4S. Battery, 78 percent. Estimated range, …"); chips read by their text; the reading order makes sense.
+- [ ] VoiceOver on Charging: "Taycan 4S. Charging, 78 percent. Limit 80 percent. Full in …, at …." and the charge button apart.
+- [ ] Dynamic Type up to AX5, with no clipped or overlapping text.
+- [ ] Reduce Motion: the charge bar appears already at the value; the Lottie animations stay on the poster.
+- [ ] Increased contrast and Differentiate Without Color: the state does not depend on color alone (chips with symbol and text).
 
-### Marca e licença
+### Brand and license
 
-- [ ] `git ls-files | grep -i -E '\.(otf|ttf|woff2?)$|porsche.*\.(svg|png|pdf)$'` não lista nenhum arquivo de fonte, ícone ou brasão.
-- [ ] O Sobre e o README trazem "Unofficial concept made for a job interview, not affiliated with Porsche."
+- [ ] `git ls-files | grep -i -E '\.(otf|ttf|woff2?)$|porsche.*\.(svg|png|pdf)$'` lists no font, icon or crest file.
+- [ ] About and the README carry "Unofficial concept made for a job interview, not affiliated with Porsche."
