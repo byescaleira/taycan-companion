@@ -1,6 +1,6 @@
 # Documentation
 
-The documents of the Taycan Companion Concept. They are in Brazilian Portuguese; this index is in English. The overview is in the [README](../README.md).
+The documents of the Taycan Companion Concept, in English. The evidence records stay in Brazilian Portuguese, as they were written. The overview is in the [README](../README.md).
 
 ## Product
 

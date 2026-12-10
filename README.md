@@ -94,7 +94,7 @@ The app was built by AI agents through SPDD (Structured-Prompt-Driven Developmen
 | [Changelog](CHANGELOG.md) | What each version changed |
 | [Agents](AGENTS.md) | Rules for coding agents |
 
-The documents in `docs/` and `spdd/` are in Brazilian Portuguese.
+The documents in `docs/` are in English. The change history in `spdd/`, the evidence records and `AGENTS.md` stay in Brazilian Portuguese, as they were written.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> License
 

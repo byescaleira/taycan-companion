@@ -1,32 +1,32 @@
-# 0003. GitHub Actions e XcodeGen no lugar do Xcode Cloud e do projeto commitado
+# 0003. GitHub Actions and XcodeGen in place of Xcode Cloud and the committed project
 
-- **Estado:** Aceito
-- **Data:** 2026-11-28
-- **Mudança:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
+- **Status:** Accepted
+- **Date:** 2026-11-28
+- **Change:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
 
-## Contexto
+## Context
 
-O padrão do Rafael é o Xcode Cloud com os scripts de `ci_scripts/`, nenhum GitHub Actions, e o `.xcodeproj` commitado com pastas sincronizadas (constituição, regra 12; skill `sdd`, `defaults.md`, "CI", decisão de 2026-10-22). A vaga de iOS Engineer da Porsche Digital Barcelona pede GitHub Actions, XcodeGen, Fastlane, SwiftLint e SwiftFormat, e o Taycan Companion Concept existe para mostrar esse stack; por pedido do Rafael em 2026-11-28, esta demo foge do padrão aqui. O app não vai para a App Store nem para o TestFlight, então o Xcode Cloud não tem archive para fazer, e quem avalia o repositório espera ver os checks no próprio PR do GitHub.
+Rafael's standard is Xcode Cloud with the scripts in `ci_scripts/`, no GitHub Actions, and the `.xcodeproj` committed with synchronized folders (constitution, rule 12; `sdd` skill, `defaults.md`, "CI", decision of 2026-10-22). The iOS Engineer job at Porsche Digital Barcelona asks for GitHub Actions, XcodeGen, Fastlane, SwiftLint and SwiftFormat, and Taycan Companion Concept exists to show that stack; at Rafael's request on 2026-11-28, this demo departs from the standard here. The app does not go to the App Store or TestFlight, so Xcode Cloud has no archive to make, and whoever evaluates the repository expects to see the checks on the GitHub PR itself.
 
-## Decisão
+## Decision
 
-- **XcodeGen gera o projeto.** O `project.yml` na raiz descreve o alvo do app (e, a partir da fase 2, a extensão da Live Activity), os build settings da skill (`SWIFT_VERSION = 6.0`, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` no app, `ENABLE_DEBUG_DYLIB = NO`, versão mínima 26.0), o pacote local `TaycanCompanionKit` e os schemes compartilhados. O `TaycanCompanion/TaycanCompanion.xcodeproj` sai do git e entra no `.gitignore`; o `TaycanCompanion.xcworkspace` continua commitado e aponta para o projeto gerado.
-- **Uma versão fixa do XcodeGen,** instalada por `scripts/install-xcodegen.sh` com versão e checksum, no mesmo modelo do `scripts/install-swiftlint.sh`; `scripts/generate.sh` roda o `xcodegen generate`, e `build.sh`, `test.sh` e `verify.sh` chamam o `generate.sh` antes do `xcodebuild`.
-- **GitHub Actions é o CI.** Um workflow `.github/workflows/ci.yml`, em pull request para `development` e `main` e em push na `development`, num runner `macos` hospedado pelo GitHub, roda: o `scripts/lint.sh` (formatação e SwiftLint estrito), o `scripts/generate.sh`, o `scripts/build.sh Debug` das plataformas da 1.0 com `CODE_SIGNING_ALLOWED=NO`, o `scripts/test.sh` inteiro no simulador e o `scripts/audit.sh`. Os resultados do `xcodebuild` vão como artefato do job. Sem segredos, sem assinatura, sem archive, sem deploy.
-- **`ci_scripts/` sai do repositório.** O Xcode Cloud não é usado nesta demo.
-- **Formatação continua no `swift-format` do Xcode** (`scripts/format.sh`), que cumpre o papel do SwiftFormat pedido na vaga sem dependência nova; o README diz isso por extenso. Fastlane fica para a análise da fase 4.
+- **XcodeGen generates the project.** The `project.yml` at the root describes the app target (and, from phase 2, the Live Activity extension), the skill's build settings (`SWIFT_VERSION = 6.0`, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` in the app, `ENABLE_DEBUG_DYLIB = NO`, minimum version 26.0), the local `TaycanCompanionKit` package and the shared schemes. `TaycanCompanion/TaycanCompanion.xcodeproj` leaves git and goes into `.gitignore`; `TaycanCompanion.xcworkspace` stays committed and points to the generated project.
+- **One pinned XcodeGen version,** installed by `scripts/install-xcodegen.sh` with version and checksum, on the same model as `scripts/install-swiftlint.sh`; `scripts/generate.sh` runs `xcodegen generate`, and `build.sh`, `test.sh` and `verify.sh` call `generate.sh` before `xcodebuild`.
+- **GitHub Actions is the CI.** A `.github/workflows/ci.yml` workflow, on pull request to `development` and `main` and on push to `development`, on a `macos` runner hosted by GitHub, runs: `scripts/lint.sh` (formatting and strict SwiftLint), `scripts/generate.sh`, `scripts/build.sh Debug` for the 1.0 platforms with `CODE_SIGNING_ALLOWED=NO`, the whole `scripts/test.sh` on the simulator and `scripts/audit.sh`. The `xcodebuild` results go as a job artifact. No secrets, no signing, no archive, no deploy.
+- **`ci_scripts/` leaves the repository.** Xcode Cloud is not used in this demo.
+- **Formatting stays on Xcode's `swift-format`** (`scripts/format.sh`), which fills the role of the SwiftFormat the job asks for without a new dependency; the README says this in full. Fastlane is left for the phase 4 analysis.
 
-## Consequências
+## Consequences
 
-- O PR de cada fase mostra os checks verdes do GitHub, o que é exatamente o que a vaga pede ver; o CI de um repositório público em runner hospedado não consome minutos pagos.
-- O `.pbxproj` some do diff, os conflitos de projeto acabam e o `project.yml` vira a fonte do projeto; quem clona roda `scripts/generate.sh` antes de abrir o workspace (passo no README).
-- Passa a ser obrigação: manter o `project.yml` em sincronia com o pacote, fixar a versão do Xcode no workflow (`xcode-select` para a versão instalada no runner) e conferir que o runner tem o SDK que o código usa; tudo do sistema 27 continua atrás de `#available`.
-- Os testes de interface e de StoreKit do Xcode Cloud não existem aqui; os de interface entram na fase 4, no mesmo workflow.
-- A constituição, regras 7 e 12, muda no mesmo commit que aceita este ADR; o `AGENTS.md` (linha do CI e a tabela de comandos) e o `README.md` mudam junto.
+- Each phase's PR shows the green GitHub checks, which is exactly what the job asks to see; CI of a public repository on a hosted runner does not consume paid minutes.
+- The `.pbxproj` disappears from the diff, project conflicts end and `project.yml` becomes the source of the project; whoever clones runs `scripts/generate.sh` before opening the workspace (a step in the README).
+- It becomes an obligation: keep `project.yml` in sync with the package, pin the Xcode version in the workflow (`xcode-select` to the version installed on the runner) and check that the runner has the SDK the code uses; everything from system 27 stays behind `#available`.
+- Xcode Cloud's interface and StoreKit tests do not exist here; the interface ones enter in phase 4, in the same workflow.
+- The constitution, rules 7 and 12, changes in the same commit that accepts this ADR; `AGENTS.md` (the CI line and the command table) and `README.md` change along with it.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Xcode Cloud (padrão):** não mostra GitHub Actions nem XcodeGen, que são o motivo da demo, e precisa do app registrado no App Store Connect.
-- **Manter o `.xcodeproj` commitado e usar o XcodeGen só no CI:** duas fontes de verdade para o projeto, que divergem no primeiro arquivo novo.
-- **Tuist:** gera projeto e cuida de dependências, mas a vaga cita XcodeGen, e o Tuist traz mais superfície do que uma demo precisa.
-- **SwiftFormat (nicklockwood) no lugar do `swift-format`:** dependência nova só para trocar uma ferramenta que já vem com o Xcode e que o lint do template já usa.
+- **Xcode Cloud (standard):** it does not show GitHub Actions or XcodeGen, which are the reason for the demo, and it needs the app registered in App Store Connect.
+- **Keep the `.xcodeproj` committed and use XcodeGen only in CI:** two sources of truth for the project, which diverge at the first new file.
+- **Tuist:** it generates the project and handles dependencies, but the job cites XcodeGen, and Tuist brings more surface than a demo needs.
+- **SwiftFormat (nicklockwood) in place of `swift-format`:** a new dependency just to swap a tool that already comes with Xcode and that the template's lint already uses.

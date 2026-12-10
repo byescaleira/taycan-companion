@@ -1,34 +1,34 @@
-# Decisões de arquitetura (ADRs)
+# Architecture decisions (ADRs)
 
-Cada decisão que molda o TaycanCompanion além de uma única mudança ganha um registro curto aqui: o contexto, o que foi decidido, as consequências e as alternativas. As decisões de antes dos ADRs estão em [decisions.md](../decisions.md), como histórico.
+Each decision that shapes TaycanCompanion beyond a single change gets a short record here: the context, what was decided, the consequences and the alternatives. The decisions from before the ADRs are in [decisions.md](../decisions.md), as history.
 
-## Quando escrever
+## When to write
 
-- Arquitetura, targets e dependências entre eles; dependência externa nova.
-- Dados: schema, migração, CloudKit, backup, o que sai do aparelho.
-- Plataforma, versão mínima, integração com o sistema, monetização.
-- Exceção do lint ou da auditoria (`.byescaleira-sdd.json › allow`).
-- Qualquer regra que contrarie a [constituição](../constitution.md) ou a skill `byescaleira-sdd` (a constituição muda no mesmo commit).
+- Architecture, targets and dependencies between them; a new external dependency.
+- Data: schema, migration, CloudKit, backup, what leaves the device.
+- Platform, minimum version, system integration, monetization.
+- Lint or audit exception (`.byescaleira-sdd.json › allow`).
+- Any rule that goes against the [constitution](../constitution.md) or the `byescaleira-sdd` skill (the constitution changes in the same commit).
 
-## Como escrever
+## How to write
 
-1. Copie [0000-template.md](0000-template.md) para `NNNN-<titulo-em-kebab-case>.md`, com o próximo número livre de quatro dígitos e o título em inglês.
-2. Preencha em pt-BR, curto: uma decisão por ADR.
-3. Estado: **Proposto** enquanto espera o usuário (nasce junto com o canvas da mudança, citado em Approach, e a linha **Mudança** aponta para ele); **Aceito** com o ok (o do canvas, quando houver); **Substituído por NNNN** quando outro ADR o troca (o antigo não é apagado nem reescrito, só ganha o novo estado).
-4. Acrescente a linha no índice abaixo, no mesmo commit.
+1. Copy [0000-template.md](0000-template.md) to `NNNN-<titulo-em-kebab-case>.md`, with the next free four-digit number and the title in English.
+2. Fill it in in pt-BR, short: one decision per ADR.
+3. Status: **Proposed** while waiting for the user (it is born together with the change's canvas, cited in Approach, and the **Change** line points to it); **Accepted** with the ok (the canvas's, when there is one); **Superseded by NNNN** when another ADR replaces it (the old one is not deleted or rewritten, it only gets the new status).
+4. Add the line to the index below, in the same commit.
 
-## Índice
+## Index
 
-| ADR | Título | Estado |
+| ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-record-architecture-decisions.md) | Registrar decisões em ADRs | Aceito |
-| [0002](0002-porsche-inspired-visual-without-porsche-assets.md) | Visual inspirado no Porsche Design System, sem os assets da Porsche | Aceito |
-| [0003](0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md) | GitHub Actions e XcodeGen no lugar do Xcode Cloud e do projeto commitado | Aceito |
-| [0004](0004-trim-template-to-demo-scope.md) | Aparar o template ao escopo da demo | Aceito |
-| [0005](0005-simulated-bff-for-vehicle-data.md) | Dados do carro por uma API REST simulada dentro do app | Aceito |
-| [0006](0006-iphone-and-ipad-only.md) | iPhone e iPad na 1.0 da demo | Aceito |
-| [0007](0007-nonisolated-unsafe-capture-in-the-mock-url-protocol.md) | Uma captura `nonisolated(unsafe)` no `MockBFFProtocol` | Aceito |
-| [0008](0008-local-live-activity-without-push.md) | Live Activity da carga atualizada só pelo app, numa extensão gerada pelo XcodeGen | Aceito |
-| [0009](0009-sample-chargers-and-destinations-in-the-simulated-bff.md) | Viagens, carregadores e destinos de exemplo no BFF simulado, com o MapKit só para o mapa | Aceito |
-| [0010](0010-snapshot-tests-on-a-pinned-simulator.md) | Testes de snapshot com o swift-snapshot-testing num simulador fixo | Aceito |
-| [0011](0011-no-fastlane-in-the-demo.md) | Sem Fastlane na demo | Aceito |
+| [0001](0001-record-architecture-decisions.md) | Record decisions in ADRs | Accepted |
+| [0002](0002-porsche-inspired-visual-without-porsche-assets.md) | Visual inspired by the Porsche Design System, without Porsche's assets | Accepted |
+| [0003](0003-github-actions-and-xcodegen-instead-of-xcode-cloud.md) | GitHub Actions and XcodeGen in place of Xcode Cloud and the committed project | Accepted |
+| [0004](0004-trim-template-to-demo-scope.md) | Trim the template to the demo scope | Accepted |
+| [0005](0005-simulated-bff-for-vehicle-data.md) | Car data through a simulated REST API inside the app | Accepted |
+| [0006](0006-iphone-and-ipad-only.md) | iPhone and iPad in the demo's 1.0 | Accepted |
+| [0007](0007-nonisolated-unsafe-capture-in-the-mock-url-protocol.md) | A `nonisolated(unsafe)` capture in `MockBFFProtocol` | Accepted |
+| [0008](0008-local-live-activity-without-push.md) | Charging Live Activity updated only by the app, in an extension generated by XcodeGen | Accepted |
+| [0009](0009-sample-chargers-and-destinations-in-the-simulated-bff.md) | Sample trips, chargers and destinations in the simulated BFF, with MapKit only for the map | Accepted |
+| [0010](0010-snapshot-tests-on-a-pinned-simulator.md) | Snapshot tests with swift-snapshot-testing on a pinned simulator | Accepted |
+| [0011](0011-no-fastlane-in-the-demo.md) | No Fastlane in the demo | Accepted |

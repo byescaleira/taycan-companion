@@ -1,58 +1,58 @@
-# 0009. Viagens, carregadores e destinos de exemplo no BFF simulado, com o MapKit só para o mapa
+# 0009. Sample trips, chargers and destinations in the simulated BFF, with MapKit only for the map
 
-- **Estado:** Aceito
-- **Data:** 2026-11-30
-- **Mudança:** [`TCC-003`](../../spdd/prompt/TCC-003-202611301137-[Feat]-trips-chargers.md)
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Change:** [`TCC-003`](../../spdd/prompt/TCC-003-202611301137-[Feat]-trips-chargers.md)
 
-## Contexto
+## Context
 
-A fase 3 mostra:
-- as viagens recentes com o consumo;
-- os carregadores perto do carro num mapa;
-- se o carro chega a um destino com a carga atual.
+Phase 3 shows:
+- the recent trips with consumption;
+- the chargers near the car on a map;
+- whether the car reaches a destination with the current charge.
 
-O roadmap deixou para a análise a escolha entre dados de exemplo e uma API pública de carregadores.
+The roadmap left the choice between sample data and a public chargers API to the analysis.
 
-A regra 14 da constituição diz que nada sai do aparelho. O mapa do MapKit, porém, baixa os blocos da Apple. A regra fica imprecisa assim que existir um mapa no app.
+Rule 14 of the constitution says nothing leaves the device. The MapKit map, however, downloads Apple's tiles. The rule becomes imprecise as soon as there is a map in the app.
 
-Na análise do `TCC-003`, o Rafael escolheu:
-- os dados de exemplo no BFF simulado;
-- o mapa centrado no carro, sem Core Location.
+In the `TCC-003` analysis, Rafael chose:
+- the sample data in the simulated BFF;
+- the map centered on the car, without Core Location.
 
-## Decisão
+## Decision
 
-- **Viagens, carregadores e destinos são fixtures do BFF simulado** (ADR [0005](0005-simulated-bff-for-vehicle-data.md)):
-  - servidos por `GET /api/v1/vehicles/{id}/trips`, `GET /api/v1/chargers` e `GET /api/v1/destinations`;
-  - nomes e posições de exemplo na região de Barcelona e nas estradas para Valência e Madri;
-  - nenhum operador real;
-  - as datas das viagens são relativas à hora da leitura.
-- **O carro tem posição:** o `GET /api/v1/vehicles/{id}/status` ganha o campo opcional `location`, e o mapa centra nele.
-- **O alcance acompanha a carga:** o BFF recalcula o `estimated_range_km` pela carga simulada, na proporção da fixture.
-- **Sem Core Location:**
-  - nenhum pedido de permissão de localização;
-  - nenhuma chave `NSLocation*` no `Info.plist`.
-- **O MapKit só desenha o mapa base.**
-  - Nenhum dado do app vai junto: nem posição do carro, nem destino, nem busca.
-  - Não usa `MKLocalSearch` nem `MKDirections`.
-  - "Open in Maps" só abre o Mapas da Apple com a coordenada de um carregador de exemplo, por um gesto da pessoa.
-- **A regra 14 da constituição passa a dizer:** "nenhum dado do app sai do aparelho; o mapa base vem da Apple pelo MapKit, sem nenhum dado do app".
+- **Trips, chargers and destinations are fixtures of the simulated BFF** (ADR [0005](0005-simulated-bff-for-vehicle-data.md)):
+  - served by `GET /api/v1/vehicles/{id}/trips`, `GET /api/v1/chargers` and `GET /api/v1/destinations`;
+  - sample names and positions in the Barcelona region and on the roads to Valencia and Madrid;
+  - no real operator;
+  - the trip dates are relative to the reading time.
+- **The car has a position:** `GET /api/v1/vehicles/{id}/status` gets the optional `location` field, and the map centers on it.
+- **The range follows the charge:** the BFF recalculates `estimated_range_km` from the simulated charge, in proportion to the fixture.
+- **No Core Location:**
+  - no location permission request;
+  - no `NSLocation*` key in `Info.plist`.
+- **MapKit only draws the base map.**
+  - No app data goes with it: not the car's position, not the destination, not a search.
+  - It does not use `MKLocalSearch` or `MKDirections`.
+  - "Open in Maps" only opens Apple Maps with the coordinate of a sample charger, by a gesture from the person.
+- **Rule 14 of the constitution now says:** "no app data leaves the device; the base map comes from Apple through MapKit, with no app data".
 
-## Consequências
+## Consequences
 
-- **Testes:** são determinísticos, inclusive o alcance até o destino e a parada sugerida.
-- **Offline:** a demo funciona sem rede, com o mapa trocado pela lista.
-- **O que não é real:**
-  - os carregadores, as vagas e as distâncias por estrada são de exemplo;
-  - a lista, a folha e o resultado dizem isso no rodapé.
-- **Privacidade:** o `PrivacyInfo.xcprivacy` continua sem dado coletado.
-- **Rede:** o MapKit faz pedidos à Apple pelo próprio sistema.
+- **Tests:** they are deterministic, including the range to the destination and the suggested stop.
+- **Offline:** the demo works without a network, with the map replaced by the list.
+- **What is not real:**
+  - the chargers, the spots and the road distances are samples;
+  - the list, the sheet and the result say so in the footer.
+- **Privacy:** `PrivacyInfo.xcprivacy` stays with no data collected.
+- **Network:** MapKit makes requests to Apple through the system itself.
 
-## Alternativas consideradas
+## Alternatives considered
 
 - **[Open Charge Map](https://openchargemap.org/site/develop/api):**
-  - dado real;
-  - pede chave e manda a região consultada para um terceiro;
-  - tem licença de atribuição (CC BY 4.0);
-  - os testes deixam de ser determinísticos.
-- **Core Location "quando em uso":** mostra os carregadores perto do telefone, mas coleta um dado da pessoa. Num companion de carro, a referência é o carro.
-- **`MKLocalSearch` e `MKDirections`:** dão o endereço e a rota reais, mas mandam o texto e a rota para a Apple, dependem de rede e mudam com o trânsito.
+  - real data;
+  - it needs a key and sends the queried region to a third party;
+  - it has an attribution license (CC BY 4.0);
+  - the tests stop being deterministic.
+- **Core Location "when in use":** it shows the chargers near the phone, but collects data from the person. In a car companion, the reference is the car.
+- **`MKLocalSearch` and `MKDirections`:** they give the real address and route, but send the text and the route to Apple, depend on the network and change with traffic.

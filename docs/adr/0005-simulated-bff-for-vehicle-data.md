@@ -1,30 +1,30 @@
-# 0005. Dados do carro por uma API REST simulada dentro do app
+# 0005. Car data through a simulated REST API inside the app
 
-- **Estado:** Aceito
-- **Data:** 2026-11-28
-- **Mudança:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
+- **Status:** Accepted
+- **Date:** 2026-11-28
+- **Change:** [`TCC-001`](../../spdd/prompt/TCC-001-202611281410-[Feat]-foundation-vehicle-status.md)
 
-## Contexto
+## Context
 
-O Taycan Companion Concept não tem acesso a carro nem a API da Porsche, e não pode ter: não há contrato, conta nem chave. Ao mesmo tempo, a vaga pede rede REST e BFF, `async`/`await`, concorrência estrita e testes, e um app que lê dados de uma constante em memória não mostra nada disso. Quem avalia precisa também ver os estados de erro, lentidão e falta de rede sem desligar o Wi-Fi do Mac.
+Taycan Companion Concept has no access to a car or to Porsche's API, and cannot have: there is no contract, account or key. At the same time, the job asks for REST and BFF networking, `async`/`await`, strict concurrency and tests, and an app that reads data from an in-memory constant shows none of that. Whoever evaluates also needs to see the error, slowness and no-network states without turning off the Mac's Wi-Fi.
 
-## Decisão
+## Decision
 
-- **O domínio define o contrato.** O `TaycanCompanionDomain` declara as entidades do carro como `struct` `Sendable` e o protocolo `VehicleRepository` (`vehicles()` e `status(for:)`, `async throws`), sem saber de HTTP.
-- **O `TaycanCompanionData` fala HTTP de verdade.** Um `HTTPVehicleRepository` usa `URLSession` com `async`/`await` contra um BFF REST versionado (`GET /api/v1/vehicles`, `GET /api/v1/vehicles/{id}/status`), decodifica DTOs `Codable` e os mapeia para o domínio; erros de transporte, de status HTTP e de decodificação viram casos de `TaycanCompanionError`. O último status bom de cada carro fica num `actor` de cache que grava JSON na Application Support do app.
-- **O BFF roda dentro do app.** Um novo target `TaycanCompanionMock` traz um `URLProtocol` que responde a essas rotas com fixtures JSON empacotadas (Taycan 4S e Macan 4 Electric), latência simulada e falhas injetáveis (`normal`, `slow`, `offline`, `serverError`). O app registra esse protocolo na `URLSessionConfiguration` que entrega ao repositório; nenhum pedido sai do aparelho. A troca para um BFF real seria só outra `baseURL` e outra configuração.
-- **Os modos de rede ficam à vista.** Ajustes ganha uma seção "Demo" com o modo de rede simulado, para mostrar na entrevista os estados de carregamento, erro e offline.
-- **Os números de exemplo são ilustrativos.** As fixtures usam valores próximos aos publicados pela Porsche (capacidade da bateria, potência de carga, consumo WLTP), conferidos na fase e marcados como exemplo no README; o app nunca diz que são dados oficiais.
+- **The domain defines the contract.** `TaycanCompanionDomain` declares the car entities as `struct` `Sendable`s and the `VehicleRepository` protocol (`vehicles()` and `status(for:)`, `async throws`), without knowing about HTTP.
+- **`TaycanCompanionData` speaks real HTTP.** An `HTTPVehicleRepository` uses `URLSession` with `async`/`await` against a versioned REST BFF (`GET /api/v1/vehicles`, `GET /api/v1/vehicles/{id}/status`), decodes `Codable` DTOs and maps them to the domain; transport, HTTP status and decoding errors become cases of `TaycanCompanionError`. The last good status of each car stays in a cache `actor` that writes JSON to the app's Application Support.
+- **The BFF runs inside the app.** A new `TaycanCompanionMock` target brings a `URLProtocol` that answers these routes with packaged JSON fixtures (Taycan 4S and Macan 4 Electric), simulated latency and injectable failures (`normal`, `slow`, `offline`, `serverError`). The app registers this protocol in the `URLSessionConfiguration` it hands to the repository; no request leaves the device. Switching to a real BFF would be just another `baseURL` and another configuration.
+- **The network modes stay in view.** Settings gets a "Demo" section with the simulated network mode, to show the loading, error and offline states in the interview.
+- **The example numbers are illustrative.** The fixtures use values close to those published by Porsche (battery capacity, charging power, WLTP consumption), checked in the phase and marked as an example in the README; the app never says they are official data.
 
-## Consequências
+## Consequences
 
-- O código de rede, o mapeamento, o cache e os erros são testados com Swift Testing contra o mesmo `URLProtocol`, sem servidor, de forma determinística.
-- Quem roda o app vê latência e falhas reais pelo mesmo caminho do código de produção.
-- O `TaycanCompanionMock` é dependência do app (não só dos testes), e por isso entra no produto `TaycanCompanionKit`; o `docs/architecture.md` ganha a linha dele.
-- Sem dado da pessoa e sem rede de saída: o `PrivacyInfo.xcprivacy` declara só as APIs de motivo obrigatório usadas (`UserDefaults`, data de arquivo).
+- The network code, the mapping, the cache and the errors are tested with Swift Testing against the same `URLProtocol`, without a server, deterministically.
+- Whoever runs the app sees real latency and failures through the same path as production code.
+- `TaycanCompanionMock` is a dependency of the app (not only of the tests), and so it enters the `TaycanCompanionKit` product; `docs/architecture.md` gets its line.
+- No personal data and no outbound network: `PrivacyInfo.xcprivacy` declares only the required-reason APIs used (`UserDefaults`, file date).
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Dados fixos em memória no domínio:** não mostra rede, `Codable`, cache nem erro.
-- **Servidor Node ou Vapor local:** mostraria um BFF de verdade, mas exige processo rodando ao lado do app e não funciona no iPhone fora da rede do Mac.
-- **API pública de terceiros para o carro:** não existe API pública de carro sem conta do dono; carregadores públicos são outro assunto (fase 3).
+- **Fixed in-memory data in the domain:** it does not show networking, `Codable`, cache or errors.
+- **Local Node or Vapor server:** it would show a real BFF, but it needs a process running next to the app and does not work on the iPhone outside the Mac's network.
+- **Third-party public API for the car:** there is no public car API without the owner's account; public chargers are another subject (phase 3).

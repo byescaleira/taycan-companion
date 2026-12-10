@@ -1,33 +1,33 @@
-# 0011. Sem Fastlane na demo
+# 0011. No Fastlane in the demo
 
-- **Estado:** Aceito
-- **Data:** 2026-11-30
-- **Mudança:** [`TCC-004`](../../spdd/prompt/TCC-004-202611301414-[Test]-quality-showcase.md)
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Change:** [`TCC-004`](../../spdd/prompt/TCC-004-202611301414-[Test]-quality-showcase.md)
 
-## Contexto
+## Context
 
-O roadmap deixou o Fastlane para a análise da fase 4 decidir, porque a vaga o cita.
+The roadmap left Fastlane for the phase 4 analysis to decide, because the job cites it.
 
-- Os trunfos do Fastlane são assinatura (`match`), empacotamento (`gym`) e envio à loja (`pilot`, `deliver`).
-- O app nunca vai para a App Store nem para o TestFlight (constituição, regra 9), então nada disso tem uso aqui.
-- Build, testes, lint, auditoria e capturas já saem dos scripts em `scripts/` e do GitHub Actions.
+- Fastlane's strengths are signing (`match`), packaging (`gym`) and sending to the store (`pilot`, `deliver`).
+- The app never goes to the App Store or TestFlight (constitution, rule 9), so none of that has a use here.
+- Build, tests, lint, audit and captures already come from the scripts in `scripts/` and from GitHub Actions.
 
-Na análise do `TCC-004`, o Rafael escolheu não adotar o Fastlane e escrever o porquê.
+In the `TCC-004` analysis, Rafael chose not to adopt Fastlane and to write down why.
 
-## Decisão
+## Decision
 
-- **Nenhum `Gemfile`, `Fastfile` ou dependência Ruby** no repositório.
-- As capturas da vitrine saem do teste de interface (`ShowcaseCaptureTests`) e do `scripts/screenshots.sh`.
-- O README explica a escolha numa frase e diz quando o Fastlane entraria: no dia em que houver assinatura e distribuição, com `match` e `pilot` num job do GitHub Actions.
+- **No `Gemfile`, `Fastfile` or Ruby dependency** in the repository.
+- The showcase captures come from the interface test (`ShowcaseCaptureTests`) and from `scripts/screenshots.sh`.
+- The README explains the choice in one sentence and says when Fastlane would come in: the day there is signing and distribution, with `match` and `pilot` in a GitHub Actions job.
 
-## Consequências
+## Consequences
 
-- **Positivas:**
-  - um caminho só para build, teste e captura;
-  - nenhuma versão de Ruby para manter no CI.
-- **Negativa:** quem procura um `Fastfile` no repositório não o encontra. O README responde isso.
+- **Positive:**
+  - a single path for build, test and capture;
+  - no Ruby version to maintain in CI.
+- **Negative:** whoever looks for a `Fastfile` in the repository does not find it. The README answers that.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Fastlane só para as capturas** (`fastlane snapshot`). Daria as capturas em vários idiomas, mas criaria um segundo caminho de captura ao lado do teste de interface.
-- **Fastlane para tudo** (`scan`, `snapshot`, `gym`). O `scan` repetiria o `scripts/test.sh`, e o `gym` não teria para onde enviar.
+- **Fastlane only for the captures** (`fastlane snapshot`). It would give the captures in several languages, but it would create a second capture path next to the interface test.
+- **Fastlane for everything** (`scan`, `snapshot`, `gym`). `scan` would repeat `scripts/test.sh`, and `gym` would have nowhere to send to.
