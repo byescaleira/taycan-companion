@@ -13,7 +13,7 @@ Each decision that shapes TaycanCompanion beyond a single change gets a short re
 ## How to write
 
 1. Copy [0000-template.md](0000-template.md) to `NNNN-<titulo-em-kebab-case>.md`, with the next free four-digit number and the title in English.
-2. Fill it in in pt-BR, short: one decision per ADR.
+2. Fill it in English, short: one decision per ADR.
 3. Status: **Proposed** while waiting for the user (it is born together with the change's canvas, cited in Approach, and the **Change** line points to it); **Accepted** with the ok (the canvas's, when there is one); **Superseded by NNNN** when another ADR replaces it (the old one is not deleted or rewritten, it only gets the new status).
 4. Add the line to the index below, in the same commit.
 
